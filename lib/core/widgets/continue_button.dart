@@ -175,11 +175,11 @@ class _ContinueButtonState extends State<ContinueButton>
             width: buttonWidth,
             height: widget.height,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: const [Color(0xFF0D3A4D), Color(0xFF4A9BC7)],
-                stops: const [0.0, 1.0],
+                colors: [Color(0xFF0D3A4D), Color(0xFF4A9BC7)],
+                stops: [0.0, 1.0],
               ),
               borderRadius: BorderRadius.circular(50),
               boxShadow: _isPressed

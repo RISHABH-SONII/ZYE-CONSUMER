@@ -12,7 +12,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc() : super(AuthInitial()) {
     on<PhoneNumberSubmitted>(_onPhoneNumberSubmitted);
     on<OtpSubmitted>(_onOtpSubmitted);
-
+    on<ResendOtpRequested>(_onResendOtpRequested);
   }
 
   bool _isValidIndianNumber(String number) {
@@ -40,7 +40,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (!_isValidIndianNumber(phoneNumber)) {
       emit(const AuthFailure(
           message:
-          'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9'));
+              'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9'));
       return;
     }
 
@@ -114,4 +114,40 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  Future<void> _onResendOtpRequested(
+    ResendOtpRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final phoneNumber = event.phoneNumber.trim();
+    if (!_isValidIndianNumber(phoneNumber)) {
+      emit(const AuthFailure(message: 'Invalid phone number'));
+      return;
+    }
+
+    emit(AuthLoading());
+    try {
+      final response = await http.post(
+        Uri.parse(ApiEndpoints.login),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept-Language': event.selectedLanguage ?? 'en',
+        },
+        body: jsonEncode({'phone': phoneNumber}),
+      );
+
+      if (response.statusCode == 200) {
+        emit(ResendOtpSuccess("OTP sent on $phoneNumber"));
+        emit(AuthInitial());
+      } else {
+        String msg = "Failed to resend OTP";
+        try {
+          final errorData = jsonDecode(response.body);
+          msg = errorData["message"] ?? msg;
+        } catch (_) {}
+        emit(AuthFailure(message: msg));
+      }
+    } catch (e) {
+      emit(AuthFailure(message: "Error resending OTP: $e"));
+    }
+  }
 }

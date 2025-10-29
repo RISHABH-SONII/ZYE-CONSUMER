@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import '../helpers/responsive_fonts.dart';
 
 class AppHeader extends StatelessWidget {
@@ -133,7 +135,7 @@ class SimpleAppHeader extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(40),
-                  bottomRight: Radius.circular(40),
+                  // bottomRight: Radius.circular(40),
                 ),
                 child: CustomPaint(
                   painter: SimpleHeaderPainter(),
@@ -171,7 +173,7 @@ class SimpleAppHeader extends StatelessWidget {
                                   width: 43,
                                   height: 43,
                                   child: Image.asset(
-                                    'assets/images/logo/zyelogowhite.png', // Update with your actual logo filename
+                                    AppImages.zyeLogoWhite, // Update with your actual logo filename
                                     width: 43,
                                     height: 43,
                                     fit: BoxFit.contain,
@@ -182,7 +184,7 @@ class SimpleAppHeader extends StatelessWidget {
                                         height: 43,
                                         alignment: Alignment.center,
                                         child: Text(
-                                          'ZYE',
+                                          AppStrings.appName,
                                           style: ResponsiveFonts.whiteText(
                                             context,
                                             ResponsiveFonts.titleLarge(context),
@@ -196,7 +198,7 @@ class SimpleAppHeader extends StatelessWidget {
                                     width:
                                         0), // Small spacing between logo and text
                                 Text(
-                                  'ZYE',
+                                  AppStrings.appName,
                                   style: ResponsiveFonts.whiteText(
                                     context,
                                     ResponsiveFonts.titleLarge(context),
@@ -237,7 +239,7 @@ class PurpleTailPainter extends CustomPainter {
 
     // Scale factors for responsive design
     final scaleX = size.width / 414;
-    final scaleY = size.height / 135;
+    final scaleY = size.height / 140;
 
     // Create the exact path from your SVG
     path.moveTo(414 * scaleX, 0); // Start at top-right (414, 0)

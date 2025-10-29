@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import '../../../../core/helpers/database_helper.dart';
 import '../../../../core/helpers/responsive_fonts.dart';
 import '../../../../core/widgets/app_header.dart';
@@ -87,15 +89,15 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   void _validateFields({bool showErrors = true}) {
     if (showErrors) {
       setState(() {
-        nameError = _nameController.text.trim().isEmpty ? 'Name is required' : null;
-        phoneError = _phoneController.text.trim().isEmpty ? 'Mobile number is required' : null;
-        emailError = _emailController.text.trim().isEmpty ? 'Email is required' : 
-                    !_isValidEmail(_emailController.text.trim()) ? 'Please enter a valid email' : null;
-        addressError = _addressController.text.trim().isEmpty ? 'Permanent address is required' : null;
-        genderError = selectedGender == null ? 'Please select gender' : null;
-        emergencyContactNameError = _emergencyContactNameController.text.trim().isEmpty ? 'Emergency contact person is required' : null;
-        emergencyContactNumberError = _emergencyContactNumberController.text.trim().isEmpty ? 'Emergency contact number is required' : null;
-        termsError = !acceptTermsAndConditions ? 'Please accept terms and conditions' : null;
+        nameError = _nameController.text.trim().isEmpty ? AppStrings.nameRequired : null;
+        phoneError = _phoneController.text.trim().isEmpty ? AppStrings.phoneRequired : null;
+        emailError = _emailController.text.trim().isEmpty ? AppStrings.emailRequired :
+                    !_isValidEmail(_emailController.text.trim()) ? AppStrings.validEmail : null;
+        addressError = _addressController.text.trim().isEmpty ? AppStrings.addressRequired : null;
+        genderError = selectedGender == null ? AppStrings.genderRequired : null;
+        emergencyContactNameError = _emergencyContactNameController.text.trim().isEmpty ? AppStrings.emergencyNameRequired : null;
+        emergencyContactNumberError = _emergencyContactNumberController.text.trim().isEmpty ? AppStrings.emergencyNumberRequired : null;
+        termsError = !acceptTermsAndConditions ? AppStrings.termsRequired : null;
       });
     } else {
       // Clear errors when typing
@@ -190,7 +192,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Select $title',
+                          '${AppStrings.selectTitlePrefix} $title',
                           style: GoogleFonts.inter(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
@@ -227,7 +229,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                       ),
                       child: TextField(
                         decoration: InputDecoration(
-                          hintText: 'Search $title',
+                          hintText: '${AppStrings.searchTitlePrefix} $title',
                           hintStyle: GoogleFonts.inter(
                             color: Colors.grey[500],
                             fontSize: 14,
@@ -266,7 +268,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
-                                  'No results found',
+                                  AppStrings.noResultsFound,
                                   style: GoogleFonts.inter(
                                     fontSize: 16,
                                     color: Colors.grey[600],
@@ -275,7 +277,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Try searching with different keywords',
+                                  AppStrings.tryDifferentKeywords,
                                   style: GoogleFonts.inter(
                                     fontSize: 14,
                                     color: Colors.grey[500],
@@ -464,7 +466,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                     child: Text(
-                    'Account created successfully!',
+                    AppStrings.accountCreated,
                     style: ResponsiveFonts.titleLarge(context).copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
@@ -501,9 +503,9 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text('${AppStrings.errorPrefix}: $e'),
             backgroundColor: Colors.red,
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -524,7 +526,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/appbackground.png',
+              AppImages.appBackground,
               fit: BoxFit.cover,
             ),
           ),
@@ -558,7 +560,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(left: 4.0, bottom: 4),
                       child: Text(
-                        'Create your Account',
+                        AppStrings.createAccount,
                         style: GoogleFonts.inter(
                             fontSize: 20,
                             color: const Color(0xFF727292),
@@ -569,7 +571,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(left: 4.0, bottom: 16),
                       child: Text(
-                        'Enter your details so that we can communicate !',
+                        AppStrings.enterDetails,
                         style: GoogleFonts.inter(
                             fontSize: 14,
                             color: const Color(0xFFA3A3C3),
@@ -578,39 +580,39 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                       ),
                     ),
                     _inputRow(
-                      iconPath: 'assets/images/user (3) 1.png',
+                      iconPath: AppImages.user,
                       controller: _nameController,
-                      hint: 'Name',
+                      hint: AppStrings.nameHint,
                     ),
                     _buildErrorText(nameError),
                     const SizedBox(height: 8),
                      _inputRow(
-                      iconPath: 'assets/images/test 1.png',
+                      iconPath: AppImages.test,
                       controller: _phoneController,
-                      hint: 'Mobile Number',
+                      hint: AppStrings.phoneHint,
                       keyboardType: TextInputType.phone,
                     ),
                     _buildErrorText(phoneError),
                     const SizedBox(height: 8),
                     _inputRow(
-                      iconPath: 'assets/images/email (3) 1.png',
+                      iconPath: AppImages.email,
                       controller: _emailController,
-                      hint: 'E-mail id',
+                      hint: AppStrings.emailHint,
                       keyboardType: TextInputType.emailAddress,
                     ),
                     _buildErrorText(emailError),
                     const SizedBox(height: 8),
                     _inputRow(
-                      iconPath: 'assets/images/placeholder (2) 1.png',
+                      iconPath: AppImages.placeholder,
                       controller: _addressController,
-                      hint: 'Permanent address',
+                      hint: AppStrings.addressHint,
                     ),
                     _buildErrorText(addressError),
                     const SizedBox(height: 8),
                     _dropdownInput(
-                      iconPath: 'assets/images/user (3) 1.png',
+                      iconPath: AppImages.user,
                       value: selectedGender,
-                      hint: 'Gender',
+                      hint: AppStrings.genderHint,
                       items: genders,
                       bottomSheetIcon: Icons.person,
                       onChanged: (val) {
@@ -623,30 +625,30 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     _buildErrorText(genderError),
                     const SizedBox(height: 8),
                      _inputRow(
-                      iconPath: 'assets/images/user (3) 1.png',
+                      iconPath: AppImages.user,
                       controller: _emergencyContactNameController,
-                      hint: 'Emergency contact person',
+                      hint: AppStrings.emergencyNameHint,
                     ),
                     _buildErrorText(emergencyContactNameError),
                     const SizedBox(height: 8),
                     _inputRow(
-                      iconPath: 'assets/images/test 1.png',
+                      iconPath: AppImages.test,
                       controller: _emergencyContactNumberController,
-                      hint: 'Emergency contact number',
+                      hint: AppStrings.emergencyNumberHint,
                       keyboardType: TextInputType.phone,
                     ),
                     _buildErrorText(emergencyContactNumberError),
                     const SizedBox(height: 8),
                     _inputRow1(
-                      iconPath: 'assets/images/test 1.png',
+                      iconPath: AppImages.test,
                       controller: _referralCodeController,
-                      hint: 'Referral code (Optional)',
+                      hint: AppStrings.referralCodeHint,
                     ),
                     const SizedBox(height: 16),
                     // Terms and Conditions Checkbox
                     _buildCheckbox(
                       value: acceptTermsAndConditions,
-                      text: 'I accept the terms and conditions',
+                      text: AppStrings.termsText,
                         onChanged: (val) {
                         setState(() {
                           acceptTermsAndConditions = val ?? false;
@@ -659,7 +661,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     // Updates and Notifications Checkbox
                     _buildCheckbox(
                       value: acceptUpdatesAndNotifications,
-                      text: 'I want to receive updates and notifications',
+                      text: AppStrings.updatesText,
                       onChanged: (val) {
                         setState(() {
                           acceptUpdatesAndNotifications = val ?? false;
@@ -671,7 +673,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                       child: _isLoading
                           ? const CircularProgressIndicator()
                           : ContinueButton(
-                              text: 'Continue',
+                              text: AppStrings.continueText,
                               height: 67,
                               enabled: true, // Always enabled so user can click to see validation
                               onPressed: _saveUserData, // Always allow click

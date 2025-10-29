@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
+import 'package:zye/features/main_navigation/main_navigation.dart';
 import 'core/helpers/database_helper.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/contact_number_screen.dart';
@@ -74,7 +75,8 @@ class MyApp extends StatelessWidget {
       routes: {
         '/': (context) => const SplashScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
-        '/home': (context) => const HomePage(),
+        '/dashboard' : (context) => const MainNavigation(),
+        // '/home': (context) => const HomePage(),
       },
       debugShowCheckedModeBanner: false,
     );

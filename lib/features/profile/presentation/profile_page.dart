@@ -353,7 +353,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     child: Column(
                       children: [
-                        _ProfileTile(
+                        const _ProfileTile(
                           fallbackIcon: Icons.person,
                           label: 'Profile Info',
                           trailing: Icon(Icons.chevron_right_rounded,
@@ -426,7 +426,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ],
                           ),
                         ),
-                        _ProfileTile(
+                        const _ProfileTile(
                           fallbackIcon: Icons.settings,
                           label: 'Settings',
                           trailing: Icon(Icons.chevron_right_rounded,
@@ -563,110 +563,110 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x11000000),
-              blurRadius: 12,
-              offset: Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedItemColor: const Color(0xFF167489),
-          unselectedItemColor: Colors.grey[400],
-          showSelectedLabels: false,
-          showUnselectedLabels: false,
-          items: [
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/icons/homeicon.png',
-                width: 22,
-                height: 22,
-                color: Colors.grey[400],
-              ),
-              activeIcon: Image.asset(
-                'assets/images/icons/homeicon.png',
-                width: 22,
-                height: 22,
-                color: const Color(0xFF167489),
-              ),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/icons/copy.png',
-                width: 22,
-                height: 22,
-                color: Colors.grey[400],
-              ),
-              activeIcon: Image.asset(
-                'assets/images/icons/copy.png',
-                width: 22,
-                height: 22,
-                color: const Color(0xFF167489),
-              ),
-              label: 'Orders',
-            ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/images/icons/text.png',
-                width: 22,
-                height: 22,
-                color: Colors.grey[400],
-              ),
-              activeIcon: Image.asset(
-                'assets/images/icons/text.png',
-                width: 22,
-                height: 22,
-                color: const Color(0xFF167489),
-              ),
-              label: 'Feed',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                ),
-                child: Image.asset(
-                  'assets/images/icons/user.png',
-                  width: 22,
-                  height: 22,
-                  color: const Color(0xFF167489),
-                ),
-              ),
-              label: 'Profile',
-            ),
-          ],
-          currentIndex: 3, // Profile selected
-          onTap: (index) {
-            if (index == 0) {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (context) => const HomePage()),
-                (route) => false,
-              );
-            } else if (index == 1) {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const BookingsPage(),
-                ),
-              );
-            } else if (index == 3) {
-              // Already on profile page, do nothing
-              // No action needed when already on profile page
-            } else {
-              // For other navigation items, you can add navigation logic here
-              // For now, they do nothing
-            }
-          },
-        ),
-      ),
+      // bottomNavigationBar: Container(
+      //   decoration: const BoxDecoration(
+      //     color: Colors.white,
+      //     borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+      //     boxShadow: [
+      //       BoxShadow(
+      //         color: Color(0x11000000),
+      //         blurRadius: 12,
+      //         offset: Offset(0, -2),
+      //       ),
+      //     ],
+      //   ),
+      //   child: BottomNavigationBar(
+      //     type: BottomNavigationBarType.fixed,
+      //     backgroundColor: Colors.transparent,
+      //     elevation: 0,
+      //     selectedItemColor: const Color(0xFF167489),
+      //     unselectedItemColor: Colors.grey[400],
+      //     showSelectedLabels: false,
+      //     showUnselectedLabels: false,
+      //     items: [
+      //       BottomNavigationBarItem(
+      //         icon: Image.asset(
+      //           'assets/images/icons/homeicon.png',
+      //           width: 22,
+      //           height: 22,
+      //           color: Colors.grey[400],
+      //         ),
+      //         activeIcon: Image.asset(
+      //           'assets/images/icons/homeicon.png',
+      //           width: 22,
+      //           height: 22,
+      //           color: const Color(0xFF167489),
+      //         ),
+      //         label: 'Home',
+      //       ),
+      //       BottomNavigationBarItem(
+      //         icon: Image.asset(
+      //           'assets/images/icons/copy.png',
+      //           width: 22,
+      //           height: 22,
+      //           color: Colors.grey[400],
+      //         ),
+      //         activeIcon: Image.asset(
+      //           'assets/images/icons/copy.png',
+      //           width: 22,
+      //           height: 22,
+      //           color: const Color(0xFF167489),
+      //         ),
+      //         label: 'Orders',
+      //       ),
+      //       BottomNavigationBarItem(
+      //         icon: Image.asset(
+      //           'assets/images/icons/text.png',
+      //           width: 22,
+      //           height: 22,
+      //           color: Colors.grey[400],
+      //         ),
+      //         activeIcon: Image.asset(
+      //           'assets/images/icons/text.png',
+      //           width: 22,
+      //           height: 22,
+      //           color: const Color(0xFF167489),
+      //         ),
+      //         label: 'Feed',
+      //       ),
+      //       BottomNavigationBarItem(
+      //         icon: Container(
+      //           decoration: BoxDecoration(
+      //             shape: BoxShape.circle,
+      //           ),
+      //           child: Image.asset(
+      //             'assets/images/icons/user.png',
+      //             width: 22,
+      //             height: 22,
+      //             color: const Color(0xFF167489),
+      //           ),
+      //         ),
+      //         label: 'Profile',
+      //       ),
+      //     ],
+      //     currentIndex: 3, // Profile selected
+      //     onTap: (index) {
+      //       if (index == 0) {
+      //         Navigator.of(context).pushAndRemoveUntil(
+      //           MaterialPageRoute(builder: (context) => const HomePage()),
+      //           (route) => false,
+      //         );
+      //       } else if (index == 1) {
+      //         Navigator.of(context).push(
+      //           MaterialPageRoute(
+      //             builder: (context) => const BookingsPage(),
+      //           ),
+      //         );
+      //       } else if (index == 3) {
+      //         // Already on profile page, do nothing
+      //         // No action needed when already on profile page
+      //       } else {
+      //         // For other navigation items, you can add navigation logic here
+      //         // For now, they do nothing
+      //       }
+      //     },
+      //   ),
+      // ),
     );
   }
 }

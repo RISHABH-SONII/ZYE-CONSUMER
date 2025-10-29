@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/features/main_navigation/main_navigation.dart';
 import 'dart:async';
 import '../../../../core/helpers/database_helper.dart';
 import '../../../../core/helpers/sync_service.dart';
@@ -67,7 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => const HomePage(),
+            pageBuilder: (context, animation, secondaryAnimation) => const MainNavigation(),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(
                 opacity: animation,

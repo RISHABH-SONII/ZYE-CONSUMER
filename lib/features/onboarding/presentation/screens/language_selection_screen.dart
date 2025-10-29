@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 import '../../../../core/helpers/responsive_fonts.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -28,8 +30,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
 
     _searchController.addListener(() {
       context.read<OnboardingBloc>().add(
-        SearchLanguages(_searchController.text),
-      );
+            SearchLanguages(_searchController.text),
+          );
     });
   }
 
@@ -44,8 +46,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
     return BlocConsumer<OnboardingBloc, OnboardingState>(
       listener: (context, state) {
         if (state.status == OnboardingStatus.saved) {
-          final selectedLanguage =
-          state.filteredLanguages[state.selectedIndex];
+          final selectedLanguage = state.filteredLanguages[state.selectedIndex];
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -66,7 +67,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
           return Scaffold(
             body: Center(
               child: Text(
-                'Error: ${state.errorMessage}',
+                '${AppStrings.errorPrefix}: ${state.errorMessage}',
                 style: const TextStyle(color: Colors.red),
               ),
             ),
@@ -74,12 +75,11 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
         }
         if (state.filteredLanguages.isEmpty) {
           return const Scaffold(
-            body: Center(child: Text('No languages found')),
+            body: Center(child: Text(AppStrings.noLanguagesFound)),
           );
         }
         return Scaffold(
-          body:
-          Stack(
+          body: Stack(
             children: [
               AppBackground(
                 child: Container(),
@@ -112,16 +112,21 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Select Language",
+                        AppStrings.selectLanguage,
                         style: ResponsiveFonts.secondaryText(
                           context,
-                          ResponsiveFonts.headlineLarge(context),
+                          ResponsiveFonts.headlineLarge(context).copyWith(
+                              color: const Color(0xFF727292),
+                              fontWeight: FontWeight.w400),
                         ),
                       ),
                       const SizedBox(height: 25),
 
                       // Search bar
-                      _buildSearchBar(context),
+                      Align(
+                        alignment: Alignment.center,
+                        child: _buildSearchBar(context),
+                      ),
 
                       const SizedBox(height: 30),
                       // Language buttons grid
@@ -129,7 +134,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         child: GridView.builder(
                           padding: const EdgeInsets.only(top: 10),
                           gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             crossAxisSpacing: 16,
                             mainAxisSpacing: 16,
@@ -138,8 +143,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                           itemCount: state.filteredLanguages.length,
                           itemBuilder: (context, index) {
                             final lang = state.filteredLanguages[index];
-                            final isSelected =
-                                index == state.selectedIndex;
+                            final isSelected = index == state.selectedIndex;
 
                             return GestureDetector(
                               onTap: () {
@@ -151,13 +155,13 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 decoration: BoxDecoration(
                                   gradient: isSelected
                                       ? const LinearGradient(
-                                    begin: Alignment(-0.5, -1.0),
-                                    end: Alignment(1.0, 1.0),
-                                    colors: [
-                                      Color(0xFF095867),
-                                      Color(0xFF10455F),
-                                    ],
-                                  )
+                                          begin: Alignment(-0.5, -1.0),
+                                          end: Alignment(1.0, 1.0),
+                                          colors: [
+                                            Color(0xFF095867),
+                                            Color(0xFF10455F),
+                                          ],
+                                        )
                                       : null,
                                   color: isSelected
                                       ? null
@@ -171,8 +175,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                       child: Text(
                                         lang.name,
                                         style:
-                                        ResponsiveFonts.titleLarge(context)
-                                            .copyWith(
+                                            ResponsiveFonts.titleLarge(context)
+                                                .copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: isSelected
                                               ? Colors.white
@@ -191,7 +195,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                           child: Icon(
                                             Icons.check,
                                             size: 20,
-                                            color: Color(0xFF095867),
+                                            color: Color(0xE734D567),
                                           ),
                                         ),
                                       ),
@@ -215,7 +219,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   child: ContinueButton(
                     onPressed: () {
                       context.read<OnboardingBloc>().add(ConfirmSelection());
-                    },                    text: "Continue",
+                    },
+                    text: AppStrings.continueText,
                   ),
                 ),
               ),
@@ -225,10 +230,11 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
       },
     );
   }
-  Widget _buildSearchBar(BuildContext context){
+
+  Widget _buildSearchBar(BuildContext context) {
     return Container(
-      width: MediaQuery.of(context).size.width * 0.845,
-      height: 50,
+      width: MediaQuery.of(context).size.width * 0.950,
+      height: MediaQuery.of(context).size.height * 0.06,
       decoration: BoxDecoration(
         color: const Color(0xFFECECFF),
         borderRadius: BorderRadius.circular(50),
@@ -244,14 +250,13 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   color: const Color(0xFF2D2D2D),
                 ),
                 decoration: InputDecoration(
-                  hintText: "Search here",
+                  hintText: AppStrings.searchHint,
                   hintStyle: ResponsiveFonts.mutedText(
                     context,
                     ResponsiveFonts.bodySmall(context),
                   ),
                   border: InputBorder.none,
-                  contentPadding:
-                  const EdgeInsets.symmetric(vertical: 15),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 15),
                 ),
               ),
             ),
@@ -259,7 +264,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
           Container(
             width: 42,
             height: 40,
-            margin: const EdgeInsets.only(right: 6),
+            margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
               color: const Color(0xFFCECEE9),
               borderRadius: BorderRadius.circular(50),
@@ -267,12 +272,13 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
             child: GestureDetector(
               onTap: () => _searchController.clear(),
               child: Center(
-                child: Icon(
+                child: Image.asset(
+                  color: Colors.white,
+                  height: _searchController.text.isNotEmpty ? 20 : 28,
+                  width: 28,
                   _searchController.text.isNotEmpty
-                      ? Icons.clear
-                      : Icons.search,
-                  color: const Color(0xFF666666),
-                  size: 20,
+                      ? AppImages.delete
+                      : AppImages.searchIcon
                 ),
               ),
             ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/config/navigation/all_direction_navigator.dart';
 import '../../../../core/helpers/responsive_fonts.dart';
-import '../../../notifications/presentation/notification_page.dart';
+import '../../../notifications/presentation/screens/notification_page.dart';
 import '../painters/purple_tail_painter.dart';
 import '../painters/simple_header_painter.dart';
 
@@ -22,7 +22,7 @@ class HomePageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: height + 40, // Add extra height for the purple tail
+      height: height + 30, // Add extra height for the purple tail
       child: Stack(
         children: [
           // Purple gradient tail positioned behind
@@ -53,7 +53,7 @@ class HomePageHeader extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(40),
-                  bottomRight: Radius.circular(40),
+                  bottomRight: Radius.circular(12),
                 ),
                 child: Stack(
                   children: [
@@ -82,12 +82,12 @@ class HomePageHeader extends StatelessWidget {
                               ],
                             ),
                             child: const CircleAvatar(
-                              radius: 20,
+                              radius: 22,
                               backgroundImage:
                               AssetImage('assets/images/user (3) 1.png'),
                             ),
                           ),
-                          const SizedBox(width: 20),
+                          const SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,14 +97,14 @@ class HomePageHeader extends StatelessWidget {
                                   'Welcome to ZYE',
                                   style: ResponsiveFonts.whiteText(
                                     context,
-                                    ResponsiveFonts.bodyLarge(context),
+                                    ResponsiveFonts.bodySmall(context),
                                   ),
                                 ),
                                 Text(
                                   userName ?? 'User',
                                   style: ResponsiveFonts.whiteText(
                                     context,
-                                    ResponsiveFonts.headlineMedium(context),
+                                    ResponsiveFonts.headlineSmall(context),
                                   ),
                                 ),
                               ],

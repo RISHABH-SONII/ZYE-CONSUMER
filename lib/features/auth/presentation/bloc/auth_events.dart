@@ -38,3 +38,12 @@ class OtpSubmitted extends AuthEvent {
   @override
   List<Object?> get props => [phoneNumber,otp, selectedLanguage,isNewUser];
 }
+
+class ResendOtpRequested extends AuthEvent {
+  final String phoneNumber;
+  final String? selectedLanguage;
+  const ResendOtpRequested({
+    required this.phoneNumber,
+    this.selectedLanguage,
+  });
+}

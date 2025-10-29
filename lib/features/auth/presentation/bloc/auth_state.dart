@@ -37,3 +37,9 @@ class OtpVerificationSuccess extends AuthState {
   @override
   List<Object?> get props => [isNewUser];
 }
+
+// NEW (transient success info for resend)
+class ResendOtpSuccess extends AuthState {
+  final String message;
+  const ResendOtpSuccess(this.message);
+}

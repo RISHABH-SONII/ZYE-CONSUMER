@@ -4,7 +4,7 @@ import '../../../core/helpers/responsive_fonts.dart';
 import '../../../core/widgets/app_background.dart';
 import '../../booking/presentation/cab_booking_screen.dart';
 import '../../booking/presentation/auto_booking_screen.dart';
-import '../../notifications/presentation/notification_page.dart';
+import '../../notifications/presentation/screens/notification_page.dart';
 import '../../booking/presentation/bookings_page.dart';
 import '../../profile/presentation/profile_page.dart';
 import '../../home/presentation/screens/HomePage.dart';

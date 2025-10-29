@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
 import '../../home/presentation/screens/HomePage.dart';
-import '../../notifications/presentation/notification_page.dart';
 import '../../profile/presentation/profile_page.dart';
 
 class BookingsPage extends StatefulWidget {
@@ -113,7 +112,7 @@ class _BookingsPageState extends State<BookingsPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      // bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
 
@@ -415,9 +414,9 @@ class _BookingsPageState extends State<BookingsPage> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: const BorderRadius.vertical(
+                  borderRadius: BorderRadius.vertical(
                     bottom: Radius.circular(20),
                   ),
                 ),
@@ -570,71 +569,71 @@ class _BookingsPageState extends State<BookingsPage> {
     );
   }
 
-  Widget _buildBottomNavigationBar() {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
-      selectedItemColor: const Color(0xFF167489),
-      unselectedItemColor: Colors.grey[400],
-      showSelectedLabels: false,
-      showUnselectedLabels: false,
-      items: [
-        BottomNavigationBarItem(
-          icon: Image.asset(
-            'assets/images/icons/homeicon.png',
-            width: 22,
-            height: 22,
-            color: Colors.grey[400],
-          ),
-          label: 'Home',
-        ),
-        BottomNavigationBarItem(
-          icon: Image.asset(
-            'assets/images/icons/copy.png',
-            width: 22,
-            height: 22,
-            color: const Color(0xFF167489),
-          ),
-          label: 'Orders',
-        ),
-        BottomNavigationBarItem(
-          icon: Image.asset(
-            'assets/images/icons/text.png',
-            width: 22,
-            height: 22,
-            color: Colors.grey[400],
-          ),
-          label: 'Feed',
-        ),
-        BottomNavigationBarItem(
-          icon: Image.asset(
-            'assets/images/icons/user.png',
-            width: 22,
-            height: 22,
-            color: Colors.grey[400],
-          ),
-          label: 'Profile',
-        ),
-      ],
-      currentIndex: 1, // Orders selected
-      onTap: (index) {
-        if (index == 0) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => const HomePage()),
-            (route) => false,
-          );
-        } else if (index == 1) {
-          // Already on bookings page, do nothing
-        } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const ProfilePage(),
-            ),
-          );
-        }
-      },
-    );
-  }
+  // Widget _buildBottomNavigationBar() {
+  //   return BottomNavigationBar(
+  //     type: BottomNavigationBarType.fixed,
+  //     backgroundColor: Colors.white,
+  //     selectedItemColor: const Color(0xFF167489),
+  //     unselectedItemColor: Colors.grey[400],
+  //     showSelectedLabels: false,
+  //     showUnselectedLabels: false,
+  //     items: [
+  //       BottomNavigationBarItem(
+  //         icon: Image.asset(
+  //           'assets/images/icons/homeicon.png',
+  //           width: 22,
+  //           height: 22,
+  //           color: Colors.grey[400],
+  //         ),
+  //         label: 'Home',
+  //       ),
+  //       BottomNavigationBarItem(
+  //         icon: Image.asset(
+  //           'assets/images/icons/copy.png',
+  //           width: 22,
+  //           height: 22,
+  //           color: const Color(0xFF167489),
+  //         ),
+  //         label: 'Orders',
+  //       ),
+  //       BottomNavigationBarItem(
+  //         icon: Image.asset(
+  //           'assets/images/icons/text.png',
+  //           width: 22,
+  //           height: 22,
+  //           color: Colors.grey[400],
+  //         ),
+  //         label: 'Feed',
+  //       ),
+  //       BottomNavigationBarItem(
+  //         icon: Image.asset(
+  //           'assets/images/icons/user.png',
+  //           width: 22,
+  //           height: 22,
+  //           color: Colors.grey[400],
+  //         ),
+  //         label: 'Profile',
+  //       ),
+  //     ],
+  //     currentIndex: 1, // Orders selected
+  //     onTap: (index) {
+  //       if (index == 0) {
+  //         Navigator.of(context).pushAndRemoveUntil(
+  //           MaterialPageRoute(builder: (context) => const HomePage()),
+  //           (route) => false,
+  //         );
+  //       } else if (index == 1) {
+  //         // Already on bookings page, do nothing
+  //       } else if (index == 3) {
+  //         Navigator.of(context).push(
+  //           MaterialPageRoute(
+  //             builder: (context) => const ProfilePage(),
+  //           ),
+  //         );
+  //       }
+  //     },
+  //   );
+  // }
 }
 
 // Custom painter for dashed line

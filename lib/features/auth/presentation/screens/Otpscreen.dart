@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:otp_autofill/otp_autofill.dart';
+import 'package:path/path.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import '../../../../core/helpers/responsive_fonts.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/app_header.dart';
@@ -11,7 +16,6 @@ import '../bloc/auth_events.dart';
 import '../bloc/auth_state.dart';
 import 'contact_details_screen.dart';
 import '../../../home/presentation/screens/HomePage.dart';
-
 
 class OtpScreen extends StatefulWidget {
   final String phoneNumber;
@@ -30,10 +34,57 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
-  final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers =
+      List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   String? _errorText;
 
+  late OTPTextEditController _otpAutoFillController;
+  final int _otpLength = 6;
+  final RegExp _otpRegex = RegExp(r'\d{6}');
+
+  int _secondsLeft = 0;
+  Timer? _resendTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startResendCooldown();
+    _startListeningForOtp();
+  }
+
+  Future<void> _startListeningForOtp() async {
+    _otpAutoFillController = OTPTextEditController(
+      codeLength: _otpLength,
+      otpInteractor: OTPInteractor(), // uses User Consent API
+      onCodeReceive: (String code) {
+        print('📩 Received OTP: $code');
+        _autoFillOtp(code);
+      },
+    )..startListenUserConsent((code) {
+      print('📲 Full message: $code');
+      return _otpRegex.stringMatch(code ?? '') ?? '';
+    });
+  }
+
+  void _autoFillOtp(String code) {
+    for (int i = 0; i < code.length && i < _controllers.length; i++) {
+      _controllers[i].text = code[i];
+    }
+  }
+
+  void _startResendCooldown([int seconds = 30]) {
+    _resendTimer?.cancel();
+    setState(() => _secondsLeft = seconds);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (_secondsLeft <= 1) {
+        t.cancel();
+        setState(() => _secondsLeft = 0);
+      } else {
+        setState(() => _secondsLeft -= 1);
+      }
+    });
+  }
 
   Widget _buildErrorMessage() {
     if (_errorText == null) return const SizedBox.shrink();
@@ -74,6 +125,8 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
+    _otpAutoFillController.stopListen();
     for (final c in _controllers) {
       c.dispose();
     }
@@ -82,7 +135,6 @@ class _OtpScreenState extends State<OtpScreen> {
     }
     super.dispose();
   }
-
 
   void _onOtpChanged(int index, String value) {
     setState(() {
@@ -113,13 +165,19 @@ class _OtpScreenState extends State<OtpScreen> {
                 ),
               );
             } else {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const HomePage()),
-              );
+              Navigator.pushReplacementNamed(context, '/dashboard');
+              // Navigator.pushReplacement(
+              //   context,
+              //   MaterialPageRoute(builder: (_) => const HomePage()),
+              // );
             }
           } else if (state is AuthFailure) {
             setState(() => _errorText = state.message);
+          } else if (state is ResendOtpSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text(AppStrings.otpSentAgain)),
+            );
+            _startResendCooldown(30);
           }
         },
         builder: (context, state) {
@@ -158,7 +216,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         Padding(
                           padding: const EdgeInsets.only(left: 4.0, bottom: 4),
                           child: Text(
-                            'Enter  6 Digit Code',
+                            AppStrings.enterOtpTitle,
                             style: ResponsiveFonts.secondaryText(
                               context,
                               ResponsiveFonts.headlineLarge(context),
@@ -168,7 +226,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         Padding(
                           padding: const EdgeInsets.only(left: 4.0, bottom: 32),
                           child: Text(
-                            'Verify the mobile number you entered',
+                            AppStrings.verifyNumberText,
                             style: ResponsiveFonts.mutedText(
                               context,
                               ResponsiveFonts.bodyLarge(context),
@@ -182,14 +240,18 @@ class _OtpScreenState extends State<OtpScreen> {
                             children: List.generate(6, (idx) {
                               return Expanded(
                                 child: Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 3.0),
-                                  height: 55, // Fixed height for better appearance
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 3.0),
+                                  height: 55,
+                                  // Fixed height for better appearance
                                   child: RawKeyboardListener(
                                     focusNode: FocusNode(),
                                     onKey: (RawKeyEvent event) {
                                       if (event is RawKeyDownEvent) {
-                                        if (event.logicalKey == LogicalKeyboardKey.backspace) {
-                                          if (_controllers[idx].text.isEmpty && idx > 0) {
+                                        if (event.logicalKey ==
+                                            LogicalKeyboardKey.backspace) {
+                                          if (_controllers[idx].text.isEmpty &&
+                                              idx > 0) {
                                             // If current field is empty and backspace is pressed,
                                             // move to previous field and clear it
                                             _focusNodes[idx - 1].requestFocus();
@@ -204,7 +266,8 @@ class _OtpScreenState extends State<OtpScreen> {
                                       keyboardType: TextInputType.number,
                                       textAlign: TextAlign.center,
                                       maxLength: 1,
-                                      style: ResponsiveFonts.titleLarge(context).copyWith(
+                                      style: ResponsiveFonts.titleLarge(context)
+                                          .copyWith(
                                         color: Colors.grey[700],
                                       ),
                                       decoration: InputDecoration(
@@ -212,17 +275,23 @@ class _OtpScreenState extends State<OtpScreen> {
                                         filled: true,
                                         fillColor: const Color(0xFFF3F2FF),
                                         border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                           borderSide: BorderSide.none,
                                         ),
                                         contentPadding: EdgeInsets
                                             .zero, // Remove extra padding for perfect centering
                                       ),
-                                      onChanged: (val) => _onOtpChanged(idx, val),
+                                      onChanged: (val) =>
+                                          _onOtpChanged(idx, val),
                                       onTap: () {
                                         // Ensure cursor is at the end when tapping
-                                        _controllers[idx].selection = TextSelection.fromPosition(
-                                          TextPosition(offset: _controllers[idx].text.length),
+                                        _controllers[idx].selection =
+                                            TextSelection.fromPosition(
+                                          TextPosition(
+                                              offset: _controllers[idx]
+                                                  .text
+                                                  .length),
                                         );
                                       },
                                     ),
@@ -234,6 +303,39 @@ class _OtpScreenState extends State<OtpScreen> {
                         ),
                         // Error message below OTP boxes
                         _buildErrorMessage(),
+
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _secondsLeft > 0
+                                    ? '${AppStrings.resendCountdown} $_secondsLeft seconds'
+                                    : AppStrings.resendPrompt,
+                                style: ResponsiveFonts.mutedText(
+                                  context,
+                                  ResponsiveFonts.bodyMedium(context),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: (isLoading || _secondsLeft > 0)
+                                    ? null
+                                    : () {
+                                        setState(() => _errorText = null);
+                                        context.read<AuthBloc>().add(
+                                              ResendOtpRequested(
+                                                  phoneNumber:
+                                                      widget.phoneNumber,
+                                                  selectedLanguage:
+                                                      widget.selectedLanguage),
+                                            );
+                                      },
+                                child: const Text(AppStrings.resendOtp),
+                              ),
+                            ],
+                          ),
+                        ),
                         const Spacer(),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 40.0),
@@ -241,22 +343,27 @@ class _OtpScreenState extends State<OtpScreen> {
                             child: isLoading
                                 ? const CircularProgressIndicator()
                                 : ContinueButton(
-                                    text: 'Continue',
+                                    text: AppStrings.continueText,
                                     height: 60,
                                     enabled: !isLoading,
                                     onPressed: () {
-                                      if (_otp.length < 6 || _otp.contains(RegExp(r'[^0-9]'))) {
+                                      final code = _otp;
+                                      if (code.length < 6 ||
+                                          code.contains(RegExp(r'[^0-9]'))) {
                                         setState(() {
-                                          _errorText = 'Enter a valid 6 digit code';
+                                          _errorText =
+                                              AppStrings.invalidOtp;
                                         });
                                       } else {
-                                        context.read<AuthBloc>().add(OtpSubmitted(
-                                          phoneNumber: widget.phoneNumber,
-                                          otp: _otp,
-                                          selectedLanguage:
-                                          widget.selectedLanguage,
-                                          isNewUser: widget.isNewUser,
-                                        ));
+                                        context.read<AuthBloc>().add(
+                                              OtpSubmitted(
+                                                phoneNumber: widget.phoneNumber,
+                                                otp: code,
+                                                selectedLanguage:
+                                                    widget.selectedLanguage,
+                                                isNewUser: widget.isNewUser,
+                                              ),
+                                            );
                                       }
                                     },
                                   ),

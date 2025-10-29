@@ -44,6 +44,7 @@ class AppImages {
   static const String userIcon = '$icons/user.png';
   static const String visa = '$icons/visa.png';
   static const String wallet = '$icons/wallet (1).png';
+  static const String delete = '$icons/delete.png';
 
   static const String blackIcon = '$logo/blackIcon.jpg';
   static const String blueRing = '$logo/bluering.png';

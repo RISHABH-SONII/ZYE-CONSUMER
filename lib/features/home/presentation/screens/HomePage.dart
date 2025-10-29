@@ -73,14 +73,14 @@ class _HomePageState extends State<HomePage> {
                 left: 0,
                 right: 0,
                 child: HomePageHeader(
-                  height: 200,
+                  height: 240,
                   userName: state.userName,
                   userPhone: state.userPhone,
                 ),
               ),
               // Main content (carousel + service cards)
               Positioned(
-                top: 120,
+                top: 140,
                 left: 0,
                 right: 0,
                 bottom: 0,
@@ -91,7 +91,7 @@ class _HomePageState extends State<HomePage> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: SizedBox(
-                        height: 180,
+                        height: 200,
                         child: PageView.builder(
                           controller: _pageController,
                           onPageChanged: (value) =>
@@ -103,8 +103,7 @@ class _HomePageState extends State<HomePage> {
                               child: Image.asset(
                                 state.carouselImages[index],
                                 height: 200,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
+                                fit: BoxFit.fitWidth,
                               ),
                             );
                           },
@@ -182,82 +181,82 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
-          bottomNavigationBar: BottomNavigationBar(
-            type: BottomNavigationBarType.fixed,
-            backgroundColor: Colors.white,
-            selectedItemColor: const Color(0xFF167489),
-            unselectedItemColor: Colors.grey[400],
-            showSelectedLabels: false,
-            showUnselectedLabels: false,
-            elevation: 8,
-            items: [
-              BottomNavigationBarItem(
-                icon: Container(
-                  width: 22,
-                  height: 22,
-                  child: Image.asset(
-                    'assets/images/icons/homeicon.png',
-                    width: 22,
-                    height: 22,
-                    color: const Color(0xFF167489),
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                label: 'Home',
-              ),
-              BottomNavigationBarItem(
-                icon: Container(
-                  width: 22,
-                  height: 22,
-                  child: Image.asset(
-                    'assets/images/icons/copy.png',
-                    width: 22,
-                    height: 22,
-                    color: Colors.grey[400],
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                label: 'Orders',
-              ),
-              BottomNavigationBarItem(
-                icon: Container(
-                  width: 22,
-                  height: 22,
-                  child: Image.asset(
-                    'assets/images/icons/text.png',
-                    width: 22,
-                    height: 22,
-                    color: Colors.grey[400],
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                label: 'Feed',
-              ),
-              BottomNavigationBarItem(
-                icon: Container(
-                  width: 22,
-                  height: 22,
-                  child: Image.asset(
-                    'assets/images/icons/user.png',
-                    width: 22,
-                    height: 22,
-                    color: Colors.grey[400],
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                label: 'Profile',
-              ),
-            ],
-            currentIndex: 0, // Always Home
-            onTap: (index) {
-              if (index == 1) {
-                GeneralNavigator(context: context, page: const BookingsPage()).navigateFromRight();
-              } else if (index == 3) {
-                GeneralNavigator(context: context, page: const ProfilePage()).navigateFromRight();
-              }
-              // Only Home is active for now
-            },
-          ),
+          // bottomNavigationBar: BottomNavigationBar(
+          //   type: BottomNavigationBarType.fixed,
+          //   backgroundColor: Colors.white,
+          //   selectedItemColor: const Color(0xFF167489),
+          //   unselectedItemColor: Colors.grey[400],
+          //   showSelectedLabels: false,
+          //   showUnselectedLabels: false,
+          //   elevation: 8,
+          //   items: [
+          //     BottomNavigationBarItem(
+          //       icon: Container(
+          //         width: 22,
+          //         height: 22,
+          //         child: Image.asset(
+          //           'assets/images/icons/homeicon.png',
+          //           width: 22,
+          //           height: 22,
+          //           color: const Color(0xFF167489),
+          //           fit: BoxFit.contain,
+          //         ),
+          //       ),
+          //       label: 'Home',
+          //     ),
+          //     BottomNavigationBarItem(
+          //       icon: Container(
+          //         width: 22,
+          //         height: 22,
+          //         child: Image.asset(
+          //           'assets/images/icons/copy.png',
+          //           width: 22,
+          //           height: 22,
+          //           color: Colors.grey[400],
+          //           fit: BoxFit.contain,
+          //         ),
+          //       ),
+          //       label: 'Orders',
+          //     ),
+          //     BottomNavigationBarItem(
+          //       icon: Container(
+          //         width: 22,
+          //         height: 22,
+          //         child: Image.asset(
+          //           'assets/images/icons/text.png',
+          //           width: 22,
+          //           height: 22,
+          //           color: Colors.grey[400],
+          //           fit: BoxFit.contain,
+          //         ),
+          //       ),
+          //       label: 'Feed',
+          //     ),
+          //     BottomNavigationBarItem(
+          //       icon: Container(
+          //         width: 22,
+          //         height: 22,
+          //         child: Image.asset(
+          //           'assets/images/icons/user.png',
+          //           width: 22,
+          //           height: 22,
+          //           color: Colors.grey[400],
+          //           fit: BoxFit.contain,
+          //         ),
+          //       ),
+          //       label: 'Profile',
+          //     ),
+          //   ],
+          //   currentIndex: 0, // Always Home
+          //   onTap: (index) {
+          //     if (index == 1) {
+          //       GeneralNavigator(context: context, page: const BookingsPage()).navigateFromRight();
+          //     } else if (index == 3) {
+          //       GeneralNavigator(context: context, page: const ProfilePage()).navigateFromRight();
+          //     }
+          //     // Only Home is active for now
+          //   },
+          // ),
         );
       },
     );
