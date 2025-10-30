@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zye/features/main_navigation/main_navigation.dart';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
 import '../../../core/widgets/app_background.dart';
@@ -206,87 +207,6 @@ class _TravelsPageState extends State<TravelsPage>
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFF167489),
-        unselectedItemColor: Colors.grey[400],
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        items: [
-          BottomNavigationBarItem(
-            icon: Image.asset(
-              'assets/images/icons/homeicon.png',
-              width: 22,
-              height: 22,
-              color: Colors.grey[400],
-            ),
-            activeIcon: Image.asset(
-              'assets/images/icons/homeicon.png',
-              width: 22,
-              height: 22,
-              color: const Color(0xFF167489),
-            ),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset(
-              'assets/images/icons/copy.png',
-              width: 22,
-              height: 22,
-              color: Colors.grey[400],
-            ),
-            activeIcon: Image.asset(
-              'assets/images/icons/copy.png',
-              width: 22,
-              height: 22,
-              color: const Color(0xFF167489),
-            ),
-            label: 'Travel',
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset(
-              'assets/images/icons/text.png',
-              width: 28,
-              height: 28,
-              color: Colors.grey[400],
-            ),
-            label: 'Feed',
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset(
-              'assets/images/icons/user.png',
-              width: 28,
-              height: 28,
-              color: Colors.grey[400],
-            ),
-            activeIcon: Image.asset(
-              'assets/images/icons/user.png',
-              width: 28,
-              height: 28,
-              color: const Color(0xFF167489),
-            ),
-            label: 'Profile',
-          ),
-        ],
-        currentIndex: 1, // Highlight Travel
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (context) => const HomePage()),
-              (route) => false,
-            );
-          } else if (index == 1) {
-            // Already on TravelsPage, do nothing
-          } else if (index == 2) {
-            // Feed - not implemented
-          } else if (index == 3) {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => const ProfilePage()),
-            );
-          }
-        },
       ),
     );
   }

@@ -67,4 +67,15 @@ class AppStrings {
 
   // Snackbar
   static const accountCreated = 'Account created successfully!';
+
+  // Home Page
+  static const homeTravelTitle = 'Travel';
+  static const homeTravelSubtitle = 'Book Cab, Flights, Train, Hotels';
+  static const homeFoodTitle = 'Food';
+  static const homeFoodSubtitle = 'Order from your favorite restaurant';
+  static const homeEntertainmentTitle = 'Entertainment';
+  static const homeEntertainmentSubtitle = 'Book Movie tickets and more.';
+  static const comingSoon = 'Coming Soon';
+  static const reviewsSuffix = 'reviews';
+  static const ratingPrefix = 'Rating';
 }

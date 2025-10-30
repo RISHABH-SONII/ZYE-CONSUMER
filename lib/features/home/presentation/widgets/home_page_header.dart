@@ -124,9 +124,7 @@ class HomePageHeader extends StatelessWidget {
                           size: 32,
                         ),
                         onPressed: () {
-                          GeneralNavigator(
-                              context: context,
-                              page: const NotificationPage()).navigateFromRight();
+                          GeneralNavigator(context: context,routeName: '/notifications',).navigateNamedFromRight();
                         },
                       ),
                     ),

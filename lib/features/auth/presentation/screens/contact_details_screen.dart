@@ -486,12 +486,15 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         );
 
         // Navigate to home page
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const HomePage(),
-          ),
-        );
+
+        Navigator.pushReplacementNamed(context, '/dashboard');
+
+        // Navigator.pushReplacement(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => const HomePage(),
+        //   ),
+        // );
       }
 
       // 4) NEW: fire-and-forget backend sync (does not block navigation)

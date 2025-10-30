@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 import '../../../../core/helpers/responsive_fonts.dart';
 
@@ -167,7 +168,7 @@ class ServiceCard extends StatelessWidget {
                 ],
               ),
               child: Text(
-                'Coming Soon',
+                AppStrings.comingSoon,
                 style: GoogleFonts.inter(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,

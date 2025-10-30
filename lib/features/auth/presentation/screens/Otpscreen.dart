@@ -166,10 +166,6 @@ class _OtpScreenState extends State<OtpScreen> {
               );
             } else {
               Navigator.pushReplacementNamed(context, '/dashboard');
-              // Navigator.pushReplacement(
-              //   context,
-              //   MaterialPageRoute(builder: (_) => const HomePage()),
-              // );
             }
           } else if (state is AuthFailure) {
             setState(() => _errorText = state.message);

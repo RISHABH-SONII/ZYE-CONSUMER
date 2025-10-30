@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 import '../../../../core/config/navigation/all_direction_navigator.dart';
 import '../../../../core/widgets/app_background.dart';
 import 'package:flutter/material.dart';
 import '../../../travel/presentation/travels_page.dart';
-import '../../../profile/presentation/profile_page.dart';
-import '../../../booking/presentation/bookings_page.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_events.dart';
 import '../bloc/home_state.dart';
@@ -38,7 +38,6 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!_pageController.hasClients) return;
 
@@ -55,7 +54,6 @@ class _HomePageState extends State<HomePage> {
             );
           }
         });
-
 
         if (state.isLoading) {
           return const Scaffold(
@@ -94,8 +92,9 @@ class _HomePageState extends State<HomePage> {
                         height: 200,
                         child: PageView.builder(
                           controller: _pageController,
-                          onPageChanged: (value) =>
-                              context.read<HomeBloc>().add(HomePageChanged(value)),
+                          onPageChanged: (value) => context
+                              .read<HomeBloc>()
+                              .add(HomePageChanged(value)),
                           itemCount: state.carouselImages.length,
                           itemBuilder: (context, index) {
                             return ClipRRect(
@@ -137,18 +136,19 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              GeneralNavigator(context: context, page: const TravelsPage())
-                                  .navigateFromRight();
+                              GeneralNavigator(
+                                      context: context, routeName: '/travels')
+                                  .navigateNamedFromRight();
                             },
                             child: const ServiceCard(
                               color: Color.fromARGB(202, 22, 116, 137),
                               rating: 4.8,
                               reviews: 1743,
-                              title: 'Travel',
-                              subtitle: 'Book Cab, Flights, Train, Hotels',
+                              title: AppStrings.homeTravelTitle,
+                              subtitle: AppStrings.homeTravelSubtitle,
                               isHighlighted: true,
                               bookmarkColor: Color(0xFF167489),
-                              imagePath: 'assets/images/brandImages/travelhomepage.png',
+                              imagePath: AppImages.travelHomePage,
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -156,9 +156,9 @@ class _HomePageState extends State<HomePage> {
                             color: Colors.white,
                             rating: 4.6,
                             reviews: 1287,
-                            title: 'Food',
-                            subtitle: 'Order from your favorite restaurant',
-                            imagePath: 'assets/images/brandImages/foodhomepage.png',
+                            title: AppStrings.homeFoodTitle,
+                            subtitle: AppStrings.homeFoodSubtitle,
+                            imagePath: AppImages.foodHomePage,
                             showBookmark: false,
                             isComingSoon: true,
                           ),
@@ -167,9 +167,9 @@ class _HomePageState extends State<HomePage> {
                             color: Colors.white,
                             rating: 4.9,
                             reviews: 3284,
-                            title: 'Entertainment',
-                            subtitle: 'Book Movie tickets and more.',
-                            imagePath: 'assets/images/brandImages/entertainmenthomepage.png',
+                            title: AppStrings.homeEntertainmentTitle,
+                            subtitle: AppStrings.homeEntertainmentSubtitle,
+                            imagePath: AppImages.entertainmentHomePage,
                             showBookmark: false,
                             isComingSoon: true,
                           ),
@@ -181,86 +181,8 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
-          // bottomNavigationBar: BottomNavigationBar(
-          //   type: BottomNavigationBarType.fixed,
-          //   backgroundColor: Colors.white,
-          //   selectedItemColor: const Color(0xFF167489),
-          //   unselectedItemColor: Colors.grey[400],
-          //   showSelectedLabels: false,
-          //   showUnselectedLabels: false,
-          //   elevation: 8,
-          //   items: [
-          //     BottomNavigationBarItem(
-          //       icon: Container(
-          //         width: 22,
-          //         height: 22,
-          //         child: Image.asset(
-          //           'assets/images/icons/homeicon.png',
-          //           width: 22,
-          //           height: 22,
-          //           color: const Color(0xFF167489),
-          //           fit: BoxFit.contain,
-          //         ),
-          //       ),
-          //       label: 'Home',
-          //     ),
-          //     BottomNavigationBarItem(
-          //       icon: Container(
-          //         width: 22,
-          //         height: 22,
-          //         child: Image.asset(
-          //           'assets/images/icons/copy.png',
-          //           width: 22,
-          //           height: 22,
-          //           color: Colors.grey[400],
-          //           fit: BoxFit.contain,
-          //         ),
-          //       ),
-          //       label: 'Orders',
-          //     ),
-          //     BottomNavigationBarItem(
-          //       icon: Container(
-          //         width: 22,
-          //         height: 22,
-          //         child: Image.asset(
-          //           'assets/images/icons/text.png',
-          //           width: 22,
-          //           height: 22,
-          //           color: Colors.grey[400],
-          //           fit: BoxFit.contain,
-          //         ),
-          //       ),
-          //       label: 'Feed',
-          //     ),
-          //     BottomNavigationBarItem(
-          //       icon: Container(
-          //         width: 22,
-          //         height: 22,
-          //         child: Image.asset(
-          //           'assets/images/icons/user.png',
-          //           width: 22,
-          //           height: 22,
-          //           color: Colors.grey[400],
-          //           fit: BoxFit.contain,
-          //         ),
-          //       ),
-          //       label: 'Profile',
-          //     ),
-          //   ],
-          //   currentIndex: 0, // Always Home
-          //   onTap: (index) {
-          //     if (index == 1) {
-          //       GeneralNavigator(context: context, page: const BookingsPage()).navigateFromRight();
-          //     } else if (index == 3) {
-          //       GeneralNavigator(context: context, page: const ProfilePage()).navigateFromRight();
-          //     }
-          //     // Only Home is active for now
-          //   },
-          // ),
         );
       },
     );
   }
 }
-
-// ServiceCard widget
