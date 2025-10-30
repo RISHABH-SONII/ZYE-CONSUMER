@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
@@ -487,7 +488,9 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
         // Navigate to home page
 
-        Navigator.pushReplacementNamed(context, '/dashboard');
+        if (mounted) context.go('/home');
+
+        // Navigator.pushReplacementNamed(context, '/dashboard');
 
         // Navigator.pushReplacement(
         //   context,

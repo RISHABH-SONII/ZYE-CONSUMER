@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zye/features/auth/presentation/screens/Otpscreen.dart';
+import 'package:zye/features/auth/presentation/screens/contact_details_screen.dart';
+import 'package:zye/features/auth/presentation/screens/contact_number_screen.dart';
+import 'package:zye/features/dashboard/dashboard.dart';
+import 'package:zye/features/home/presentation/screens/HomePage.dart';
+import 'package:zye/features/onboarding/presentation/screens/language_selection_screen.dart';
+import 'package:zye/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:zye/features/onboarding/presentation/screens/splash_screen.dart';
+import 'package:zye/features/travel/presentation/travels_page.dart';
+import 'package:zye/features/notifications/presentation/screens/notification_page.dart';
+import 'package:zye/features/booking/presentation/bookings_page.dart';
+import 'package:zye/features/profile/presentation/profile_page.dart';
+
+final GoRouter router = GoRouter(
+  initialLocation: '/splash',
+  routes: [
+    GoRoute(
+      path: '/splash',
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: SplashScreen()),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: OnboardingScreen()),
+      routes: [
+        GoRoute(
+          path: 'language',
+          pageBuilder: (context, state) => CustomTransitionPage<void>(
+            transitionDuration: const Duration(milliseconds: 500),
+            child: const LanguageSelectionScreen(),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              return SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(1.0, 0.0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              );
+            },
+          ),
+        ),
+        GoRoute(
+          path: 'contact-number',
+          pageBuilder: (context, state) => CustomTransitionPage(
+              child: const ContactNumberScreen(),
+              transitionsBuilder: _slideFromRight),
+        ),
+        GoRoute(
+          path: 'otp',
+          pageBuilder: (context, state) {
+            final data = state.extra as Map<String, dynamic>;
+            return CustomTransitionPage(
+                child: OtpScreen(
+                  phoneNumber: data['phoneNumber'],
+                  selectedLanguage: data['selectedLanguage'],
+                  isNewUser: data['isNewUser'],
+                ),
+                transitionsBuilder: _slideFromRight);
+          },
+        ),
+        GoRoute(
+          path: 'contact-details',
+          pageBuilder: (context, state) => CustomTransitionPage(
+              child: const ContactDetailsScreen(),
+              transitionsBuilder: _slideFromRight),
+        ),
+      ],
+    ),
+    ShellRoute(
+      builder: (context, state, child) {
+        return Dashboard(child: child);
+      },
+      routes: [
+        /// HOME TAB
+        GoRoute(
+          path: '/home',
+          pageBuilder: (context, state) => CustomTransitionPage<void>(
+            transitionDuration: const Duration(milliseconds: 1000),
+            child: const HomePage(),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              return FadeTransition(
+                opacity: animation,
+                child: child,
+              );
+            },
+          ),
+          routes: [
+            GoRoute(
+              path: 'travels',
+              pageBuilder: (context, state) => const CustomTransitionPage<void>(
+                child: TravelsPage(),
+                transitionsBuilder: _slideFromRight,
+              ),
+            ),
+            GoRoute(
+              path: 'notifications',
+              pageBuilder: (context, state) => const CustomTransitionPage<void>(
+                child: NotificationPage(),
+                transitionsBuilder: _slideFromRight,
+              ),
+            ),
+          ],
+        ),
+
+        /// BOOKINGS TAB
+        GoRoute(
+          path: '/bookings',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: BookingsPage()),
+        ),
+
+        /// FEED TAB
+        GoRoute(
+          path: '/feed',
+          pageBuilder: (context, state) => const NoTransitionPage(
+              child: Center(
+            child: Text('Feed coming soon'),
+          )),
+        ),
+
+        /// PROFILE TAB
+        GoRoute(
+          path: '/profile',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: ProfilePage()),
+        ),
+      ],
+    ),
+  ],
+);
+
+Widget _slideFromRight(BuildContext context, Animation<double> animation,
+    Animation<double> secondaryAnimation, Widget child) {
+  return SlideTransition(
+    position: Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+    child: child,
+  );
+}

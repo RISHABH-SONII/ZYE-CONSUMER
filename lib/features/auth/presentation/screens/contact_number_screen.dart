@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
 import '../../../../core/widgets/app_header.dart';
@@ -47,16 +48,24 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => OtpScreen(
-                  phoneNumber: state.phoneNumber,
-                  selectedLanguage: widget.selectedLanguage,
-                  isNewUser: state.isNewUser,
-                ),
-              ),
+            context.push(
+              '/onboarding/otp',
+              extra: {
+                'phoneNumber': state.phoneNumber,
+                'selectedLanguage': widget.selectedLanguage,
+                'isNewUser': state.isNewUser,
+              },
             );
+            // Navigator.push(
+            //   context,
+            //   MaterialPageRoute(
+            //     builder: (_) => OtpScreen(
+            //       phoneNumber: state.phoneNumber,
+            //       selectedLanguage: widget.selectedLanguage,
+            //       isNewUser: state.isNewUser,
+            //     ),
+            //   ),
+            // );
           }
         },
         builder: (context, state) {
