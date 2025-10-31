@@ -41,6 +41,32 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await _databaseHelper.clearAllUsers();
+      await _databaseHelper.clearAuthToken();
+
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/onboarding',
+              (route) => false,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error logging out: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+
+
   String _getUserDisplayName() {
     if (_userData != null &&
         _userData!['name'] != null &&
@@ -511,28 +537,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           );
 
                           if (shouldLogout == true) {
-                            try {
-                              // Clear all user data from database
-                              await _databaseHelper.clearAuthToken();
-                              await _databaseHelper.clearAllUsers();
-                              if (mounted) {
-                                // Navigate to onboarding screen
-                                Navigator.pushNamedAndRemoveUntil(
-                                  context,
-                                  '/onboarding',
-                                  (route) => false,
-                                );
-                              }
-                            } catch (e) {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error logging out: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                              }
-                            }
+                            await _logout(context);
                           }
                         },
                         icon: const Icon(Icons.logout, color: Colors.white),

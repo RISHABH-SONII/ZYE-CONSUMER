@@ -97,9 +97,61 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (response.statusCode == 200) {
         final token = response.body.trim();
-
         await _databaseHelper.saveAuthToken(token);
 
+        if (!event.isNewUser) {
+          final profileResponse = await http.get(
+            Uri.parse(ApiEndpoints.getUserProfile(event.phoneNumber)),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+              'Accept-Language': event.selectedLanguage ?? 'en',
+            },
+          );
+
+          if (profileResponse.statusCode == 200) {
+            final userData = jsonDecode(profileResponse.body);
+
+            String createdAt = '';
+            if (userData['createdOn'] != null) {
+              try {
+                final millis = userData['createdOn'] as int;
+                createdAt = DateTime.fromMillisecondsSinceEpoch(millis)
+                    .toIso8601String();
+              } catch (_) {}
+            }
+            final userMap = {
+              'phone_number': userData['phoneNumber'] ?? event.phoneNumber,
+              'name': userData['name'] ?? '',
+              'email': userData['email'] ?? '',
+              'address': '', // Not provided by API
+              'gender': '', // Not provided by API
+              'emergency_contact_name': '',
+              'emergency_contact_number': '',
+              'referral_code': '',
+              'accept_terms': 0,
+              'accept_notifications': 0,
+              'language': event.selectedLanguage ?? 'en',
+              'city': userData['currentCity'] ?? '',
+              'state': userData['currentState'] ?? '',
+              'pin_code': '',
+              'country': userData['currentCountry'] ?? '',
+              'registration_code': userData['id'] ?? '',
+              'created_at': createdAt.isNotEmpty
+                  ? createdAt
+                  : DateTime.now().toIso8601String(),
+              'is_synced': 1,
+            };
+            final exists =
+                await _databaseHelper.userExists(userMap['phone_number']);
+            if (exists) {
+              await _databaseHelper.updateUser(
+                  userMap['phone_number'], userMap);
+            } else {
+              await _databaseHelper.insertUser(userMap);
+            }
+          }
+        }
         emit(OtpVerificationSuccess(event.isNewUser));
       } else {
         String msg = 'OTP validation failed';

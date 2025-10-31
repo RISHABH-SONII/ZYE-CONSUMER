@@ -9,13 +9,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Timer? _timer;
 
   HomeBloc(this._dbHelper) : super(const HomeState()) {
-    on<HomeStarted>(_onStarted);
+    on<HomeStarted>(onStarted);
     on<HomePageChanged>(_onPageChanged);
     on<HomeAutoScrollTriggered>(_onAutoScroll);
 
   }
 
-  Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
+  Future<void> onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     final images = [
       'assets/images/home.png',
       'assets/images/home.png',

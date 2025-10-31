@@ -371,43 +371,99 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   //       to queue/persist on failure later.
   Future<void> _sendUpdateToBackend(Map<String, dynamic> userData) async {
     try {
-      print('🔁 _sendUpdateToBackend - start, endpoint=${ApiEndpoints.updateUser}');
+      print('🔁 _sendUpdateToBackend - start, endpoint=${ApiEndpoints.updateUserProfile}');
       // Attempt to get token (if any)
-      String? token = await _databaseHelper.getAuthToken(); // existing method you already have
+      final String? token = await _databaseHelper.getAuthToken(); // existing method you already have
+
+      if (token == null || token.isEmpty) {
+        debugPrint('⚠️ No auth token found. Skipping update call.');
+        return;
+      }
 
       // Build payload expected by backend's UserDTO; adjust names if backend expects different ones
-      final payload = <String, dynamic>{
-        'phoneNumber': userData['phone_number'],  // map your local DB snake_case → camelCase
-        'name': userData['name'],
-        'email': userData['email'],
-        'currentCity': userData['city'],
-        'currentState': userData['state'],
-        'currentCountry': userData['country'] ?? 'India',
-        'roles': [], 
-        'deviceDetails': null,
-      };
 
       final headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept-Language': widget.selectedLanguage ?? 'en',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
       };
-      if (token != null && token.isNotEmpty) {
-        headers['Authorization'] = 'Bearer $token';
-      }
 
-      final resp = await http.post(
-        Uri.parse(ApiEndpoints.updateUser),
+      // final payload = <String, dynamic>{
+      //   'phoneNumber': userData['phone_number'],  // map your local DB snake_case → camelCase
+      //   'name': userData['name'],
+      //   'email': userData['email'],
+      //   'currentCity': userData['city'],
+      //   'currentState': userData['state'],
+      //   'currentCountry': userData['country'] ?? 'India',
+      //   'roles': [],
+      //   'deviceDetails': null,
+      // };
+
+      final body = {
+        "name": userData["name"] ?? "",
+        "phoneNumber": userData["phone_number"] ?? "",
+        "email": userData["email"] ?? "",
+        "address": userData["address"] ?? "",
+      };
+
+      final response = await http.post(
+        Uri.parse(ApiEndpoints.updateUserProfile),
         headers: headers,
-        body: jsonEncode(payload),
+        body: jsonEncode(body),
       );
 
-      if (resp.statusCode == 200) {
-        print('✅ _sendUpdateToBackend success (200)');
-        // If you want to mark local row as synced, add a DB column and update here
-        // e.g. await _databaseHelper.markUserAsSynced(phone);
+      print("Request Body: ${jsonEncode(body)}");
+      print("Status: ${response.statusCode}");
+      print("Response Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = jsonDecode(response.body);
+        final user = responseData['user'];
+        if (user != null) {
+          // convert epoch timestamp to ISO string
+          String createdAt = '';
+          if (user['createdOn'] != null) {
+            try {
+              final millis = user['createdOn'] as int;
+              createdAt = DateTime.fromMillisecondsSinceEpoch(millis)
+                  .toIso8601String();
+            } catch (_) {}
+          }
+
+          final userMap = {
+            'phone_number': user['phoneNumber'] ?? '',
+            'name': user['name'] ?? '',
+            'email': user['email'] ?? '',
+            'address': userData['address'] ?? '',
+            'gender': userData['gender'] ?? '',
+            'emergency_contact_name': userData['emergency_contact_name'] ?? '',
+            'emergency_contact_number':
+            userData['emergency_contact_number'] ?? '',
+            'referral_code': userData['referral_code'] ?? '',
+            'accept_terms': userData['accept_terms'] ?? 0,
+            'accept_notifications': userData['accept_notifications'] ?? 0,
+            'language': widget.selectedLanguage ?? 'en',
+            'created_at': createdAt.isNotEmpty
+                ? createdAt
+                : DateTime.now().toIso8601String(),
+            'is_synced': 1,
+          };
+
+          // save to local db
+          final exists =
+          await _databaseHelper.userExists(userMap['phone_number']);
+          if (exists) {
+            await _databaseHelper.updateUser(userMap['phone_number'], userMap);
+          } else {
+            await _databaseHelper.insertUser(userMap);
+          }
+
+          debugPrint('✅ User profile updated successfully.');
+        }
       } else {
-        print('❌ _sendUpdateToBackend failed status=${resp.statusCode} body=${resp.body}');
-        // Optionally: save to pending queue in DB for retry later
+        debugPrint(
+            '❌ Failed to update user. Status: ${response.statusCode}, Body: ${response.body}');
       }
     } catch (e, s) {
       print('❌ _sendUpdateToBackend exception: $e\n$s');

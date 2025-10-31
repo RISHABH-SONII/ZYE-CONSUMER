@@ -25,6 +25,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    context.read<HomeBloc>().add(HomeStarted());
     _pageController = PageController(); // initialPage is optional
   }
 
