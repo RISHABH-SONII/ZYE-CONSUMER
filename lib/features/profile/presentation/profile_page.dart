@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
 import '../../home/presentation/screens/HomePage.dart';
@@ -37,6 +38,26 @@ class _ProfilePageState extends State<ProfilePage> {
         setState(() {
           _isLoading = false;
         });
+      }
+    }
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await _databaseHelper.clearAllUsers();
+      await _databaseHelper.clearAuthToken();
+
+      if (mounted) {
+        context.go('/onboarding');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error logging out: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
   }
@@ -177,8 +198,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       // Main profile card
                       Container(
                         width: double.infinity,
-                        margin: const EdgeInsets.only(
-                            top: 20), // Moved up by 50px from previous 50px
+                        margin: const EdgeInsets.only(top: 20),
+                        // Moved up by 50px from previous 50px
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -304,9 +325,10 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       // Overlapping Profile Image - positioned to match the image exactly
                       Positioned(
-                        left: 0, // Moved closer to left edge
-                        top:
-                            -20, // Moved up more to maintain overlap with raised card
+                        left: 0,
+                        // Moved closer to left edge
+                        top: -20,
+                        // Moved up more to maintain overlap with raised card
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
@@ -511,28 +533,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           );
 
                           if (shouldLogout == true) {
-                            try {
-                              // Clear all user data from database
-                              await _databaseHelper.clearAuthToken();
-                              await _databaseHelper.clearAllUsers();
-                              if (mounted) {
-                                // Navigate to onboarding screen
-                                Navigator.pushNamedAndRemoveUntil(
-                                  context,
-                                  '/onboarding',
-                                  (route) => false,
-                                );
-                              }
-                            } catch (e) {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error logging out: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                              }
-                            }
+                            await _logout(context);
                           }
                         },
                         icon: const Icon(Icons.logout, color: Colors.white),
@@ -678,6 +679,7 @@ class _ProfileTile extends StatelessWidget {
   final Widget trailing;
   final VoidCallback? onTap;
   final bool showDivider;
+
   const _ProfileTile({
     this.icon,
     this.fallbackIcon,
