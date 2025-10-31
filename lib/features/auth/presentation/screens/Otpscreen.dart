@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:otp_autofill/otp_autofill.dart';
 import 'package:path/path.dart';
@@ -162,17 +163,24 @@ class _OtpScreenState extends State<OtpScreen> {
         listener: (context, state) {
           if (state is OtpVerificationSuccess) {
             if (state.isNewUser) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ContactDetailsScreen(
-                    phoneNumber: widget.phoneNumber,
-                    selectedLanguage: widget.selectedLanguage,
-                  ),
-                ),
+              context.go(
+                '/onboarding/contact-details',
+                extra: {
+                  'phoneNumber': widget.phoneNumber,
+                  'selectedLanguage': widget.selectedLanguage,
+                },
               );
+              // Navigator.pushReplacement(
+              //   context,
+              //   MaterialPageRoute(
+              //     builder: (_) => ContactDetailsScreen(
+              //       phoneNumber: widget.phoneNumber,
+              //       selectedLanguage: widget.selectedLanguage,
+              //     ),
+              //   ),
+              // );
             } else {
-              Navigator.pushReplacementNamed(context, '/dashboard');
+              context.go('/home');
             }
           } else if (state is AuthFailure) {
             setState(() => _errorText = state.message);

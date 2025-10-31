@@ -63,11 +63,22 @@ final GoRouter router = GoRouter(
           },
         ),
         GoRoute(
-          path: 'contact-details',
-          pageBuilder: (context, state) => CustomTransitionPage(
-              child: const ContactDetailsScreen(),
-              transitionsBuilder: _slideFromRight),
-        ),
+            path: 'contact-details',
+            pageBuilder: (context, state) {
+              final data = state.extra as Map<String, dynamic>?;
+              return CustomTransitionPage(
+                child: ContactDetailsScreen(
+                  phoneNumber: data?['phoneNumber'],
+                  selectedLanguage: data?['selectedLanguage'],
+                ),
+                transitionsBuilder: _slideFromRight,
+              );
+            }
+
+            // CustomTransitionPage(
+            //     child: const ContactDetailsScreen(),
+            //     transitionsBuilder: _slideFromRight),
+            ),
       ],
     ),
     ShellRoute(
