@@ -95,6 +95,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }),
       );
 
+      print("Respons status of otp :: ${response.body.trim()}");
+      print("Respons status of otp :: ${event.otp}");
       if (response.statusCode == 200) {
         final token = response.body.trim();
         await _databaseHelper.saveAuthToken(token);

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
 
@@ -137,10 +138,13 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              GeneralNavigator(
-                                      context: context, routeName: '/travels')
-                                  .navigateNamedFromRight();
+                              context.push('/home/travels');
                             },
+                            // onTap: () {
+                            //   GeneralNavigator(
+                            //           context: context, routeName: '/travels')
+                            //       .navigateNamedFromRight();
+                            // },
                             child: const ServiceCard(
                               color: Color.fromARGB(202, 22, 116, 137),
                               rating: 4.8,

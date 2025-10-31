@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
 import '../../home/presentation/screens/HomePage.dart';
@@ -47,11 +48,7 @@ class _ProfilePageState extends State<ProfilePage> {
       await _databaseHelper.clearAuthToken();
 
       if (mounted) {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/onboarding',
-              (route) => false,
-        );
+        context.go('/onboarding');
       }
     } catch (e) {
       if (mounted) {
@@ -64,8 +61,6 @@ class _ProfilePageState extends State<ProfilePage> {
       }
     }
   }
-
-
 
   String _getUserDisplayName() {
     if (_userData != null &&
@@ -203,8 +198,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       // Main profile card
                       Container(
                         width: double.infinity,
-                        margin: const EdgeInsets.only(
-                            top: 20), // Moved up by 50px from previous 50px
+                        margin: const EdgeInsets.only(top: 20),
+                        // Moved up by 50px from previous 50px
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -330,9 +325,10 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       // Overlapping Profile Image - positioned to match the image exactly
                       Positioned(
-                        left: 0, // Moved closer to left edge
-                        top:
-                            -20, // Moved up more to maintain overlap with raised card
+                        left: 0,
+                        // Moved closer to left edge
+                        top: -20,
+                        // Moved up more to maintain overlap with raised card
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
@@ -683,6 +679,7 @@ class _ProfileTile extends StatelessWidget {
   final Widget trailing;
   final VoidCallback? onTap;
   final bool showDivider;
+
   const _ProfileTile({
     this.icon,
     this.fallbackIcon,

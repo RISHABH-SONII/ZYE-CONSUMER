@@ -62,14 +62,21 @@ class _OtpScreenState extends State<OtpScreen> {
         _autoFillOtp(code);
       },
     )..startListenUserConsent((code) {
-      print('📲 Full message: $code');
-      return _otpRegex.stringMatch(code ?? '') ?? '';
-    });
+        print('📲 Full message: $code');
+        return _otpRegex.stringMatch(code ?? '') ?? '';
+      });
   }
 
   void _autoFillOtp(String code) {
     for (int i = 0; i < code.length && i < _controllers.length; i++) {
       _controllers[i].text = code[i];
+    }
+    if (code.length == _controllers.length) {
+      _focusNodes.last.requestFocus();
+    } else if (code.isNotEmpty) {
+      // Otherwise move focus to next empty field
+      final nextIndex = code.length < _focusNodes.length ? code.length : _focusNodes.length - 1;
+      _focusNodes[nextIndex].requestFocus();
     }
   }
 
@@ -317,8 +324,29 @@ class _OtpScreenState extends State<OtpScreen> {
                               TextButton(
                                 onPressed: (isLoading || _secondsLeft > 0)
                                     ? null
-                                    : () {
-                                        setState(() => _errorText = null);
+                                    : () async {
+                                        for (final c in _controllers) {
+                                          c.clear();
+                                        }
+                                        for (final f in _focusNodes) {
+                                          f.unfocus();
+                                        }
+                                        _focusNodes.first.requestFocus();
+
+                                        setState(() {
+                                          // Move cursor back to first box
+                                          _errorText = null;
+                                        });
+
+                                        try {
+                                          await _otpAutoFillController
+                                              .stopListen();
+                                          await _startListeningForOtp();
+                                        } catch (e) {
+                                          print(
+                                              "⚠️ Error restarting OTP listener: $e");
+                                        }
+
                                         context.read<AuthBloc>().add(
                                               ResendOtpRequested(
                                                   phoneNumber:
@@ -347,8 +375,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                       if (code.length < 6 ||
                                           code.contains(RegExp(r'[^0-9]'))) {
                                         setState(() {
-                                          _errorText =
-                                              AppStrings.invalidOtp;
+                                          _errorText = AppStrings.invalidOtp;
                                         });
                                       } else {
                                         context.read<AuthBloc>().add(

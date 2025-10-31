@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
@@ -28,8 +29,10 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
-  final TextEditingController _emergencyContactNameController = TextEditingController();
-  final TextEditingController _emergencyContactNumberController = TextEditingController();
+  final TextEditingController _emergencyContactNameController =
+      TextEditingController();
+  final TextEditingController _emergencyContactNumberController =
+      TextEditingController();
   final TextEditingController _referralCodeController = TextEditingController();
 
   String? selectedGender;
@@ -45,7 +48,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   String? emergencyContactNameError;
   String? emergencyContactNumberError;
   String? termsError;
-  
+
   final List<String> genders = ['Male', 'Female', 'Other'];
 
   final DatabaseHelper _databaseHelper = DatabaseHelper();
@@ -371,16 +374,16 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   //       to queue/persist on failure later.
   Future<void> _sendUpdateToBackend(Map<String, dynamic> userData) async {
     try {
-      print('🔁 _sendUpdateToBackend - start, endpoint=${ApiEndpoints.updateUserProfile}');
+      print(
+          '🔁 _sendUpdateToBackend - start, endpoint=${ApiEndpoints.updateUserProfile}');
       // Attempt to get token (if any)
-      final String? token = await _databaseHelper.getAuthToken(); // existing method you already have
+      String? token = await _databaseHelper
+          .getAuthToken(); // existing method you already have
 
       if (token == null || token.isEmpty) {
         debugPrint('⚠️ No auth token found. Skipping update call.');
         return;
       }
-
-      // Build payload expected by backend's UserDTO; adjust names if backend expects different ones
 
       final headers = <String, String>{
         'Content-Type': 'application/json',
@@ -389,6 +392,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         'Authorization': 'Bearer $token',
       };
 
+      // Build payload expected by backend's UserDTO; adjust names if backend expects different ones
       // final payload = <String, dynamic>{
       //   'phoneNumber': userData['phone_number'],  // map your local DB snake_case → camelCase
       //   'name': userData['name'],
@@ -426,8 +430,8 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
           if (user['createdOn'] != null) {
             try {
               final millis = user['createdOn'] as int;
-              createdAt = DateTime.fromMillisecondsSinceEpoch(millis)
-                  .toIso8601String();
+              createdAt =
+                  DateTime.fromMillisecondsSinceEpoch(millis).toIso8601String();
             } catch (_) {}
           }
 
@@ -439,7 +443,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
             'gender': userData['gender'] ?? '',
             'emergency_contact_name': userData['emergency_contact_name'] ?? '',
             'emergency_contact_number':
-            userData['emergency_contact_number'] ?? '',
+                userData['emergency_contact_number'] ?? '',
             'referral_code': userData['referral_code'] ?? '',
             'accept_terms': userData['accept_terms'] ?? 0,
             'accept_notifications': userData['accept_notifications'] ?? 0,
@@ -452,13 +456,12 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
           // save to local db
           final exists =
-          await _databaseHelper.userExists(userMap['phone_number']);
+              await _databaseHelper.userExists(userMap['phone_number']);
           if (exists) {
             await _databaseHelper.updateUser(userMap['phone_number'], userMap);
           } else {
             await _databaseHelper.insertUser(userMap);
           }
-
           debugPrint('✅ User profile updated successfully.');
         }
       } else {
@@ -476,7 +479,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
     // Validate all fields and show errors
     _validateFields(showErrors: true);
-    
+
     // Check if form is valid after validation
     if (!_isFormValid) {
       return; // Don't proceed if form is invalid
@@ -488,7 +491,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
     try {
       // Note: Registration code validation removed as it's optional
-      
+
       final userData = {
         'name': _nameController.text.trim(),
         'phone_number': _phoneController.text.trim(),
@@ -496,7 +499,8 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         'address': _addressController.text.trim(),
         'gender': selectedGender,
         'emergency_contact_name': _emergencyContactNameController.text.trim(),
-        'emergency_contact_number': _emergencyContactNumberController.text.trim(),
+        'emergency_contact_number':
+            _emergencyContactNumberController.text.trim(),
         'referral_code': _referralCodeController.text.trim(),
         'accept_terms': acceptTermsAndConditions ? 1 : 0,
         'accept_notifications': acceptUpdatesAndNotifications ? 1 : 0,
@@ -521,7 +525,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: Text(
+                  child: Text(
                     AppStrings.accountCreated,
                     style: ResponsiveFonts.titleLarge(context).copyWith(
                       color: Colors.white,
@@ -543,7 +547,9 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
         // Navigate to home page
 
-        Navigator.pushReplacementNamed(context, '/dashboard');
+        if (mounted) context.go('/home');
+
+        // Navigator.pushReplacementNamed(context, '/dashboard');
 
         // Navigator.pushReplacement(
         //   context,
@@ -557,7 +563,6 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
       //    We intentionally don't await this to keep UX immediate.
       //    This will appear in device logs (adb logcat / run console) so you can confirm call.
       Future(() => _sendUpdateToBackend(userData));
-
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -645,7 +650,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     ),
                     _buildErrorText(nameError),
                     const SizedBox(height: 8),
-                     _inputRow(
+                    _inputRow(
                       iconPath: AppImages.test,
                       controller: _phoneController,
                       hint: AppStrings.phoneHint,
@@ -683,7 +688,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     ),
                     _buildErrorText(genderError),
                     const SizedBox(height: 8),
-                     _inputRow(
+                    _inputRow(
                       iconPath: AppImages.user,
                       controller: _emergencyContactNameController,
                       hint: AppStrings.emergencyNameHint,
@@ -708,7 +713,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     _buildCheckbox(
                       value: acceptTermsAndConditions,
                       text: AppStrings.termsText,
-                        onChanged: (val) {
+                      onChanged: (val) {
                         setState(() {
                           acceptTermsAndConditions = val ?? false;
                           termsError = null; // Clear error when accepted
@@ -734,7 +739,8 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                           : ContinueButton(
                               text: AppStrings.continueText,
                               height: 67,
-                              enabled: true, // Always enabled so user can click to see validation
+                              enabled: true,
+                              // Always enabled so user can click to see validation
                               onPressed: _saveUserData, // Always allow click
                             ),
                     ),
@@ -876,7 +882,8 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   Widget _buildErrorText(String? error) {
     if (error == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(left: 34, top: 4), // 26 (icon) + 8 (spacing) = 34
+      padding: const EdgeInsets.only(left: 34, top: 4),
+      // 26 (icon) + 8 (spacing) = 34
       child: Text(
         error,
         style: GoogleFonts.inter(
