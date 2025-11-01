@@ -21,7 +21,6 @@ class ApiEndpoints {
   static const String baseUrl = "https://conv.zye.one";
   static const String login = "$baseUrl/zye/auth/v1/login";
   static const String validateOtp = "$baseUrl/zye/auth/v1/user/login/otp";
-  // static const String getUserProfile = "$baseUrl/zye/consumer/profile/v1/phone/9685791791";
   static String getUserProfile(String phoneNumber) => "$baseUrl/zye/consumer/profile/v1/phone/$phoneNumber";
   static const String updateUserProfile = "$baseUrl/zye/consumer/profile/v1/update";
 }

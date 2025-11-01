@@ -3,13 +3,15 @@ import 'package:flutter/cupertino.dart';
 @immutable
 class AppImages {
   const AppImages._();
+
   static const String images = 'assets/images';
   static const String brandImages = '$images/brandImages';
   static const String icons = '$images/icons';
   static const String logo = '$images/logo';
   static const String svg = 'assets/svg';
 
-  static const String entertainmentHomePage = '$brandImages/entertainmenthomepage.png';
+  static const String entertainmentHomePage =
+      '$brandImages/entertainmenthomepage.png';
   static const String foodHomePage = '$brandImages/foodhomepage.png';
   static const String travelHomePage = '$brandImages/travelhomepage.png';
 
@@ -74,5 +76,4 @@ class AppImages {
 
   static const String zyeLogoBlackSVG = '$svg/zyelogoblack.svg';
   static const String zyeLogoWhiteSVG = '$svg/zyelogowhite.svg';
-
 }

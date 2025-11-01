@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
+import 'package:zye/features/profile/presentation/profile_page.dart';
 import 'core/helpers/database_helper.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/contact_number_screen.dart';
@@ -12,6 +13,7 @@ import 'features/onboarding/presentation/screens/splash_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:zye/core/constants/app_routes.dart';
 import 'features/home/presentation/screens/HomePage.dart';
+import 'features/profile/presentation/bloc/profile_bloc.dart';
 
 void main() {
   runApp(
@@ -33,7 +35,11 @@ void main() {
           BlocProvider(
             create: (_) => HomeBloc(DatabaseHelper())..add(HomeStarted()),
             child: const HomePage(),
-          )
+          ),
+          BlocProvider(
+            create: (_) => ProfileBloc(),
+            child: const ProfilePage(),
+          ),
         ],
         child: const MyApp(),
       ),
@@ -54,21 +60,36 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Inter',
         textTheme: GoogleFonts.interTextTheme().copyWith(
           // Override with responsive text styles
-          displayLarge: GoogleFonts.inter(fontSize: 48, fontWeight: FontWeight.w900),
-          displayMedium: GoogleFonts.inter(fontSize: 36, fontWeight: FontWeight.w800),
-          displaySmall: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
-          headlineLarge: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w700),
-          headlineMedium: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w600),
-          headlineSmall: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600),
-          titleLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
-          titleMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
-          titleSmall: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
-          bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400),
-          bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
-          bodySmall: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w400),
-          labelLarge: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
-          labelMedium: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
-          labelSmall: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w500),
+          displayLarge:
+              GoogleFonts.inter(fontSize: 48, fontWeight: FontWeight.w900),
+          displayMedium:
+              GoogleFonts.inter(fontSize: 36, fontWeight: FontWeight.w800),
+          displaySmall:
+              GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
+          headlineLarge:
+              GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w700),
+          headlineMedium:
+              GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w600),
+          headlineSmall:
+              GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600),
+          titleLarge:
+              GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
+          titleMedium:
+              GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+          titleSmall:
+              GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
+          bodyLarge:
+              GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400),
+          bodyMedium:
+              GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
+          bodySmall:
+              GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w400),
+          labelLarge:
+              GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+          labelMedium:
+              GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
+          labelSmall:
+              GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w500),
         ),
       ),
       routerConfig: router,

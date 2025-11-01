@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zye/features/travel/presentation/bloc/travel_bloc.dart';
+import 'package:zye/features/travel/presentation/bloc/travel_event.dart';
+import 'package:zye/features/travel/presentation/bloc/travel_state.dart';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
 import '../../../core/widgets/app_background.dart';
@@ -19,22 +23,17 @@ class _TravelsPageState extends State<TravelsPage>
   late AnimationController _autoAnimationController;
   late Animation<double> _cabScaleAnimation;
   late Animation<double> _autoScaleAnimation;
-  bool _isCabPressed = false;
-  bool _isAutoPressed = false;
-  String _selectedService = 'Cab'; // Track which service is currently selected
-  final DatabaseHelper _databaseHelper = DatabaseHelper();
-  String? _userName;
-  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadUserData();
+    context.read<TravelBloc>().add(LoadUserData());
 
     _cabAnimationController = AnimationController(
       duration: const Duration(milliseconds: 150),
       vsync: this,
     );
+
     _cabScaleAnimation = Tween<double>(
       begin: 1.0,
       end: 0.95,
@@ -56,31 +55,6 @@ class _TravelsPageState extends State<TravelsPage>
     ));
   }
 
-  Future<void> _loadUserData() async {
-    try {
-      final user = await _databaseHelper.getCurrentUser();
-      if (mounted) {
-        setState(() {
-          _userName = user?['name'];
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
-
-  String _getUserDisplayName() {
-    if (_userName != null && _userName!.isNotEmpty) {
-      return _userName!;
-    }
-    return 'User';
-  }
-
   @override
   void dispose() {
     _cabAnimationController.dispose();
@@ -88,21 +62,9 @@ class _TravelsPageState extends State<TravelsPage>
     super.dispose();
   }
 
-  void _onCabPressed() {
-    setState(() {
-      _isCabPressed = true;
-      _isAutoPressed = false;
-      _selectedService = 'Cab'; // Set Cab as selected
-    });
-
-    // Simplified animation and navigation to prevent freezing
+  void _navigateToCab(BuildContext context) {
     _cabAnimationController.forward().then((_) {
       _cabAnimationController.reverse().then((_) {
-        setState(() {
-          _isCabPressed = false;
-        });
-
-        // Use a simpler navigation approach
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -113,21 +75,9 @@ class _TravelsPageState extends State<TravelsPage>
     });
   }
 
-  void _onAutoPressed() {
-    setState(() {
-      _isAutoPressed = true;
-      _isCabPressed = false;
-      _selectedService = 'Auto'; // Set Auto as selected
-    });
-
-    // Similar animation and navigation to cab
+  void _navigateToAuto(BuildContext context) {
     _autoAnimationController.forward().then((_) {
       _autoAnimationController.reverse().then((_) {
-        setState(() {
-          _isAutoPressed = false;
-        });
-
-        // Navigate to AutoBookingScreen
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -140,86 +90,77 @@ class _TravelsPageState extends State<TravelsPage>
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: AppBackground(
-          child: SafeArea(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Loading your travel options...',
-                    style: ResponsiveFonts.bodySmall(context).copyWith(
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: Colors.transparent, // Let AppBackground show
-      body: AppBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Scrollable Content
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      // Header Section - Now part of scrollable content
-                      _buildHeader(context),
-                      // Content
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 20),
-                            // Special Offers Section
-                            _buildSpecialOffersSection(),
-                            const SizedBox(height: 24),
-                            // Service Listings
-                            _buildServiceListings(),
-                            const SizedBox(
-                                height: 100), // Bottom padding for navigation
-                          ],
-                        ),
+      body: BlocConsumer<TravelBloc, TravelState>(
+        listener: (context, state) {},
+        builder: (context, state) {
+          return AppBackground(
+            child: SafeArea(
+              child: state.status == TravelStatus.loading
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Loading your travel options...',
+                            style: ResponsiveFonts.bodySmall(context).copyWith(
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+                    )
+                  : Column(
+                      children: [
+                        // Scrollable Content
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              children: [
+                                // Header Section - Now part of scrollable content
+                                _buildHeader(context, state),
+                                // Content
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 20),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const SizedBox(height: 20),
+                                      _buildSpecialOffersSection(),
+                                      const SizedBox(height: 24),
+                                      _buildServiceListings(state),
+                                      const SizedBox(height: 100),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, TravelState state) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Container(
+        Image.asset(
+          'assets/images/icons/upper.png',
           width: double.infinity,
           height: 400,
-          child: Image.asset(
-            'assets/images/icons/upper.png',
-            width: double.infinity,
-            height: 400,
-            fit: BoxFit.cover,
-          ),
+          fit: BoxFit.cover,
         ),
         Padding(
           padding: const EdgeInsets.all(20),
@@ -259,7 +200,7 @@ class _TravelsPageState extends State<TravelsPage>
                           ),
                         ),
                         Text(
-                          _getUserDisplayName(),
+                          state.userName.toString(),
                           style:
                               ResponsiveFonts.headlineLarge(context).copyWith(
                             color: Colors.white,
@@ -291,10 +232,9 @@ class _TravelsPageState extends State<TravelsPage>
                 child: Text(
                   'Travels',
                   style: ResponsiveFonts.displaySmall(context).copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20
-                  ),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20),
                 ),
               ),
               const SizedBox(height: 8),
@@ -303,67 +243,13 @@ class _TravelsPageState extends State<TravelsPage>
                 child: Text(
                   'Book Cab, Flights, Train, Hotels and more...',
                   style: ResponsiveFonts.bodyLarge(context).copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14
-                  ),
+                      color: Colors.white,
+                      fontWeight: FontWeight.w400,
+                      fontSize: 14),
                 ),
               ),
               const SizedBox(height: 32),
-              Padding(
-                padding: const EdgeInsets.only(left: 20),
-                child: Container(
-                  width: MediaQuery.of(context).size.width * 0.845,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECECFF),
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 20, top: 0),
-                          child: TextField(
-                            style: ResponsiveFonts.bodySmall(context).copyWith(
-                              height: 1.0,
-                              color: const Color(0xFF2D2D2D),
-                            ),
-                            decoration: InputDecoration(
-                              hintText: "Search here",
-                              hintStyle:
-                                  ResponsiveFonts.bodySmall(context).copyWith(
-                                color: Colors.grey[600],
-                                height: 1.0,
-                              ),
-                              border: InputBorder.none,
-                              contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 15),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.103,
-                        height: 40,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFCECEE9),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Center(
-                          child: Image.asset(
-                            'assets/images/icons/search_icon.png',
-                            width: 27,
-                            height: 27,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _buildSearchBar(context),
             ],
           ),
         ),
@@ -388,6 +274,61 @@ class _TravelsPageState extends State<TravelsPage>
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSearchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 20),
+      child: Container(
+        width: MediaQuery.of(context).size.width * 0.845,
+        height: 50,
+        decoration: BoxDecoration(
+          color: const Color(0xFFECECFF),
+          borderRadius: BorderRadius.circular(50),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20, top: 0),
+                child: TextField(
+                  style: ResponsiveFonts.bodySmall(context).copyWith(
+                    height: 1.0,
+                    color: const Color(0xFF2D2D2D),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: "Search here",
+                    hintStyle: ResponsiveFonts.bodySmall(context).copyWith(
+                      color: Colors.grey[600],
+                      height: 1.0,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.103,
+              height: 40,
+              margin: const EdgeInsets.only(right: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFCECEE9),
+                borderRadius: BorderRadius.circular(50),
+              ),
+              child: Center(
+                child: Image.asset(
+                  'assets/images/icons/search_icon.png',
+                  width: 27,
+                  height: 27,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -508,7 +449,7 @@ class _TravelsPageState extends State<TravelsPage>
     );
   }
 
-  Widget _buildServiceListings() {
+  Widget _buildServiceListings(TravelState state) {
     return Column(
       children: [
         _buildServiceCard(
@@ -517,7 +458,13 @@ class _TravelsPageState extends State<TravelsPage>
           rating: 4.8,
           reviews: 1743,
           backgroundColor: const Color.fromARGB(154, 22, 116, 137),
-          isHighlighted: _selectedService == 'Cab', // Highlighted when Cab is selected
+          isHighlighted: state.isCabPressed || state.selectedService == 'Cab',
+          // Highlighted when Cab is selected
+          onTap: () {
+            context.read<TravelBloc>().add(CabPressed());
+            context.read<TravelBloc>().add(SelectService('Cab'));
+            _navigateToCab(context);
+          },
         ),
         const SizedBox(height: 16),
         _buildServiceCard(
@@ -526,7 +473,13 @@ class _TravelsPageState extends State<TravelsPage>
           rating: 4.6,
           reviews: 1287,
           backgroundColor: const Color(0xFFF3F4F6),
-          isHighlighted: _selectedService == 'Auto', // Highlighted when Auto is selected
+          isHighlighted: state.isAutoPressed || state.selectedService == 'Auto',
+          // Highlighted when Auto is selected
+          onTap: () {
+            context.read<TravelBloc>().add(AutoPressed());
+            context.read<TravelBloc>().add(SelectService('Auto'));
+            _navigateToAuto(context);
+          },
         ),
         // const SizedBox(height: 16),
         // _buildServiceCard(
@@ -544,125 +497,56 @@ class _TravelsPageState extends State<TravelsPage>
   Widget _buildServiceCard({
     required String title,
     required String subtitle,
+    required Color backgroundColor,
     required double rating,
     required int reviews,
-    required Color backgroundColor,
     required bool isHighlighted,
+    required VoidCallback onTap,
   }) {
-    // Special handling for Cab card
-    if (title == 'Cab') {
-      return AnimatedBuilder(
-        animation: _cabScaleAnimation,
-        builder: (context, child) {
-          return Transform.scale(
-            scale: _cabScaleAnimation.value,
-            child: GestureDetector(
-              onTapDown: (_) => _onCabPressed(),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: _isCabPressed
-                      ? backgroundColor.withOpacity(0.8)
-                      : (isHighlighted 
-                          ? backgroundColor // Use teal when highlighted
-                          : const Color(0xFFF3F4F6)), // Use gray when not highlighted
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _isCabPressed
-                          ? backgroundColor.withOpacity(0.4)
-                          : (isHighlighted
-                              ? backgroundColor.withOpacity(0.3)
-                              : Colors.black.withOpacity(0.08)),
-                      blurRadius: _isCabPressed ? 16 : (isHighlighted ? 12 : 8),
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: _buildServiceCardContent(
-                  title: title,
-                  subtitle: subtitle,
-                  rating: rating,
-                  reviews: reviews,
-                  backgroundColor: backgroundColor,
-                  isHighlighted: _isCabPressed || isHighlighted, // Highlighted when pressed or when isHighlighted is true
-                ),
+    final controller =
+        title == 'Cab' ? _cabAnimationController : _autoAnimationController;
+    final scaleAnimation =
+        title == 'Cab' ? _cabScaleAnimation : _autoScaleAnimation;
+
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        return Transform.scale(
+          scale: scaleAnimation.value,
+          child: GestureDetector(
+              onTapDown: (_) => controller.forward(),
+              onTapUp: (_) => controller.reverse(),
+              onTapCancel: () => controller.reverse(),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: isHighlighted
+                  ? backgroundColor.withOpacity(0.8)
+                    : const Color(0xFFF3F4F6),
+                // Use gray when not highlighted
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: isHighlighted
+                        ? backgroundColor.withOpacity(0.4)
+                            : Colors.black.withOpacity(0.08),
+                    blurRadius: isHighlighted ? 16 : 8,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: _buildServiceCardContent(
+                title: title,
+                subtitle: subtitle,
+                rating: rating,
+                reviews: reviews,
+                isHighlighted: isHighlighted, // Highlighted when pressed or when isHighlighted is true
               ),
             ),
-          );
-        },
-      );
-    }
-
-    // Special handling for Auto card
-    if (title == 'Auto') {
-      return AnimatedBuilder(
-        animation: _autoScaleAnimation,
-        builder: (context, child) {
-          return Transform.scale(
-            scale: _autoScaleAnimation.value,
-            child: GestureDetector(
-              onTapDown: (_) => _onAutoPressed(),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: _isAutoPressed
-                      ? const Color.fromARGB(154, 22, 116, 137) // Same teal as cab when pressed
-                      : (isHighlighted 
-                          ? const Color.fromARGB(154, 22, 116, 137) // Same teal as cab when highlighted
-                          : backgroundColor),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _isAutoPressed
-                          ? const Color.fromARGB(154, 22, 116, 137).withOpacity(0.4)
-                          : (isHighlighted
-                              ? const Color.fromARGB(154, 22, 116, 137).withOpacity(0.3)
-                              : Colors.black.withOpacity(0.08)),
-                      blurRadius: _isAutoPressed ? 16 : (isHighlighted ? 12 : 8),
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: _buildServiceCardContent(
-                  title: title,
-                  subtitle: subtitle,
-                  rating: rating,
-                  reviews: reviews,
-                  backgroundColor: backgroundColor,
-                  isHighlighted: _isAutoPressed || isHighlighted, // Highlighted when pressed or when isHighlighted is true
-                ),
-              ),
-            ),
-          );
-        },
-      );
-    }
-
-    // Regular cards (Bike)
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: isHighlighted
-                ? backgroundColor.withOpacity(0.3)
-                : Colors.black.withOpacity(0.08),
-            blurRadius: isHighlighted ? 12 : 8,
-            offset: const Offset(0, 4),
           ),
-        ],
-      ),
-      child: _buildServiceCardContent(
-        title: title,
-        subtitle: subtitle,
-        rating: rating,
-        reviews: reviews,
-        backgroundColor: backgroundColor,
-        isHighlighted: isHighlighted,
-      ),
+        );
+      },
     );
   }
 
@@ -671,7 +555,6 @@ class _TravelsPageState extends State<TravelsPage>
     required String subtitle,
     required double rating,
     required int reviews,
-    required Color backgroundColor,
     required bool isHighlighted,
   }) {
     return Stack(

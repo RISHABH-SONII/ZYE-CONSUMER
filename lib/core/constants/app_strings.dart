@@ -78,4 +78,7 @@ class AppStrings {
   static const comingSoon = 'Coming Soon';
   static const reviewsSuffix = 'reviews';
   static const ratingPrefix = 'Rating';
+
+  // Profile Page
+  static const myAccount = "My Account";
 }
