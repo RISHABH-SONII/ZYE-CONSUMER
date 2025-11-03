@@ -195,13 +195,7 @@ Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage)
                         onPressed: () {
                           GeneralNavigator(
                               context: context,
-                              page: BlocProvider(
-                                create: (context) => OnboardingBloc(
-                                    repository:
-                                        context.read<LocalLanguageRepository>())
-                                  ..add(LoadLanguages()),
-                                child: const LanguageSelectionScreen(),
-                              )).navigateFromRight();
+                              page: const LanguageSelectionScreen()).navigateFromRight();
 
                           // Navigator.pushReplacement(
                           //   context,

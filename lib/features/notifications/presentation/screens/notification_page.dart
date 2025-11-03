@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zye/core/constants/app_images.dart';
 
 // import 'package:zye/features/booking/presentation/bloc/booking_event.dart';
@@ -189,7 +190,7 @@ class _NotificationPageState extends State<NotificationPage> {
                         width: 40,
                         height: 40,
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => context.go('/home'),
                     ),
                     const SizedBox(width: 8),
                     Expanded(

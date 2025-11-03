@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
@@ -125,7 +126,7 @@ class _BookingsPageState extends State<BookingsPage> {
           // Custom back button with Arrow circle left.png
           GestureDetector(
             onTap: () {
-              Navigator.of(context).pop();
+              context.go('/home');
             },
             child: Image.asset(
               'assets/images/icons/Arrow circle left.png',

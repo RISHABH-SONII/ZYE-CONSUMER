@@ -175,7 +175,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                     width: 32,
                                     height: 32,
                                   ),
-                                  onPressed: () => Navigator.of(context).pop(),
+                                  onPressed: () => context.go('/home'),
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                 ),

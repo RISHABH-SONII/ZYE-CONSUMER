@@ -140,11 +140,6 @@ class _HomePageState extends State<HomePage> {
                             onTap: () {
                               context.push('/home/travels');
                             },
-                            // onTap: () {
-                            //   GeneralNavigator(
-                            //           context: context, routeName: '/travels')
-                            //       .navigateNamedFromRight();
-                            // },
                             child: const ServiceCard(
                               color: Color.fromARGB(202, 22, 116, 137),
                               rating: 4.8,

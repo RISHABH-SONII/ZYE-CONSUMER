@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zye/features/auth/presentation/screens/Otpscreen.dart';
 import 'package:zye/features/auth/presentation/screens/contact_details_screen.dart';
 import 'package:zye/features/auth/presentation/screens/contact_number_screen.dart';
+import 'package:zye/features/booking/presentation/auto_booking_screen.dart';
+import 'package:zye/features/booking/presentation/cab_booking_screen.dart';
 import 'package:zye/features/dashboard/dashboard.dart';
 import 'package:zye/features/home/presentation/screens/HomePage.dart';
 import 'package:zye/features/onboarding/presentation/screens/language_selection_screen.dart';
 import 'package:zye/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:zye/features/onboarding/presentation/screens/splash_screen.dart';
+import 'package:zye/features/payment/presentation/bloc/payment_bloc.dart';
+import 'package:zye/features/payment/presentation/payment_method_screen.dart';
 import 'package:zye/features/travel/presentation/travels_page.dart';
 import 'package:zye/features/notifications/presentation/screens/notification_page.dart';
 import 'package:zye/features/booking/presentation/bookings_page.dart';
@@ -27,7 +32,7 @@ final GoRouter router = GoRouter(
           const NoTransitionPage(child: OnboardingScreen()),
       routes: [
         GoRoute(
-          path: 'language',
+          path: '/language',
           pageBuilder: (context, state) => CustomTransitionPage<void>(
             transitionDuration: const Duration(milliseconds: 500),
             child: const LanguageSelectionScreen(),
@@ -44,13 +49,18 @@ final GoRouter router = GoRouter(
           ),
         ),
         GoRoute(
-          path: 'contact-number',
-          pageBuilder: (context, state) => CustomTransitionPage(
-              child: const ContactNumberScreen(),
-              transitionsBuilder: _slideFromRight),
+          path: '/contact-number',
+          pageBuilder: (context, state) {
+            final data = state.extra as Map<String, dynamic>;
+            return CustomTransitionPage(
+                child: ContactNumberScreen(
+                  selectedLanguage: data["selectedLanguage"],
+                ),
+                transitionsBuilder: _slideFromRight);
+          },
         ),
         GoRoute(
-          path: 'otp',
+          path: '/otp',
           pageBuilder: (context, state) {
             final data = state.extra as Map<String, dynamic>;
             return CustomTransitionPage(
@@ -63,22 +73,18 @@ final GoRouter router = GoRouter(
           },
         ),
         GoRoute(
-            path: 'contact-details',
-            pageBuilder: (context, state) {
-              final data = state.extra as Map<String, dynamic>?;
-              return CustomTransitionPage(
-                child: ContactDetailsScreen(
-                  phoneNumber: data?['phoneNumber'],
-                  selectedLanguage: data?['selectedLanguage'],
-                ),
-                transitionsBuilder: _slideFromRight,
-              );
-            }
-
-            // CustomTransitionPage(
-            //     child: const ContactDetailsScreen(),
-            //     transitionsBuilder: _slideFromRight),
-            ),
+          path: '/contact-details',
+          pageBuilder: (context, state) {
+            final data = state.extra as Map<String, dynamic>?;
+            return CustomTransitionPage(
+              child: ContactDetailsScreen(
+                phoneNumber: data?['phoneNumber'],
+                selectedLanguage: data?['selectedLanguage'],
+              ),
+              transitionsBuilder: _slideFromRight,
+            );
+          },
+        ),
       ],
     ),
     ShellRoute(
@@ -102,14 +108,58 @@ final GoRouter router = GoRouter(
           ),
           routes: [
             GoRoute(
-              path: 'travels',
-              pageBuilder: (context, state) => const CustomTransitionPage<void>(
-                child: TravelsPage(),
-                transitionsBuilder: _slideFromRight,
-              ),
-            ),
+                path: '/travels',
+                pageBuilder: (context, state) =>
+                    const CustomTransitionPage<void>(
+                      child: TravelsPage(),
+                      transitionsBuilder: _slideFromRight,
+                    ),
+                routes: [
+                  GoRoute(
+                    path: "/cabBooking",
+                    pageBuilder: (context, state) =>
+                        const NoTransitionPage(child: CabBookingScreen()),
+                    routes: [
+                      GoRoute(
+                        path: "/payment",
+                        pageBuilder: (context, state) {
+                          final data = state.extra as Map<String, dynamic>?;
+                          return NoTransitionPage(
+                            child: BlocProvider(
+                              create: (_) => PaymentBloc(),
+                              child: PaymentMethodScreen(
+                                bookingData: data!["bookingData"],
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    ],
+                  ),
+                  GoRoute(
+                    path: "/autoBooking",
+                    pageBuilder: (context, state) =>
+                        const NoTransitionPage(child: AutoBookingScreen()),
+                    routes: [
+                      GoRoute(
+                        path: "/payment",
+                        pageBuilder: (context, state) {
+                          final data = state.extra as Map<String, dynamic>?;
+                          return NoTransitionPage(
+                            child: BlocProvider(
+                              create: (_) => PaymentBloc(),
+                              child: PaymentMethodScreen(
+                                bookingData: data!["bookingData"],
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    ],
+                  )
+                ]),
             GoRoute(
-              path: 'notifications',
+              path: '/notifications',
               pageBuilder: (context, state) => const CustomTransitionPage<void>(
                 child: NotificationPage(),
                 transitionsBuilder: _slideFromRight,

@@ -2,7 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
+import 'package:zye/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:zye/features/notifications/presentation/screens/notification_page.dart';
+import 'package:zye/features/onboarding/presentation/bloc/onboarding_event.dart';
+import 'package:zye/features/payment/presentation/bloc/payment_bloc.dart';
+import 'package:zye/features/payment/presentation/payment_method_screen.dart';
 import 'package:zye/features/profile/presentation/profile_page.dart';
+import 'package:zye/features/travel/presentation/bloc/travel_bloc.dart';
+import 'package:zye/features/travel/presentation/travels_page.dart';
 import 'core/helpers/database_helper.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/contact_number_screen.dart';
@@ -26,15 +33,24 @@ void main() {
           BlocProvider(
             create: (context) => OnboardingBloc(
               repository: context.read<LocalLanguageRepository>(),
-            ),
+            )..add(LoadLanguages()),
           ),
           BlocProvider(
             create: (_) => AuthBloc(),
             child: const ContactNumberScreen(),
+            // OtpScreen ,
+          ),
+          BlocProvider(
+              create: (_) => NotificationBloc(),
+              child: const NotificationPage(),
           ),
           BlocProvider(
             create: (_) => HomeBloc(DatabaseHelper())..add(HomeStarted()),
             child: const HomePage(),
+          ),
+          BlocProvider(
+            create: (_) => TravelBloc(),
+            child: const TravelsPage(),
           ),
           BlocProvider(
             create: (_) => ProfileBloc(),

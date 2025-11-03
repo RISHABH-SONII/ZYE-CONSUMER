@@ -1,4 +1,8 @@
+import 'package:go_router/go_router.dart';
+import 'package:zye/core/widgets/leftPartHeader.dart';
+
 import '../../../core/config/api_config.dart';
+
 // Added import
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -150,8 +154,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             .map((prediction) => prediction['description'] as String)
             .take(5) // Limit to 5 suggestions
             .toList();
-        
-        print('API returned ${suggestions.length} suggestions for "$query"'); // Debug log
+
+        print(
+            'API returned ${suggestions.length} suggestions for "$query"'); // Debug log
         return suggestions;
       } else {
         print('Error fetching places: ${response.statusCode}');
@@ -204,12 +209,13 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   void _attemptBooking() {
     if (_currentLocationController.text.trim().isEmpty) {
       // Show validation message for pickup location
-      _showValidationMessage('Please enter your pickup location', Colors.orange);
+      _showValidationMessage(
+          'Please enter your pickup location', Colors.orange);
       // Scroll to the input field area to bring it into view
       _scrollToLocationInputs();
       return;
     }
-    
+
     if (_destinationController.text.trim().isEmpty) {
       // Show validation message for destination
       _showValidationMessage('Please enter your destination', Colors.red);
@@ -217,7 +223,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
       _scrollToLocationInputs();
       return;
     }
-    
+
     // If both fields are filled, proceed with booking
     setState(() {
       isRideBooked = true;
@@ -259,7 +265,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           ],
         ),
         backgroundColor: color,
-        duration: const Duration(seconds: 4), // Longer duration for better visibility
+        duration: const Duration(seconds: 4),
+        // Longer duration for better visibility
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
@@ -522,13 +529,14 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   void _showDateTimePicker({required bool isRental}) async {
     final DateTime? selectedDateTime = await showScrollableDateTimePicker(
       context: context,
-      initialDateTime: isRental ? selectedRentalDateTime : selectedDepartureDateTime,
+      initialDateTime:
+          isRental ? selectedRentalDateTime : selectedDepartureDateTime,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
       title: isRental ? 'Select Date & Time' : 'Select Departure',
       primaryColor: const Color(0xFF167489),
     );
-    
+
     if (selectedDateTime != null) {
       setState(() {
         if (isRental) {
@@ -555,11 +563,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   bool isBookingForSomeone = false;
   bool isRideBooked = false; // New variable to track if ride is booked
   bool showAllVehicles = false; // New variable to control vehicle visibility
-  
+
   // Rental specific variables
   String selectedRentalPackage = '4hrs, 80km at ₹649';
   DateTime selectedRentalDateTime = DateTime.now();
-  
+
   // Outstation specific variables
   String selectedTripType = 'One Way';
   DateTime selectedDepartureDateTime = DateTime.now();
@@ -583,7 +591,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   ];
 
   final List<String> timeOptions = ['Now', '7-10 mins', '30 mins', 'Later'];
-  
+
   final List<Map<String, dynamic>> rentalPackages = [
     {
       'duration': '4 hrs',
@@ -604,7 +612,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
       'description': '12hrs, 120km at ₹1649',
     },
   ];
-  
+
   final List<String> tripTypes = ['One Way', 'Round Trip'];
 
   final List<Map<String, dynamic>> vehicles = [
@@ -673,7 +681,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           children: [
             // Main content using NestedScrollView for proper scroll coordination
             NestedScrollView(
-              headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+              headerSliverBuilder:
+                  (BuildContext context, bool innerBoxIsScrolled) {
                 return <Widget>[
                   SliverToBoxAdapter(
                     child: _buildMapSection(),
@@ -682,11 +691,14 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
               },
               body: Container(
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF8F9FA), // Light gray background instead of gradient
+                  color: Color(
+                      0xFFF8F9FA), // Light gray background instead of gradient
                 ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 100), // Add bottom padding for action buttons
-                  physics: const ClampingScrollPhysics(), // Better scroll behavior
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                  // Add bottom padding for action buttons
+                  physics: const ClampingScrollPhysics(),
+                  // Better scroll behavior
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -728,22 +740,38 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                 bottomLeft: Radius.circular(20),
                 bottomRight: Radius.circular(20),
               ),
-              child: GoogleMap(
-                onMapCreated: (GoogleMapController controller) {
-                  _mapController = controller;
+              child: ShaderMask(
+                shaderCallback: (Rect bounds) {
+                  return LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0xFF0A5172).withOpacity(0.5),
+                      // deep blue at top
+                      const Color(0x00000000)
+                      // fades away downward
+                    ],
+                    stops: const [0.0, 0.5], // fade ends before bottom
+                  ).createShader(bounds);
                 },
-                initialCameraPosition: CameraPosition(
-                  target: _currentPosition,
-                  zoom: 15.0,
+                blendMode: BlendMode.srcATop,
+                child: GoogleMap(
+                  onMapCreated: (GoogleMapController controller) {
+                    _mapController = controller;
+                  },
+                  initialCameraPosition: CameraPosition(
+                    target: _currentPosition,
+                    zoom: 15.0,
+                  ),
+                  markers: _markers,
+                  myLocationEnabled: _locationPermissionGranted,
+                  myLocationButtonEnabled: false,
+                  zoomControlsEnabled: false,
+                  mapType: MapType.normal,
+                  onTap: (LatLng position) {
+                    // Handle map tap if needed
+                  },
                 ),
-                markers: _markers,
-                myLocationEnabled: _locationPermissionGranted,
-                myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
-                mapType: MapType.normal,
-                onTap: (LatLng position) {
-                  // Handle map tap if needed
-                },
               ),
             ),
           ),
@@ -773,7 +801,10 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             right: 20,
             child: Column(
               children: [
-                _buildUserProfile(),
+                // _buildUserProfile(),
+                LeftPartHeader(
+                    userName: _getUserDisplayName(),
+                    isNotificationVisible: false),
                 const SizedBox(height: 90),
                 _buildLocationInputs(),
               ],
@@ -840,81 +871,81 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     );
   }
 
-  Widget _buildUserProfile() {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: const Color(0xFF167489),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white,
-              width: 2,
-            ),
-          ),
-          child: const Icon(
-            Icons.person,
-            color: Colors.white,
-            size: 24,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Welcome to ZYE',
-              style: ResponsiveFonts.bodySmall(context).copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
-                shadows: [
-                  Shadow(
-                    offset: const Offset(0, 2),
-                    blurRadius: 6,
-                    color: Colors.black.withOpacity(0.7),
-                  ),
-                  Shadow(
-                    offset: const Offset(1, 1),
-                    blurRadius: 3,
-                    color: Colors.black.withOpacity(0.4),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              _getUserDisplayName(),
-              style: ResponsiveFonts.headlineMedium(context).copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                shadows: [
-                  Shadow(
-                    offset: const Offset(0, 3),
-                    blurRadius: 8,
-                    color: Colors.black.withOpacity(0.8),
-                  ),
-                  Shadow(
-                    offset: const Offset(2, 2),
-                    blurRadius: 4,
-                    color: Colors.black.withOpacity(0.5),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  // Widget _buildUserProfile() {
+  //   return Row(
+  //     children: [
+  //       Container(
+  //         width: 40,
+  //         height: 40,
+  //         decoration: BoxDecoration(
+  //           color: const Color(0xFF167489),
+  //           borderRadius: BorderRadius.circular(20),
+  //           border: Border.all(
+  //             color: Colors.white,
+  //             width: 2,
+  //           ),
+  //         ),
+  //         child: const Icon(
+  //           Icons.person,
+  //           color: Colors.white,
+  //           size: 24,
+  //         ),
+  //       ),
+  //       const SizedBox(width: 12),
+  //       Column(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           Text(
+  //             'Welcome to ZYE',
+  //             style: ResponsiveFonts.bodySmall(context).copyWith(
+  //               color: Colors.white,
+  //               fontWeight: FontWeight.w500,
+  //               shadows: [
+  //                 Shadow(
+  //                   offset: const Offset(0, 2),
+  //                   blurRadius: 6,
+  //                   color: Colors.black.withOpacity(0.7),
+  //                 ),
+  //                 Shadow(
+  //                   offset: const Offset(1, 1),
+  //                   blurRadius: 3,
+  //                   color: Colors.black.withOpacity(0.4),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           Text(
+  //             _getUserDisplayName(),
+  //             style: ResponsiveFonts.headlineMedium(context).copyWith(
+  //               color: Colors.white,
+  //               fontWeight: FontWeight.bold,
+  //               shadows: [
+  //                 Shadow(
+  //                   offset: const Offset(0, 3),
+  //                   blurRadius: 8,
+  //                   color: Colors.black.withOpacity(0.8),
+  //                 ),
+  //                 Shadow(
+  //                   offset: const Offset(2, 2),
+  //                   blurRadius: 4,
+  //                   color: Colors.black.withOpacity(0.5),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildLocationInputs() {
     return Center(
       child: AnimatedContainer(
-        duration: const Duration(
-            milliseconds: 300), // Smooth animation for width change
-        width: MediaQuery.of(context).size.width *
-            (_hasStop ? 0.85 : 0.75), // Make wider when stop is added
+        duration: const Duration(milliseconds: 300),
+        // Smooth animation for width change
+        width: MediaQuery.of(context).size.width * (_hasStop ? 0.85 : 0.75),
+        // Make wider when stop is added
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -1357,16 +1388,22 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
               final package = rentalPackages[index];
               bool isSelected = selectedRentalPackage == package['description'];
               return Container(
-                margin: EdgeInsets.only(right: index < rentalPackages.length - 1 ? 8 : 0),
+                margin: EdgeInsets.only(
+                    right: index < rentalPackages.length - 1 ? 8 : 0),
                 child: GestureDetector(
-                  onTap: () => setState(() => selectedRentalPackage = package['description']),
+                  onTap: () => setState(
+                      () => selectedRentalPackage = package['description']),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF167489) : Colors.white,
+                      color:
+                          isSelected ? const Color(0xFF167489) : Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF167489) : const Color(0xFFC8C8C8),
+                        color: isSelected
+                            ? const Color(0xFF167489)
+                            : const Color(0xFFC8C8C8),
                         width: 1,
                       ),
                     ),
@@ -1377,7 +1414,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                           '${package['duration']}, ${package['distance']}',
                           style: ResponsiveFonts.bodySmall(context).copyWith(
                             fontWeight: FontWeight.w500,
-                            color: isSelected ? Colors.white : const Color(0xFF2D2F32),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xFF2D2F32),
                             fontSize: 11,
                           ),
                         ),
@@ -1386,7 +1425,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                           package['price'],
                           style: ResponsiveFonts.bodySmall(context).copyWith(
                             fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.white : const Color(0xFF167489),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xFF167489),
                             fontSize: 11,
                           ),
                         ),
@@ -1464,12 +1505,15 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             return GestureDetector(
               onTap: () => setState(() => selectedTripType = tripType),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF167489) : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? const Color(0xFF167489) : const Color(0xFFC8C8C8),
+                    color: isSelected
+                        ? const Color(0xFF167489)
+                        : const Color(0xFFC8C8C8),
                     width: 1,
                   ),
                 ),
@@ -1532,9 +1576,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
 
   Widget _buildVehicleSelectionSection() {
     // Show only first 3 vehicles initially, or all if expanded
-    List<Map<String, dynamic>> displayedVehicles = showAllVehicles 
-        ? vehicles 
-        : vehicles.take(3).toList();
+    List<Map<String, dynamic>> displayedVehicles =
+        showAllVehicles ? vehicles : vehicles.take(3).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1587,11 +1630,14 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                               children: [
                                 const SizedBox(height: 24),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Vehicle Type : ${vehicle['name']}',
-                                      style: ResponsiveFonts.headlineLarge(context).copyWith(
+                                      style:
+                                          ResponsiveFonts.headlineLarge(context)
+                                              .copyWith(
                                         fontWeight: FontWeight.w400,
                                         color: const Color(0xFF3D3D3D),
                                         letterSpacing: 0.88,
@@ -1599,31 +1645,42 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                       ),
                                     ),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
                                       children: [
                                         Row(
                                           children: [
-                                            ...(vehicle['otp']?.toString() ?? '2354')
+                                            ...(vehicle['otp']?.toString() ??
+                                                    '2354')
                                                 .split('')
                                                 .map((digit) => Container(
-                                                      margin: const EdgeInsets.symmetric(
+                                                      margin: const EdgeInsets
+                                                          .symmetric(
                                                         horizontal: 3,
                                                         vertical: 2,
                                                       ),
-                                                      padding: const EdgeInsets.symmetric(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
                                                         horizontal: 4,
                                                         vertical: 1,
                                                       ),
                                                       decoration: BoxDecoration(
-                                                        color: const Color(0xFF167489),
-                                                        borderRadius: BorderRadius.circular(4),
+                                                        color: const Color(
+                                                            0xFF167489),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(4),
                                                       ),
                                                       child: Text(
                                                         digit,
-                                                        style: ResponsiveFonts.titleLarge(context).copyWith(
+                                                        style: ResponsiveFonts
+                                                                .titleLarge(
+                                                                    context)
+                                                            .copyWith(
                                                           color: Colors.white,
                                                           fontSize: 16,
-                                                          fontWeight: FontWeight.bold,
+                                                          fontWeight:
+                                                              FontWeight.bold,
                                                         ),
                                                       ),
                                                     )),
@@ -1632,7 +1689,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                         const SizedBox(height: 4),
                                         Text(
                                           'OTP Share with Driver',
-                                          style: ResponsiveFonts.bodySmall(context).copyWith(
+                                          style:
+                                              ResponsiveFonts.bodySmall(context)
+                                                  .copyWith(
                                             color: const Color(0xFF165e80),
                                             fontWeight: FontWeight.w400,
                                           ),
@@ -1648,25 +1707,34 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
                                   children: [
                                     Column(
                                       children: [
                                         Text(
                                           'Rides Completed',
-                                          style: ResponsiveFonts.bodySmall(context).copyWith(
-                                              color: const Color(0xff676767),
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 12),
+                                          style: ResponsiveFonts.bodySmall(
+                                                  context)
+                                              .copyWith(
+                                                  color:
+                                                      const Color(0xff676767),
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 12),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          vehicle['ridesCompleted']?.toString() ?? '245',
-                                          style: ResponsiveFonts.bodyMedium(context).copyWith(
-                                              fontWeight: FontWeight.w400,
-                                              color: const Color(0xFF167489),
-                                              fontSize: 20,
-                                              letterSpacing: 1),
+                                          vehicle['ridesCompleted']
+                                                  ?.toString() ??
+                                              '245',
+                                          style: ResponsiveFonts.bodyMedium(
+                                                  context)
+                                              .copyWith(
+                                                  fontWeight: FontWeight.w400,
+                                                  color:
+                                                      const Color(0xFF167489),
+                                                  fontSize: 20,
+                                                  letterSpacing: 1),
                                         ),
                                       ],
                                     ),
@@ -1679,10 +1747,13 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                       children: [
                                         Text(
                                           'Rating',
-                                          style: ResponsiveFonts.bodySmall(context).copyWith(
-                                              color: const Color(0xff676767),
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 12),
+                                          style: ResponsiveFonts.bodySmall(
+                                                  context)
+                                              .copyWith(
+                                                  color:
+                                                      const Color(0xff676767),
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 12),
                                         ),
                                         const SizedBox(height: 4),
                                         Row(
@@ -1695,11 +1766,15 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                             const SizedBox(width: 2),
                                             Text(
                                               '4.8',
-                                              style: ResponsiveFonts.bodyMedium(context).copyWith(
-                                                  fontWeight: FontWeight.w400,
-                                                  color: const Color(0xFF2d2f32),
-                                                  fontSize: 20,
-                                                  letterSpacing: 1),
+                                              style: ResponsiveFonts.bodyMedium(
+                                                      context)
+                                                  .copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                      color: const Color(
+                                                          0xFF2d2f32),
+                                                      fontSize: 20,
+                                                      letterSpacing: 1),
                                             ),
                                           ],
                                         ),
@@ -1714,19 +1789,26 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                       children: [
                                         Text(
                                           'Total Cost',
-                                          style: ResponsiveFonts.bodySmall(context).copyWith(
-                                              color: const Color(0xff676767),
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 12),
+                                          style: ResponsiveFonts.bodySmall(
+                                                  context)
+                                              .copyWith(
+                                                  color:
+                                                      const Color(0xff676767),
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 12),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          vehicle['totalCost']?.toString() ?? '₹360.00',
-                                          style: ResponsiveFonts.bodyMedium(context).copyWith(
-                                              fontWeight: FontWeight.w400,
-                                              color: const Color(0xFF167489),
-                                              fontSize: 20,
-                                              letterSpacing: 1),
+                                          vehicle['totalCost']?.toString() ??
+                                              '₹360.00',
+                                          style: ResponsiveFonts.bodyMedium(
+                                                  context)
+                                              .copyWith(
+                                                  fontWeight: FontWeight.w400,
+                                                  color:
+                                                      const Color(0xFF167489),
+                                                  fontSize: 20,
+                                                  letterSpacing: 1),
                                         ),
                                       ],
                                     ),
@@ -1742,24 +1824,38 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                   child: GestureDetector(
                                     onTap: () {
                                       // Create booking data for cab
-                                      final bookingData = BookingData.defaultCabBooking.copyWith(
-                                        pickupLocation: _currentLocationController.text.isNotEmpty 
-                                          ? _currentLocationController.text 
-                                          : BookingData.defaultCabBooking.pickupLocation,
-                                        dropoffLocation: _destinationController.text.isNotEmpty 
-                                          ? _destinationController.text 
-                                          : BookingData.defaultCabBooking.dropoffLocation,
-                                        stopLocation: _hasStop && _stopLocationController.text.isNotEmpty 
-                                          ? _stopLocationController.text 
-                                          : null,
+                                      final bookingData = BookingData
+                                          .defaultCabBooking
+                                          .copyWith(
+                                        pickupLocation:
+                                            _currentLocationController
+                                                    .text.isNotEmpty
+                                                ? _currentLocationController
+                                                    .text
+                                                : BookingData.defaultCabBooking
+                                                    .pickupLocation,
+                                        dropoffLocation: _destinationController
+                                                .text.isNotEmpty
+                                            ? _destinationController.text
+                                            : BookingData.defaultCabBooking
+                                                .dropoffLocation,
+                                        stopLocation: _hasStop &&
+                                                _stopLocationController
+                                                    .text.isNotEmpty
+                                            ? _stopLocationController.text
+                                            : null,
                                       );
-                                      
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => PaymentMethodScreen(bookingData: bookingData),
-                                        ),
+
+                                      context.push(
+                                        "/home/travels/cabBooking/payment",
+                                        extra: {"bookingData": bookingData},
                                       );
+                                      // Navigator.push(
+                                      //   context,
+                                      //   MaterialPageRoute(
+                                      //     builder: (context) => PaymentMethodScreen(bookingData: bookingData),
+                                      //   ),
+                                      // );
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
@@ -1780,7 +1876,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                           const SizedBox(width: 8),
                                           Text(
                                             'Payment Option: Default',
-                                            style: ResponsiveFonts.bodySmall(context).copyWith(
+                                            style: ResponsiveFonts.bodySmall(
+                                                    context)
+                                                .copyWith(
                                               color: Colors.grey,
                                               fontWeight: FontWeight.w400,
                                             ),
@@ -1803,7 +1901,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.white : const Color(0xfff4f4fd),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xfff4f4fd),
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: isExpanded
                                 ? [
@@ -1843,7 +1943,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                       alignment: Alignment.centerLeft,
                                       child: Text(
                                         vehicle['name'],
-                                        style: ResponsiveFonts.displaySmall(context).copyWith(
+                                        style: ResponsiveFonts.displaySmall(
+                                                context)
+                                            .copyWith(
                                           fontWeight: FontWeight.w400,
                                           fontSize: 18,
                                           color: isSelected
@@ -1857,7 +1959,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                     const SizedBox(height: 4),
                                     Text(
                                       vehicle['price'],
-                                      style: ResponsiveFonts.bodyMedium(context).copyWith(
+                                      style: ResponsiveFonts.bodyMedium(context)
+                                          .copyWith(
                                         color: const Color(0xFF919191),
                                         fontSize: 11,
                                         fontWeight: FontWeight.w400,
@@ -1879,7 +1982,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                       const SizedBox(width: 4),
                                       Text(
                                         vehicle['capacity'],
-                                        style: ResponsiveFonts.bodySmall(context).copyWith(
+                                        style:
+                                            ResponsiveFonts.bodySmall(context)
+                                                .copyWith(
                                           color: const Color(0xFF919191),
                                         ),
                                       ),
@@ -1890,13 +1995,17 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                     children: [
                                       Text(
                                         '★★★★★ ',
-                                        style: ResponsiveFonts.bodySmall(context).copyWith(
+                                        style:
+                                            ResponsiveFonts.bodySmall(context)
+                                                .copyWith(
                                           color: Colors.amber,
                                         ),
                                       ),
                                       Text(
                                         '4.8',
-                                        style: ResponsiveFonts.bodySmall(context).copyWith(
+                                        style:
+                                            ResponsiveFonts.bodySmall(context)
+                                                .copyWith(
                                           color: const Color(0xFF122243),
                                           fontSize: 10,
                                           fontWeight: FontWeight.w400,
@@ -1904,7 +2013,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                       ),
                                       Text(
                                         ' (12 Reviews)',
-                                        style: ResponsiveFonts.bodySmall(context).copyWith(
+                                        style:
+                                            ResponsiveFonts.bodySmall(context)
+                                                .copyWith(
                                           color: const Color(0xFF58617B),
                                           fontSize: 10,
                                           fontWeight: FontWeight.w400,
@@ -1927,7 +2038,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             return widgets;
           }).toList(),
         ),
-        
+
         // "See more options" or "Show less" button
         if (vehicles.length > 3)
           GestureDetector(
@@ -1960,7 +2071,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                   ),
                   const SizedBox(width: 8),
                   Icon(
-                    showAllVehicles ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    showAllVehicles
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
                     color: const Color(0xFF167489),
                     size: 20,
                   ),
@@ -2082,99 +2195,100 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
         else
           ...savedLocations.map(
             (location) => GestureDetector(
-            onTap: () {
-              // Smart fill: if a field is focused, fill it directly
-              if (_focusedField == 'current') {
-                setState(() {
-                  _currentLocationController.text = location['address'];
-                });
-                // Show a brief success animation
-                _showQuickFillAnimation(
-                    'Pickup location filled!', Colors.green);
-              } else if (_focusedField == 'stop') {
-                setState(() {
-                  _stopLocationController.text = location['address'];
-                });
-                // Show a brief success animation
-                _showQuickFillAnimation('Stop location filled!', Colors.orange);
-              } else if (_focusedField == 'destination') {
-                setState(() {
-                  _destinationController.text = location['address'];
-                });
-                // Show a brief success animation
-                _showQuickFillAnimation('Destination filled!', Colors.red);
-              } else {
-                // Show dialog to select destination or current location
-                _showLocationSelectionDialog(location);
-              }
-            },
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.fromLTRB(16, 8,16,8),
-              decoration: BoxDecoration(
-                color: const Color.fromARGB(255, 177, 177, 221),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFF0F0F8),
-                  width: 1,
+              onTap: () {
+                // Smart fill: if a field is focused, fill it directly
+                if (_focusedField == 'current') {
+                  setState(() {
+                    _currentLocationController.text = location['address'];
+                  });
+                  // Show a brief success animation
+                  _showQuickFillAnimation(
+                      'Pickup location filled!', Colors.green);
+                } else if (_focusedField == 'stop') {
+                  setState(() {
+                    _stopLocationController.text = location['address'];
+                  });
+                  // Show a brief success animation
+                  _showQuickFillAnimation(
+                      'Stop location filled!', Colors.orange);
+                } else if (_focusedField == 'destination') {
+                  setState(() {
+                    _destinationController.text = location['address'];
+                  });
+                  // Show a brief success animation
+                  _showQuickFillAnimation('Destination filled!', Colors.red);
+                } else {
+                  // Show dialog to select destination or current location
+                  _showLocationSelectionDialog(location);
+                }
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 177, 177, 221),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFF0F0F8),
+                    width: 1,
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        location['icon'],
+                        color: const Color.fromARGB(255, 177, 177, 221),
+                        size: 20,
+                      ),
                     ),
-                    child: Icon(
-                      location['icon'],
-                      color: const Color.fromARGB(255, 177, 177, 221),
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          location['name'],
-                          style:
-                              ResponsiveFonts.headlineSmall(context).copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            location['name'],
+                            style:
+                                ResponsiveFonts.headlineSmall(context).copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          location['address'],
-                          style: ResponsiveFonts.bodySmall(context).copyWith(
-                            color: Colors.black87,
+                          const SizedBox(height: 4),
+                          Text(
+                            location['address'],
+                            style: ResponsiveFonts.bodySmall(context).copyWith(
+                              color: Colors.black87,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_ios_outlined,
+                        color: Color.fromARGB(255, 177, 177, 221),
+                        size: 16,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.arrow_forward_ios_outlined,
-                      color: Color.fromARGB(255, 177, 177, 221),
-                      size: 16,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         const SizedBox(height: 16),
       ],
     );

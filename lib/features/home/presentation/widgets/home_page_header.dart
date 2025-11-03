@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zye/core/widgets/leftPartHeader.dart';
 
 import '../../../../core/config/navigation/all_direction_navigator.dart';
 import '../../../../core/helpers/responsive_fonts.dart';
@@ -65,67 +67,10 @@ class HomePageHeader extends StatelessWidget {
                     Positioned(
                       top: MediaQuery.of(context).padding.top + 16,
                       left: 20,
-                      right: 70, // leave space for notification icon
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 4),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.15),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const CircleAvatar(
-                              radius: 22,
-                              backgroundImage:
-                              AssetImage('assets/images/user (3) 1.png'),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Welcome to ZYE',
-                                  style: ResponsiveFonts.whiteText(
-                                    context,
-                                    ResponsiveFonts.bodySmall(context),
-                                  ),
-                                ),
-                                Text(
-                                  userName ?? 'User',
-                                  style: ResponsiveFonts.whiteText(
-                                    context,
-                                    ResponsiveFonts.headlineSmall(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Notification icon (top right)
-                    Positioned(
-                      top: MediaQuery.of(context).padding.top + 16,
-                      right: 20,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.notifications_rounded,
-                          color: Colors.white,
-                          size: 32,
-                        ),
-                        onPressed: () {
-                          GeneralNavigator(context: context,routeName: '/notifications',).navigateNamedFromRight();
-                        },
+                      right: 16, // leave space for notification icon
+                      child: LeftPartHeader(
+                        userName: userName ?? 'User',
+                        isNotificationVisible: true,
                       ),
                     ),
                   ],

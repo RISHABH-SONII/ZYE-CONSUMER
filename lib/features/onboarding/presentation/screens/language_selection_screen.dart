@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
 
@@ -47,14 +48,20 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
       listener: (context, state) {
         if (state.status == OnboardingStatus.saved) {
           final selectedLanguage = state.filteredLanguages[state.selectedIndex];
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ContactNumberScreen(
-                selectedLanguage: selectedLanguage.name,
-              ),
-            ),
+          context.push(
+            "/onboarding/contact-number",
+            extra: {
+              'selectedLanguage': selectedLanguage.name,
+            },
           );
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder: (context) => ContactNumberScreen(
+          //       selectedLanguage: selectedLanguage.name,
+          //     ),
+          //   ),
+          // );
         }
       },
       builder: (context, state) {
@@ -273,13 +280,12 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
               onTap: () => _searchController.clear(),
               child: Center(
                 child: Image.asset(
-                  color: Colors.white,
-                  height: _searchController.text.isNotEmpty ? 20 : 28,
-                  width: 28,
-                  _searchController.text.isNotEmpty
-                      ? AppImages.delete
-                      : AppImages.searchIcon
-                ),
+                    color: Colors.white,
+                    height: _searchController.text.isNotEmpty ? 20 : 28,
+                    width: 28,
+                    _searchController.text.isNotEmpty
+                        ? AppImages.delete
+                        : AppImages.searchIcon),
               ),
             ),
           ),

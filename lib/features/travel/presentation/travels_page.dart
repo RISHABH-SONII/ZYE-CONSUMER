@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zye/core/widgets/leftPartHeader.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_bloc.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_event.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_state.dart';
@@ -65,12 +67,7 @@ class _TravelsPageState extends State<TravelsPage>
   void _navigateToCab(BuildContext context) {
     _cabAnimationController.forward().then((_) {
       _cabAnimationController.reverse().then((_) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const CabBookingScreen(),
-          ),
-        );
+        context.push("/home/travels/cabBooking");
       });
     });
   }
@@ -78,12 +75,7 @@ class _TravelsPageState extends State<TravelsPage>
   void _navigateToAuto(BuildContext context) {
     _autoAnimationController.forward().then((_) {
       _autoAnimationController.reverse().then((_) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const AutoBookingScreen(),
-          ),
-        );
+        context.push("/home/travels/autoBooking");
       });
     });
   }
@@ -118,15 +110,15 @@ class _TravelsPageState extends State<TravelsPage>
                         // Scrollable Content
                         Expanded(
                           child: SingleChildScrollView(
-                            physics: const BouncingScrollPhysics(),
+                            physics: const AlwaysScrollableScrollPhysics(),
                             child: Column(
                               children: [
                                 // Header Section - Now part of scrollable content
                                 _buildHeader(context, state),
                                 // Content
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20),
+                                  padding: const EdgeInsets.only(
+                                      top: 20, bottom: 20, left: 20, right: 20),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -156,75 +148,35 @@ class _TravelsPageState extends State<TravelsPage>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Image.asset(
-          'assets/images/icons/upper.png',
-          width: double.infinity,
-          height: 400,
-          fit: BoxFit.cover,
+        ShaderMask(
+          shaderCallback: (Rect bounds) {
+            return LinearGradient(
+              begin: Alignment.bottomLeft,
+              end: Alignment.topRight,
+              colors: [
+                Colors.blue.withOpacity(0.45), // bottom-left tint
+                Colors.transparent, // fades toward center
+                Colors.blue.withOpacity(0.45), // top-right tint
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ).createShader(bounds);
+          },
+          blendMode: BlendMode.srcATop,
+          child: Image.asset(
+            'assets/images/icons/upper.png',
+            width: double.infinity,
+            height: 400,
+            fit: BoxFit.fill,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // User Profile Row
-              Row(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.amber, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const CircleAvatar(
-                      radius: 20,
-                      backgroundImage:
-                          AssetImage('assets/images/user (3) 1.png'),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Welcome to ZYE',
-                          style: ResponsiveFonts.bodySmall(context).copyWith(
-                            color: Colors.white.withOpacity(0.8),
-                          ),
-                        ),
-                        Text(
-                          state.userName.toString(),
-                          style:
-                              ResponsiveFonts.headlineLarge(context).copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.notifications_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const NotificationPage(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+              LeftPartHeader(
+                userName: state.userName.toString(),
+                isNotificationVisible: true,
               ),
               const SizedBox(height: 110),
               Padding(
@@ -257,18 +209,21 @@ class _TravelsPageState extends State<TravelsPage>
         Positioned(
           left: 0,
           right: 0,
-          bottom: -10,
+          bottom: -20,
           child: Center(
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildNavButton('Best Deals', true),
-                  _buildNavButton('Offers', false),
-                  _buildNavButton('Support', false),
-                  _buildNavButton('Rewards', false),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildNavButton('Best Deals', true),
+                    _buildNavButton('Offers', false),
+                    _buildNavButton('Support', false),
+                    _buildNavButton('Rewards', false),
+                  ],
+                ),
               ),
             ),
           ),
@@ -382,11 +337,12 @@ class _TravelsPageState extends State<TravelsPage>
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF6B46C1), Color(0xFF8B5CF6)],
-            ),
+            color: const Color(0xFFAB8CCD),
+            // gradient: const LinearGradient(
+            //   begin: Alignment.topLeft,
+            //   end: Alignment.bottomRight,
+            //   colors: [Color(0xFF6B46C1), Color(0xFF8B5CF6)],
+            // ),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -404,9 +360,9 @@ class _TravelsPageState extends State<TravelsPage>
                   borderRadius: BorderRadius.circular(16),
                   child: Image.asset(
                     'assets/images/icons/special.png',
-                    height: 120,
+                    height: 130,
                     width: double.infinity,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.fill,
                   ),
                 ),
               ),
@@ -414,28 +370,28 @@ class _TravelsPageState extends State<TravelsPage>
               Expanded(
                 flex: 3,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       "Today's Special Offers",
                       style: ResponsiveFonts.titleLarge(context).copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                        color: Colors.black.withOpacity(0.9),
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                    const SizedBox(height: 8),
                     Text(
                       '50%',
                       style: ResponsiveFonts.displaySmall(context).copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        color: Colors.black.withOpacity(0.9),
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                    const SizedBox(height: 8),
                     Text(
                       'Book any car and get upto 50% off on your 1st ride.',
                       style: ResponsiveFonts.bodyMedium(context).copyWith(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.black.withOpacity(0.9),
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -472,7 +428,7 @@ class _TravelsPageState extends State<TravelsPage>
           subtitle: 'Choose your destination and book',
           rating: 4.6,
           reviews: 1287,
-          backgroundColor: const Color(0xFFF3F4F6),
+          backgroundColor: const Color.fromARGB(154, 22, 116, 137),
           isHighlighted: state.isAutoPressed || state.selectedService == 'Auto',
           // Highlighted when Auto is selected
           onTap: () {
@@ -514,15 +470,15 @@ class _TravelsPageState extends State<TravelsPage>
         return Transform.scale(
           scale: scaleAnimation.value,
           child: GestureDetector(
-              onTapDown: (_) => controller.forward(),
-              onTapUp: (_) => controller.reverse(),
-              onTapCancel: () => controller.reverse(),
+            onTapDown: (_) => controller.forward(),
+            onTapUp: (_) => controller.reverse(),
+            onTapCancel: () => controller.reverse(),
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: isHighlighted
-                  ? backgroundColor.withOpacity(0.8)
+                    ? backgroundColor.withOpacity(0.8)
                     : const Color(0xFFF3F4F6),
                 // Use gray when not highlighted
                 borderRadius: BorderRadius.circular(20),
@@ -530,7 +486,7 @@ class _TravelsPageState extends State<TravelsPage>
                   BoxShadow(
                     color: isHighlighted
                         ? backgroundColor.withOpacity(0.4)
-                            : Colors.black.withOpacity(0.08),
+                        : Colors.black.withOpacity(0.08),
                     blurRadius: isHighlighted ? 16 : 8,
                     offset: const Offset(0, 6),
                   ),
@@ -541,7 +497,8 @@ class _TravelsPageState extends State<TravelsPage>
                 subtitle: subtitle,
                 rating: rating,
                 reviews: reviews,
-                isHighlighted: isHighlighted, // Highlighted when pressed or when isHighlighted is true
+                isHighlighted:
+                    isHighlighted, // Highlighted when pressed or when isHighlighted is true
               ),
             ),
           ),
@@ -560,10 +517,9 @@ class _TravelsPageState extends State<TravelsPage>
     return Stack(
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 80,
-              height: 80,
               decoration: BoxDecoration(
                 color: isHighlighted
                     ? Colors.white.withOpacity(0.2)
@@ -576,15 +532,15 @@ class _TravelsPageState extends State<TravelsPage>
                     : title == 'Auto'
                         ? 'assets/images/icons/auto.png'
                         : 'assets/images/icons/cab.png', // fallback for Bike
-                width: 50,
-                height: 50,
-                fit: BoxFit.contain,
+                height: 110,
+                fit: BoxFit.fill,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Row(
                     children: [
@@ -597,14 +553,18 @@ class _TravelsPageState extends State<TravelsPage>
                       Text(
                         rating.toStringAsFixed(1),
                         style: ResponsiveFonts.titleLarge(context).copyWith(
-                          color: isHighlighted ? Colors.white : Colors.black87,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: isHighlighted
+                              ? Colors.white.withOpacity(0.8)
+                              : Colors.black87,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 2),
                       Text(
                         '(${reviews.toString().replaceAllMapped(RegExp(r"(\d{1,3})(?=(\d{3})+(?!\d))"), (Match m) => "${m[1]},")} reviews)',
                         style: ResponsiveFonts.bodyMedium(context).copyWith(
+                          fontSize: 14,
                           color: isHighlighted
                               ? Colors.white.withOpacity(0.8)
                               : Colors.grey[600],
@@ -615,15 +575,16 @@ class _TravelsPageState extends State<TravelsPage>
                   const SizedBox(height: 8),
                   Text(
                     title,
-                    style: ResponsiveFonts.headlineLarge(context).copyWith(
+                    style: ResponsiveFonts.headlineMedium(context).copyWith(
                       color: isHighlighted ? Colors.white : Colors.black87,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   Text(
                     subtitle,
                     style: ResponsiveFonts.bodyMedium(context).copyWith(
+                      fontSize: 14,
                       color: isHighlighted
                           ? Colors.white.withOpacity(0.8)
                           : Colors.grey[600],
