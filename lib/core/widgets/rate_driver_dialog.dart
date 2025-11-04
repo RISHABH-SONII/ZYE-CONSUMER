@@ -164,7 +164,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                         icon: Icon(
                           Icons.star,
                           color:
-                              index < _rating ? Colors.amber : Colors.grey[300],
+                          index < _rating ? Colors.amber : Colors.grey[300],
                           size: 36,
                         ),
                         onPressed: () {
@@ -207,7 +207,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                             selectedColor: Colors.purple[50],
                             backgroundColor: Colors.white,
                             labelStyle:
-                                ResponsiveFonts.titleMedium(context).copyWith(
+                            ResponsiveFonts.titleMedium(context).copyWith(
                               color: selected
                                   ? const Color(0xFF167489)
                                   : Colors.black87,

@@ -44,8 +44,8 @@ class ArrivalCircleWidget extends StatelessWidget {
           ),
         ),
         // Right
-        
-        
+
+
         // Bottom-right
         Positioned(
           bottom: 18,
@@ -60,7 +60,7 @@ class ArrivalCircleWidget extends StatelessWidget {
           ),
         ),
         // Bottom
-       
+
         // Bottom-left
         Positioned(
           bottom: 5,

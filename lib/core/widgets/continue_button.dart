@@ -185,13 +185,13 @@ class _ContinueButtonState extends State<ContinueButton>
               boxShadow: _isPressed
                   ? []
                   : [
-                      BoxShadow(
-                        color: Colors.black
-                            .withOpacity(widget.enabled ? 0.2 : 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                BoxShadow(
+                  color: Colors.black
+                      .withOpacity(widget.enabled ? 0.2 : 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Stack(
               children: [

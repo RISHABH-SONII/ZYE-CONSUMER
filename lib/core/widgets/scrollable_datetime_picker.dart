@@ -124,11 +124,11 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                     },
                     children: _availableDates
                         .map((date) => Center(
-                              child: Text(
-                                _formatDate(date),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ))
+                      child: Text(
+                        _formatDate(date),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ))
                         .toList(),
                   ),
                 ),
@@ -144,11 +144,11 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                     },
                     children: _hours
                         .map((hour) => Center(
-                              child: Text(
-                                hour.toString().padLeft(2, '0'),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ))
+                      child: Text(
+                        hour.toString().padLeft(2, '0'),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ))
                         .toList(),
                   ),
                 ),
@@ -164,11 +164,11 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                     },
                     children: _minutes
                         .map((minute) => Center(
-                              child: Text(
-                                minute.toString().padLeft(2, '0'),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ))
+                      child: Text(
+                        minute.toString().padLeft(2, '0'),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ))
                         .toList(),
                   ),
                 ),
@@ -184,11 +184,11 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                     },
                     children: _amPmOptions
                         .map((period) => Center(
-                              child: Text(
-                                period,
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ))
+                      child: Text(
+                        period,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ))
                         .toList(),
                   ),
                 ),

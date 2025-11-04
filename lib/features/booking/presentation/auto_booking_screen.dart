@@ -1444,20 +1444,10 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                             ? _stopLocationController.text
                                             : null,
                                       );
-
                                       context.push(
                                         "/home/travels/autoBooking/payment",
                                         extra: {"bookingData": bookingData},
                                       );
-
-                                      // Navigator.push(
-                                      //   context,
-                                      //   MaterialPageRoute(
-                                      //     builder: (context) =>
-                                      //         PaymentMethodScreen(
-                                      //             bookingData: bookingData),
-                                      //   ),
-                                      // );
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(

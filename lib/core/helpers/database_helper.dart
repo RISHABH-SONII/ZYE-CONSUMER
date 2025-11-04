@@ -72,7 +72,7 @@ class DatabaseHelper {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-  print('Upgrading database from version $oldVersion to $newVersion');
+    print('Upgrading database from version $oldVersion to $newVersion');
 
     if (oldVersion < 2) {
       await db.execute('''
@@ -89,35 +89,35 @@ class DatabaseHelper {
       ''');
     }
     if (oldVersion < 3) {
-    // Add new columns for version 3
+      // Add new columns for version 3
       try {
         await db.execute('ALTER TABLE users ADD COLUMN emergency_contact_name TEXT');
         print('Added emergency_contact_name column');
       } catch (e) {
         print('emergency_contact_name column may already exist: $e');
       }
-      
+
       try {
         await db.execute('ALTER TABLE users ADD COLUMN emergency_contact_number TEXT');
         print('Added emergency_contact_number column');
       } catch (e) {
         print('emergency_contact_number column may already exist: $e');
       }
-      
+
       try {
         await db.execute('ALTER TABLE users ADD COLUMN referral_code TEXT');
         print('Added referral_code column');
       } catch (e) {
         print('referral_code column may already exist: $e');
       }
-      
+
       try {
         await db.execute('ALTER TABLE users ADD COLUMN accept_terms INTEGER DEFAULT 0');
         print('Added accept_terms column');
       } catch (e) {
         print('accept_terms column may already exist: $e');
       }
-      
+
       try {
         await db.execute('ALTER TABLE users ADD COLUMN accept_notifications INTEGER DEFAULT 0');
         print('Added accept_notifications column');
@@ -137,20 +137,20 @@ class DatabaseHelper {
 
   // ---------------- Users ----------------
 
-   // Method to reset database if migration fails
+  // Method to reset database if migration fails
   Future<void> resetDatabase() async {
     String path = join(await getDatabasesPath(), 'user_data.db');
-    
+
     // Close existing database
     if (_database != null) {
       await _database!.close();
       _database = null;
     }
-    
+
     // Delete the database file
     await deleteDatabase(path);
     print('Database reset completed');
-    
+
     // Reinitialize with new schema
     _database = await _initDatabase();
   }
@@ -173,28 +173,28 @@ class DatabaseHelper {
   Future<void> _ensureSchemaIsUpToDate() async {
 
     final db = await database;
-    
-     // Check if new columns exist, if not add them
+
+    // Check if new columns exist, if not add them
     if (!await _checkColumnExists(db, 'users', 'emergency_contact_name')) {
       await db.execute('ALTER TABLE users ADD COLUMN emergency_contact_name TEXT');
       print('Added missing emergency_contact_name column');
     }
-    
+
     if (!await _checkColumnExists(db, 'users', 'emergency_contact_number')) {
       await db.execute('ALTER TABLE users ADD COLUMN emergency_contact_number TEXT');
       print('Added missing emergency_contact_number column');
     }
-    
+
     if (!await _checkColumnExists(db, 'users', 'referral_code')) {
       await db.execute('ALTER TABLE users ADD COLUMN referral_code TEXT');
       print('Added missing referral_code column');
     }
-    
+
     if (!await _checkColumnExists(db, 'users', 'accept_terms')) {
       await db.execute('ALTER TABLE users ADD COLUMN accept_terms INTEGER DEFAULT 0');
       print('Added missing accept_terms column');
     }
-    
+
     if (!await _checkColumnExists(db, 'users', 'accept_notifications')) {
       await db.execute('ALTER TABLE users ADD COLUMN accept_notifications INTEGER DEFAULT 0');
       print('Added missing accept_notifications column');
@@ -270,7 +270,7 @@ class DatabaseHelper {
   Future<Map<String, dynamic>?> getCurrentUser() async {
     final db = await database;
     final List<Map<String, dynamic>> result =
-        await db.query('users', limit: 1);
+    await db.query('users', limit: 1);
     return result.isNotEmpty ? result.first : null;
   }
 

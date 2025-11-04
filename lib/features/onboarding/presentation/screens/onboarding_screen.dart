@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zye/core/config/navigation/all_direction_navigator.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
-import 'package:zye/core/widgets/forward_button.dart';
 import 'package:zye/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import '../../../../core/helpers/responsive_fonts.dart';
 import '../../domain/repositories/language_repository_impl.dart';
@@ -22,126 +21,123 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
-  Timer? _autoSlideTimer;
-  bool _isProgrammaticJump = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _startAutoSlide();
-  }
-
-  void _startAutoSlide() {
-    _autoSlideTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      final bloc = context.read<OnboardingBloc>();
-      final current = bloc.state.currentPage;
-      final total = bloc.state.totalPages;
-
-      if (current < total - 1) {
-        final nextPage = current + 1;
-        bloc.add(OnboardingPageChanged(nextPage));
-      } else {
-        timer.cancel();
-      }
-    });
-  }
 
   @override
   void dispose() {
-    _autoSlideTimer?.cancel();
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _navigateToLanguageScreen(BuildContext context) {
+    GeneralNavigator(
+      context: context,
+      page: BlocProvider(
+        create: (context) => OnboardingBloc(
+          repository: context.read<LocalLanguageRepository>(),
+        )..add(LoadLanguages()),
+        child: const LanguageSelectionScreen(),
+      ),
+    ).navigateFromRight();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white,
-        body: BlocConsumer<OnboardingBloc, OnboardingState>(
-          listenWhen: (previous, current) =>
-              previous.currentPage != current.currentPage,
-          listener: (context, state) {
-            final target = state.currentPage;
-            if (_pageController.hasClients &&
-                _pageController.page?.round() == target) {
-              // already there (e.g., after jump)
-              _autoSlideTimer?.cancel();
-              return;
-            }
-            if (state.currentPage == state.totalPages - 1) {
-              _autoSlideTimer?.cancel();
-            }
+      backgroundColor: Colors.white,
+      body: BlocConsumer<OnboardingBloc, OnboardingState>(
+        listenWhen: (previous, current) => previous.currentPage != current.currentPage,
+        listener: (context, state) {
+          if (_pageController.hasClients && _pageController.page?.round() != state.currentPage) {
             _pageController.animateToPage(
               state.currentPage,
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
             );
-          },
-          builder: (context, state) => Stack(
+          }
+        },
+        builder: (context, state) {
+          final bloc = context.read<OnboardingBloc>();
+          return Stack(
             children: [
-              PageView(
+              // Animated PageView
+              PageView.builder(
                 controller: _pageController,
-                onPageChanged: (value) {
-                  if (_isProgrammaticJump) return; // ignore changes caused by Skip
-                  if (value < state.totalPages - 1) {
-                    _autoSlideTimer?.cancel();
-                    _startAutoSlide();
-                  } else {
-                    _autoSlideTimer?.cancel();
-                  }
-                  context
-                      .read<OnboardingBloc>()
-                      .add(OnboardingPageChanged(value));
+                itemCount: 3,
+                physics: const BouncingScrollPhysics(),
+                onPageChanged: (index) {
+                  bloc.add(OnboardingPageChanged(index));
                 },
-                children: [
-                  _buildOnboardingPage(context, 0, state.currentPage),
-                  _buildOnboardingPage(context, 1, state.currentPage),
-                  _buildOnboardingPage(context, 2, state.currentPage)
-                ],
+                itemBuilder: (context, index) {
+                  return AnimatedBuilder(
+                    animation: _pageController,
+                    builder: (context, child) {
+                      double value = 1.0;
+                      if (_pageController.hasClients &&
+                          _pageController.position.hasContentDimensions) {
+                        final page = _pageController.page ?? _pageController.initialPage.toDouble();
+                        value = (page - index).clamp(-1.0, 1.0);
+                        value = (1 - (value.abs() * 0.5)).clamp(0.0, 1.0);
+                      }
+                      return Transform.scale(
+                        scale: value,
+                        child: Opacity(opacity: value, child: child),
+                      );
+                    },
+                    child: _buildOnboardingPage(context, index, state.currentPage),
+                  );
+                },
               ),
+
               Positioned(
-                right: 16,
-                bottom: 16,
-                child: IgnorePointer(
-                  // only enable when not on last page
-                  ignoring: state.currentPage >= state.totalPages - 1,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: (state.currentPage < state.totalPages - 1) ? 1 : 0,
-                    child: TextButton(
-                      onPressed: () {
-                        _autoSlideTimer?.cancel(); // stop any pending auto-advance
-
-                        final bloc = context.read<OnboardingBloc>();
-                        final last = bloc.state.totalPages - 1;
-
-                        _isProgrammaticJump = true;
-                        _pageController.jumpToPage(last);          // jump directly to page 3
-                        bloc.add(OnboardingPageChanged(last));     // sync BLoC state
-
-                        // Allow normal handling again on the next microtask
-                        Future.microtask(() => _isProgrammaticJump = false);
-                      },
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20)),
-                        backgroundColor: Colors.black.withOpacity(0.6),
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Skip'),
+                top: 50,
+                right: 20,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    if (state.currentPage < state.totalPages - 1) {
+                      final last = state.totalPages - 1;
+                      _pageController.animateToPage(
+                        last,
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOut,
+                      );
+                      bloc.add(OnboardingPageChanged(last));
+                    } else {
+                      _navigateToLanguageScreen(context);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFFC359),
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    elevation: 4,
+                  ),
+                  icon: Icon(
+                    state.currentPage < state.totalPages - 1
+                        ? Icons.skip_next_rounded
+                        : Icons.arrow_forward_ios_rounded,
+                    size: 16,color: Colors.black,
+                  ),
+                  label: Text(
+                    state.currentPage < state.totalPages - 1 ? 'Skip' : 'Next',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
                     ),
                   ),
                 ),
               ),
             ],
-          ),
-        ));
+          );
+        },
+      ),
+    );
   }
 }
 
-Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage) {
+Widget _buildOnboardingPage(BuildContext context, int pageIndex, int currentPage) {
   return Stack(
     children: [
       Column(
@@ -151,29 +147,20 @@ Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage)
             height: MediaQuery.of(context).size.height * 0.6,
             child: Stack(
               children: [
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height * 0.7,
-                    child: Image.asset(
-                      AppImages.car,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                    ),
+                Positioned.fill(
+                  child: Image.asset(
+                    AppImages.car,
+                    fit: BoxFit.cover,
                   ),
                 ),
                 Positioned(
                   top: 60,
                   left: 40,
-                  child: SizedBox(
+                  child: Image.asset(
+                    AppImages.blackIcon,
                     width: 40,
                     height: 30,
-                    child: Image.asset(
-                      AppImages.blackIcon,
-                      fit: BoxFit.contain,
-                    ),
+                    fit: BoxFit.contain,
                   ),
                 ),
                 Positioned(
@@ -187,54 +174,23 @@ Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage)
                     ),
                   ),
                 ),
-                if (currentPage == 2)
-                  Positioned(
-                      top: 60,
-                      right: 20,
-                      child: ForwardButton(
-                        onPressed: () {
-                          GeneralNavigator(
-                              context: context,
-                              page: const LanguageSelectionScreen()).navigateFromRight();
-
-                          // Navigator.pushReplacement(
-                          //   context,
-                          //   PageRouteBuilder(
-                          //     pageBuilder: (context, animation, secondaryAnimation) =>
-                          //         const LanguageSelectionScreen(),
-                          //     transitionsBuilder:
-                          //         (context, animation, secondaryAnimation, child) {
-                          //       return SlideTransition(
-                          //         position: Tween<Offset>(
-                          //           begin: const Offset(1.0, 0.0),
-                          //           end: Offset.zero,
-                          //         ).animate(animation),
-                          //         child: child,
-                          //       );
-                          //     },
-                          //     transitionDuration: const Duration(milliseconds: 500),
-                          //   ),
-                          // );
-                        },
-                      ))
               ],
             ),
           ),
           Container(
             width: double.infinity,
-            height:
-                MediaQuery.of(context).size.height * 0.4, // or whatever fits
+            height: MediaQuery.of(context).size.height * 0.4,
             decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.fromARGB(255, 255, 195, 89),
-                    Color.fromARGB(255, 255, 195, 89)
-                  ],
-                ),
-                borderRadius:
-                    BorderRadius.only(bottomRight: Radius.circular(40))),
+              gradient: LinearGradient(
+                colors: [
+                  Color.fromARGB(255, 255, 195, 89),
+                  Color.fromARGB(255, 255, 195, 89),
+                ],
+              ),
+              borderRadius: BorderRadius.only(
+                bottomRight: Radius.circular(40),
+              ),
+            ),
             child: Stack(
               children: [
                 Align(
@@ -262,13 +218,11 @@ Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage)
                       Positioned(
                         top: 40,
                         left: 10,
-                        child: SizedBox(
+                        child: Image.asset(
+                          AppImages.zyeLogoWhite,
                           width: 50,
                           height: 40,
-                          child: Image.asset(
-                            AppImages.zyeLogoWhite,
-                            fit: BoxFit.contain,
-                          ),
+                          fit: BoxFit.contain,
                         ),
                       ),
                       Positioned(
@@ -298,16 +252,16 @@ Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage)
                         left: 0,
                         right: 0,
                         child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                                3,
-                                (index) =>
-                                    buildPageIndicator(index == currentPage))),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            3,
+                            (index) => buildPageIndicator(index == currentPage),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                // Blue ring at the bottom
               ],
             ),
           ),
@@ -318,14 +272,13 @@ Widget _buildOnboardingPage(BuildContext context,int pageIndex, int currentPage)
 }
 
 Widget buildPageIndicator(bool isActive) {
-  return Container(
+  return AnimatedContainer(
+    duration: const Duration(milliseconds: 200),
     margin: const EdgeInsets.symmetric(horizontal: 4),
-    width: isActive ? 40 : 40,
+    width: isActive ? 40 : 16,
     height: 8,
     decoration: BoxDecoration(
-      color: isActive
-          ? Colors.white
-          : const Color.fromARGB(255, 15, 64, 87).withOpacity(0.7),
+      color: isActive ? Colors.white : const Color.fromARGB(255, 15, 64, 87).withOpacity(0.5),
       borderRadius: BorderRadius.circular(4),
     ),
   );

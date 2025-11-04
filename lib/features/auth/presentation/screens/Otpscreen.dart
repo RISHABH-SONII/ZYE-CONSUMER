@@ -36,7 +36,7 @@ class OtpScreen extends StatefulWidget {
 
 class _OtpScreenState extends State<OtpScreen> {
   final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   String? _errorText;
 
@@ -63,9 +63,9 @@ class _OtpScreenState extends State<OtpScreen> {
         _autoFillOtp(code);
       },
     )..startListenUserConsent((code) {
-        print('📲 Full message: $code');
-        return _otpRegex.stringMatch(code ?? '') ?? '';
-      });
+      print('📲 Full message: $code');
+      return _otpRegex.stringMatch(code ?? '') ?? '';
+    });
   }
 
   void _autoFillOtp(String code) {
@@ -287,7 +287,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                         fillColor: const Color(0xFFF3F2FF),
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                              BorderRadius.circular(12),
+                                          BorderRadius.circular(12),
                                           borderSide: BorderSide.none,
                                         ),
                                         contentPadding: EdgeInsets
@@ -299,11 +299,11 @@ class _OtpScreenState extends State<OtpScreen> {
                                         // Ensure cursor is at the end when tapping
                                         _controllers[idx].selection =
                                             TextSelection.fromPosition(
-                                          TextPosition(
-                                              offset: _controllers[idx]
-                                                  .text
-                                                  .length),
-                                        );
+                                              TextPosition(
+                                                  offset: _controllers[idx]
+                                                      .text
+                                                      .length),
+                                            );
                                       },
                                     ),
                                   ),
@@ -333,36 +333,36 @@ class _OtpScreenState extends State<OtpScreen> {
                                 onPressed: (isLoading || _secondsLeft > 0)
                                     ? null
                                     : () async {
-                                        for (final c in _controllers) {
-                                          c.clear();
-                                        }
-                                        for (final f in _focusNodes) {
-                                          f.unfocus();
-                                        }
-                                        _focusNodes.first.requestFocus();
+                                  for (final c in _controllers) {
+                                    c.clear();
+                                  }
+                                  for (final f in _focusNodes) {
+                                    f.unfocus();
+                                  }
+                                  _focusNodes.first.requestFocus();
 
-                                        setState(() {
-                                          // Move cursor back to first box
-                                          _errorText = null;
-                                        });
+                                  setState(() {
+                                    // Move cursor back to first box
+                                    _errorText = null;
+                                  });
 
-                                        try {
-                                          await _otpAutoFillController
-                                              .stopListen();
-                                          await _startListeningForOtp();
-                                        } catch (e) {
-                                          print(
-                                              "⚠️ Error restarting OTP listener: $e");
-                                        }
+                                  try {
+                                    await _otpAutoFillController
+                                        .stopListen();
+                                    await _startListeningForOtp();
+                                  } catch (e) {
+                                    print(
+                                        "⚠️ Error restarting OTP listener: $e");
+                                  }
 
-                                        context.read<AuthBloc>().add(
-                                              ResendOtpRequested(
-                                                  phoneNumber:
-                                                      widget.phoneNumber,
-                                                  selectedLanguage:
-                                                      widget.selectedLanguage),
-                                            );
-                                      },
+                                  context.read<AuthBloc>().add(
+                                    ResendOtpRequested(
+                                        phoneNumber:
+                                        widget.phoneNumber,
+                                        selectedLanguage:
+                                        widget.selectedLanguage),
+                                  );
+                                },
                                 child: const Text(AppStrings.resendOtp),
                               ),
                             ],
@@ -375,29 +375,29 @@ class _OtpScreenState extends State<OtpScreen> {
                             child: isLoading
                                 ? const CircularProgressIndicator()
                                 : ContinueButton(
-                                    text: AppStrings.continueText,
-                                    height: 60,
-                                    enabled: !isLoading,
-                                    onPressed: () {
-                                      final code = _otp;
-                                      if (code.length < 6 ||
-                                          code.contains(RegExp(r'[^0-9]'))) {
-                                        setState(() {
-                                          _errorText = AppStrings.invalidOtp;
-                                        });
-                                      } else {
-                                        context.read<AuthBloc>().add(
-                                              OtpSubmitted(
-                                                phoneNumber: widget.phoneNumber,
-                                                otp: code,
-                                                selectedLanguage:
-                                                    widget.selectedLanguage,
-                                                isNewUser: widget.isNewUser,
-                                              ),
-                                            );
-                                      }
-                                    },
-                                  ),
+                              text: AppStrings.continueText,
+                              height: 60,
+                              enabled: !isLoading,
+                              onPressed: () {
+                                final code = _otp;
+                                if (code.length < 6 ||
+                                    code.contains(RegExp(r'[^0-9]'))) {
+                                  setState(() {
+                                    _errorText = AppStrings.invalidOtp;
+                                  });
+                                } else {
+                                  context.read<AuthBloc>().add(
+                                    OtpSubmitted(
+                                      phoneNumber: widget.phoneNumber,
+                                      otp: code,
+                                      selectedLanguage:
+                                      widget.selectedLanguage,
+                                      isNewUser: widget.isNewUser,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           ),
                         ),
                       ],

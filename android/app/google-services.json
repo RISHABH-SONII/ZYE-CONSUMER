@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "39730944783",
+    "project_id": "zye-ride-notification-prod",
+    "storage_bucket": "zye-ride-notification-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39730944783:android:02a3989e4dc77522b2fc7a",
+        "android_client_info": {
+          "package_name": "com.example.zye"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkI978GQG5GW0Sn7DukqQRS1DZHKjivdg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

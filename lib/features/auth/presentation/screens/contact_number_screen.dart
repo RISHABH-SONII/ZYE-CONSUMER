@@ -27,12 +27,12 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
 
   void _submitPhoneNumber(BuildContext context) {
     context.read<AuthBloc>().add(
-          PhoneNumberSubmitted(
-            phoneNumber: _controller.text,
-            countryCode: _countryCode,
-            selectedLanguage: widget.selectedLanguage,
-          ),
-        );
+      PhoneNumberSubmitted(
+        phoneNumber: _controller.text,
+        countryCode: _countryCode,
+        selectedLanguage: widget.selectedLanguage,
+      ),
+    );
   }
 
   @override
@@ -162,7 +162,7 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
                                       fontSize: 16,
                                       letterSpacing: -0.72),
                                   dialogTextStyle:
-                                      GoogleFonts.inter(color: Colors.black),
+                                  GoogleFonts.inter(color: Colors.black),
                                   flagWidth: 25,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 0),
@@ -203,12 +203,12 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
                             child: isLoading
                                 ? const CircularProgressIndicator()
                                 : ContinueButton(
-                                    text: AppStrings.continueText,
-                                    height: 60,
-                                    enabled: !isLoading,
-                                    onPressed: () =>
-                                        _submitPhoneNumber(context),
-                                  ),
+                              text: AppStrings.continueText,
+                              height: 60,
+                              enabled: !isLoading,
+                              onPressed: () =>
+                                  _submitPhoneNumber(context),
+                            ),
                           ),
                         ),
                       ],

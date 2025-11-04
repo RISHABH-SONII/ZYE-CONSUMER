@@ -31,8 +31,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
 
     _searchController.addListener(() {
       context.read<OnboardingBloc>().add(
-            SearchLanguages(_searchController.text),
-          );
+        SearchLanguages(_searchController.text),
+      );
     });
   }
 
@@ -141,7 +141,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         child: GridView.builder(
                           padding: const EdgeInsets.only(top: 10),
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             crossAxisSpacing: 16,
                             mainAxisSpacing: 16,
@@ -162,13 +162,13 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 decoration: BoxDecoration(
                                   gradient: isSelected
                                       ? const LinearGradient(
-                                          begin: Alignment(-0.5, -1.0),
-                                          end: Alignment(1.0, 1.0),
-                                          colors: [
-                                            Color(0xFF095867),
-                                            Color(0xFF10455F),
-                                          ],
-                                        )
+                                    begin: Alignment(-0.5, -1.0),
+                                    end: Alignment(1.0, 1.0),
+                                    colors: [
+                                      Color(0xFF095867),
+                                      Color(0xFF10455F),
+                                    ],
+                                  )
                                       : null,
                                   color: isSelected
                                       ? null
@@ -182,8 +182,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                       child: Text(
                                         lang.name,
                                         style:
-                                            ResponsiveFonts.titleLarge(context)
-                                                .copyWith(
+                                        ResponsiveFonts.titleLarge(context)
+                                            .copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: isSelected
                                               ? Colors.white
@@ -285,7 +285,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     width: 28,
                     _searchController.text.isNotEmpty
                         ? AppImages.delete
-                        : AppImages.searchIcon),
+                        : AppImages.searchIcon
+                ),
               ),
             ),
           ),

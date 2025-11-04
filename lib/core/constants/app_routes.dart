@@ -24,12 +24,12 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/splash',
       pageBuilder: (context, state) =>
-          const NoTransitionPage(child: SplashScreen()),
+      const NoTransitionPage(child: SplashScreen()),
     ),
     GoRoute(
       path: '/onboarding',
       pageBuilder: (context, state) =>
-          const NoTransitionPage(child: OnboardingScreen()),
+      const NoTransitionPage(child: OnboardingScreen()),
       routes: [
         GoRoute(
           path: '/language',
@@ -110,15 +110,15 @@ final GoRouter router = GoRouter(
             GoRoute(
                 path: '/travels',
                 pageBuilder: (context, state) =>
-                    const CustomTransitionPage<void>(
-                      child: TravelsPage(),
-                      transitionsBuilder: _slideFromRight,
-                    ),
+                const CustomTransitionPage<void>(
+                  child: TravelsPage(),
+                  transitionsBuilder: _slideFromRight,
+                ),
                 routes: [
                   GoRoute(
                     path: "/cabBooking",
                     pageBuilder: (context, state) =>
-                        const NoTransitionPage(child: CabBookingScreen()),
+                    const NoTransitionPage(child: CabBookingScreen()),
                     routes: [
                       GoRoute(
                         path: "/payment",
@@ -139,7 +139,7 @@ final GoRouter router = GoRouter(
                   GoRoute(
                     path: "/autoBooking",
                     pageBuilder: (context, state) =>
-                        const NoTransitionPage(child: AutoBookingScreen()),
+                    const NoTransitionPage(child: AutoBookingScreen()),
                     routes: [
                       GoRoute(
                         path: "/payment",
@@ -172,7 +172,7 @@ final GoRouter router = GoRouter(
         GoRoute(
           path: '/bookings',
           pageBuilder: (context, state) =>
-              const NoTransitionPage(child: BookingsPage()),
+          const NoTransitionPage(child: BookingsPage()),
         ),
 
         /// FEED TAB
@@ -180,15 +180,15 @@ final GoRouter router = GoRouter(
           path: '/feed',
           pageBuilder: (context, state) => const NoTransitionPage(
               child: Center(
-            child: Text('Feed coming soon'),
-          )),
+                child: Text('Feed coming soon'),
+              )),
         ),
 
         /// PROFILE TAB
         GoRoute(
           path: '/profile',
           pageBuilder: (context, state) =>
-              const NoTransitionPage(child: ProfilePage()),
+          const NoTransitionPage(child: ProfilePage()),
         ),
       ],
     ),

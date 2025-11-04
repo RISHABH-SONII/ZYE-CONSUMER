@@ -209,7 +209,7 @@ class ResponsiveFonts {
     return TextStyle(
       fontFamily: _fontFamily,
       fontSize: getResponsiveFontSize(context, 50),
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w900,
       letterSpacing: -2.0,
       height: 1.0,
       color: const Color(0xFF2D2D2D),
@@ -220,8 +220,8 @@ class ResponsiveFonts {
     return TextStyle(
       fontFamily: _fontFamily,
       fontSize: getResponsiveFontSize(context, 22),
-      fontWeight: FontWeight.w200,
-      letterSpacing: 0.7,
+      fontWeight: FontWeight.w300,
+      letterSpacing: 0.5,
       height: 1.4,
       color: const Color(0xFF6A6A6A),
     );

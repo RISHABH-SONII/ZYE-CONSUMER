@@ -40,7 +40,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (!_isValidIndianNumber(phoneNumber)) {
       emit(const AuthFailure(
           message:
-              'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9'));
+          'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9'));
       return;
     }
 
@@ -145,7 +145,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               'is_synced': 1,
             };
             final exists =
-                await _databaseHelper.userExists(userMap['phone_number']);
+            await _databaseHelper.userExists(userMap['phone_number']);
             if (exists) {
               await _databaseHelper.updateUser(
                   userMap['phone_number'], userMap);
@@ -169,9 +169,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onResendOtpRequested(
-    ResendOtpRequested event,
-    Emitter<AuthState> emit,
-  ) async {
+      ResendOtpRequested event,
+      Emitter<AuthState> emit,
+      ) async {
     final phoneNumber = event.phoneNumber.trim();
     if (!_isValidIndianNumber(phoneNumber)) {
       emit(const AuthFailure(message: 'Invalid phone number'));
