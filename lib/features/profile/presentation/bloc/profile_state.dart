@@ -48,6 +48,7 @@ class ProfileState extends Equatable {
   factory ProfileState.initial() => const ProfileState(
     status: ProfileStatus.initial,
     userData: {},
+    errorMessage: null,
   );
 
   /// Copy method for immutability

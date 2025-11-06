@@ -65,6 +65,7 @@ class AppImages {
   static const String mountain = '$images/mountain.png';
   static const String paji = '$images/paji.png';
   static const String person = '$images/person.png';
+  static const String personCircular = '$images/person_circular.png';
   static const String placeholder = '$images/placeholder (2) 1.png';
   static const String sedan = '$images/sedan.png';
   static const String suv = '$images/suv.jpg';

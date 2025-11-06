@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_event.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_state.dart';
@@ -19,7 +20,7 @@ class TravelBloc extends Bloc<TravelEvent, TravelState> {
     try {
       final user = await _databaseHelper.getCurrentUser();
       emit(state.copyWith(
-          status: TravelStatus.loaded, userName: user?['name'] ?? 'User'));
+          status: TravelStatus.loaded, userName: user?['name'] ?? AppStrings.user));
     } catch (e) {
       emit(state.copyWith(
           status: TravelStatus.error, errorMessage: e.toString()));

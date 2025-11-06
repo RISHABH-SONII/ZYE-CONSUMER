@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
 
 import '../../../core/config/api_config.dart';
@@ -31,28 +32,23 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
   String? _userName;
   bool _isLoading = true;
 
-  // Google Maps related variables
   GoogleMapController? _mapController;
   LatLng _currentPosition =
       const LatLng(12.9716, 77.5946); // Default to Bangalore
   Set<Marker> _markers = {};
   bool _locationPermissionGranted = false;
 
-  // Text controllers for location inputs
   final TextEditingController _currentLocationController =
       TextEditingController();
   final TextEditingController _destinationController = TextEditingController();
   final TextEditingController _stopLocationController = TextEditingController();
 
-  // Focus nodes for tracking which field is focused
   final FocusNode _currentLocationFocus = FocusNode();
   final FocusNode _destinationFocus = FocusNode();
   final FocusNode _stopLocationFocus = FocusNode();
 
-  // Track which field is currently focused
   String _focusedField = 'none';
 
-  // Stop functionality
   bool _hasStop = false;
 
   // Autocomplete suggestions
@@ -208,7 +204,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
   void _attemptBooking() {
     if (_currentLocationController.text.trim().isEmpty) {
       _showValidationMessage(
-        'Please enter your pickup location ↑',
+        AppStrings.plsEnterPickupLocation,
         Colors.green,
       );
       _scrollToLocationInputs();
@@ -217,7 +213,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
 
     if (_destinationController.text.trim().isEmpty) {
       _showValidationMessage(
-        'Please enter your destination ↑',
+        AppStrings.plsEnterDestination,
         Colors.red,
       );
       _scrollToLocationInputs();
@@ -235,7 +231,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       SnackBar(
         content: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.info_outline,
               color: Colors.white,
               size: 20,
@@ -266,7 +262,6 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
   }
 
   void _scrollToLocationInputs() {
-    // Scroll to the top where location inputs are
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Scrollable.ensureVisible(
         context,
@@ -366,7 +361,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Where would you like to set this address?',
+                AppStrings.whereYouLikeToSetThisAddress,
                 style: ResponsiveFonts.bodyMedium(context).copyWith(
                   color: Colors.grey[600],
                 ),
@@ -394,16 +389,15 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      Navigator.of(context).pop();
+                      context.pop();
                       setState(() {
                         _currentLocationController.text = location['address'];
                       });
-                      // Focus on the field that was just filled
                       _currentLocationFocus.requestFocus();
                     },
                     icon: const Icon(Icons.my_location, size: 16),
-                    label: Text(
-                      'Pickup',
+                    label: const Text(
+                      AppStrings.pickup,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -423,7 +417,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        Navigator.of(context).pop();
+                        context.pop();
                         setState(() {
                           _stopLocationController.text = location['address'];
                         });
@@ -431,8 +425,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         _stopLocationFocus.requestFocus();
                       },
                       icon: const Icon(Icons.stop, size: 16),
-                      label: Text(
-                        'Stop',
+                      label: const Text(
+                        AppStrings.stop,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -452,7 +446,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      Navigator.of(context).pop();
+                      context.pop();
                       setState(() {
                         _destinationController.text = location['address'];
                       });
@@ -460,8 +454,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                       _destinationFocus.requestFocus();
                     },
                     icon: const Icon(Icons.location_on, size: 16),
-                    label: Text(
-                      'Drop',
+                    label: const Text(
+                      AppStrings.drop,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -483,9 +477,9 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               width: double.infinity,
               child: TextButton(
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  context.pop();
                 },
-                child: const Text('Cancel'),
+                child: const Text(AppStrings.cancel),
               ),
             ),
           ],
@@ -499,7 +493,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       SnackBar(
         content: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.check_circle,
               color: Colors.white,
               size: 20,
@@ -998,13 +992,12 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 24), // Placeholder for alignment
-
+        const SizedBox(height: 24), // Placeholder for alignment
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Book Your Auto',
+              AppStrings.bookYourAuto,
               style: ResponsiveFonts.headlineMedium(context).copyWith(
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF2D2F32),
@@ -1072,7 +1065,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 ),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'For whom you are booking ?',
+                    hintText: AppStrings.forWhomYouAreBooking,
                     hintStyle: ResponsiveFonts.bodyMedium(context).copyWith(
                       color: Colors.grey.shade500,
                       fontWeight: FontWeight.w400,
@@ -1100,7 +1093,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 ),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'Enter the mobile no. of the person',
+                    hintText: AppStrings.enterMobileNumberOfPerson,
                     hintStyle: ResponsiveFonts.bodyMedium(context).copyWith(
                       color: Colors.grey.shade500,
                       fontWeight: FontWeight.w400,
@@ -1126,7 +1119,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'When do you need your ride?',
+          AppStrings.whenYouNeedYourRide,
           style: ResponsiveFonts.headlineMedium(context).copyWith(
               fontWeight: FontWeight.w400,
               color: const Color(0xFF2D2F32),
@@ -1174,7 +1167,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Select Vehicle Type',
+          AppStrings.selectVehicleType,
           style: ResponsiveFonts.headlineMedium(context).copyWith(
               fontWeight: FontWeight.w400,
               color: const Color(0xFF2D2F32),
@@ -1225,7 +1218,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SizedBox(
+                                const SizedBox(
                                   height: 24,
                                 ),
                                 Row(
@@ -1287,7 +1280,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          'OTP Share with Driver',
+                                          AppStrings.otpShareWithDriver,
                                           style:
                                               ResponsiveFonts.bodySmall(context)
                                                   .copyWith(
@@ -1312,7 +1305,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                     Column(
                                       children: [
                                         Text(
-                                          'Rides Completed',
+                                          AppStrings.ridesCompleted,
                                           style: ResponsiveFonts.bodySmall(
                                                   context)
                                               .copyWith(
@@ -1345,7 +1338,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                     Column(
                                       children: [
                                         Text(
-                                          'Rating',
+                                          AppStrings.ratingPrefix,
                                           style: ResponsiveFonts.bodySmall(
                                                   context)
                                               .copyWith(
@@ -1387,7 +1380,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                     Column(
                                       children: [
                                         Text(
-                                          'Total Cost',
+                                          AppStrings.totalCost,
                                           style: ResponsiveFonts.bodySmall(
                                                   context)
                                               .copyWith(
@@ -1472,7 +1465,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                           // ),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'Payment Option: Default',
+                                            AppStrings.paymentOption,
                                             style: ResponsiveFonts.bodySmall(
                                                     context)
                                                 .copyWith(
@@ -1661,7 +1654,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
             Row(
               children: [
                 Text(
-                  'Saved Locations',
+                  AppStrings.savedLocation,
                   style: ResponsiveFonts.headlineMedium(context).copyWith(
                       fontWeight: FontWeight.w400,
                       color: Colors.black,
@@ -1741,7 +1734,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'No Saved Locations',
+                  AppStrings.noSavedLocation,
                   style: ResponsiveFonts.headlineSmall(context).copyWith(
                     color: Colors.grey[600],
                     fontWeight: FontWeight.w600,
@@ -1749,7 +1742,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Add your frequently visited places to save time',
+                  AppStrings.frequentlyVisitedPlace,
                   style: ResponsiveFonts.bodyMedium(context).copyWith(
                     color: Colors.grey[500],
                   ),
@@ -1902,7 +1895,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                   ),
                   child: Center(
                     child: Text(
-                      'CANCEL RIDE',
+                      AppStrings.cancelRide,
                       style: ResponsiveFonts.titleLarge(context).copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -1918,7 +1911,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                   Expanded(
                     child: GestureDetector(
                       onTap: () {
-                        Navigator.pop(context);
+                        context.pop();
                       },
                       child: Container(
                         height: 50,
@@ -1929,7 +1922,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         ),
                         child: Center(
                           child: Text(
-                            'CANCEL',
+                            AppStrings.cancel,
                             style: ResponsiveFonts.titleLarge(context).copyWith(
                               color: const Color(0xFFC8C8C8),
                               fontWeight: FontWeight.bold,
@@ -1953,7 +1946,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         ),
                         child: Center(
                           child: Text(
-                            'BOOK RIDE',
+                            AppStrings.bookRide,
                             style: ResponsiveFonts.titleLarge(context).copyWith(
                               fontWeight: FontWeight.bold,
                               color: Colors.white,

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 enum TravelStatus { initial, loading, loaded, error }
 
@@ -21,7 +22,7 @@ class TravelState extends Equatable {
 
   factory TravelState.initial() => const TravelState(
         status: TravelStatus.initial,
-        selectedService: 'Cab',
+        selectedService: AppStrings.cab,
         isCabPressed: false,
         isAutoPressed: false,
       );

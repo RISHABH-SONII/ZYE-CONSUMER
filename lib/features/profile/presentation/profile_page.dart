@@ -115,7 +115,7 @@ class _ProfilePageState extends State<ProfilePage> {
       data['country'],
     ].where((v) => v != null && v.toString().isNotEmpty).toList();
 
-    return parts.isNotEmpty ? parts.join(', ') : 'Address not available';
+    return parts.isNotEmpty ? parts.join(', ') : AppStrings.addressNotAvailable;
   }
 
   @override
@@ -128,7 +128,8 @@ class _ProfilePageState extends State<ProfilePage> {
           } else if (state.status == ProfileStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.errorMessage ?? 'Something went wrong'),
+                content:
+                    Text(state.errorMessage ?? AppStrings.somethingWentWrong),
                 backgroundColor: Colors.red,
               ),
             );
@@ -230,7 +231,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                             ),
                                           ),
                                           Image.asset(
-                                            'assets/images/icons/edit.png',
+                                            AppImages.edit,
                                             width: 24,
                                             height: 24,
                                             color: const Color(0xFFB0B0C3),
@@ -268,7 +269,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(16),
                                     child: Image.asset(
-                                      'assets/images/person.png',
+                                      AppImages.person,
                                       width: 120,
                                       height: 130,
                                       fit: BoxFit.cover,
@@ -280,10 +281,10 @@ class _ProfilePageState extends State<ProfilePage> {
                             const SizedBox(height: 28),
 
                             CardContainer(
-                              title: "Account Info",
+                              title: AppStrings.accountInfo,
                               tiles: [
                                 const ProfileTile(
-                                  label: "Profile Info",
+                                  label: AppStrings.profileInfo,
                                   trailing: Icon(
                                     Icons.chevron_right_rounded,
                                     color: Color(0xFFB0B0C3),
@@ -291,15 +292,16 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 ProfileTile(
                                   fallbackIcon: Icons.location_on,
-                                  label: 'Saved Address',
+                                  label: AppStrings.savedAddress,
                                   onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const SavedAddressesScreen(),
-                                      ),
-                                    );
+                                    context.push("/profile/savedAddressesScreen");
+                                    // Navigator.push(
+                                    //   context,
+                                    //   MaterialPageRoute(
+                                    //     builder: (context) =>
+                                    //         const SavedAddressesScreen(),
+                                    //   ),
+                                    // );
                                   },
                                   trailing: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -331,7 +333,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 ProfileTile(
                                   fallbackIcon: Icons.account_balance_wallet,
-                                  label: 'My Wallet',
+                                  label: AppStrings.myWallet,
                                   trailing: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -360,7 +362,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 const ProfileTile(
                                   fallbackIcon: Icons.settings,
-                                  label: 'Settings',
+                                  label: AppStrings.settings,
                                   trailing: Icon(Icons.chevron_right_rounded,
                                       color: Color(0xFFB0B0C3)),
                                   showDivider: false,
@@ -369,19 +371,19 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                             const SizedBox(height: 28),
                             const CardContainer(
-                              title: "Help & Support",
+                              title: AppStrings.helpAndSupport,
                               tiles: [
                                 ProfileTile(
-                                  icon: 'assets/images/icons/question.png',
-                                  label: "Support",
+                                  icon: AppImages.question,
+                                  label: AppStrings.support,
                                   trailing: Icon(
                                     Icons.chevron_right_rounded,
                                     color: Color(0xFFB0B0C3),
                                   ),
                                 ),
                                 ProfileTile(
-                                  icon: 'assets/images/icons/terms.png',
-                                  label: "Terms & Conditions",
+                                  icon: AppImages.terms,
+                                  label: AppStrings.termsAndConditions,
                                   trailing: Icon(Icons.chevron_right_rounded,
                                       color: Color(0xFFB0B0C3)),
                                   showDivider: false,
@@ -400,21 +402,23 @@ class _ProfilePageState extends State<ProfilePage> {
                                       context: context,
                                       builder: (BuildContext context) {
                                         return AlertDialog(
-                                          title: const Text('Logout'),
+                                          title: const Text(AppStrings.logout),
                                           content: const Text(
-                                              'Are you sure you want to logout?'),
+                                              AppStrings.sureForLogout),
                                           actions: [
                                             TextButton(
                                               onPressed: () =>
-                                                  Navigator.of(context)
-                                                      .pop(false),
-                                              child: const Text('Cancel'),
+                                                  context.pop(false),
+                                              // Navigator.of(context)
+                                              //     .pop(false),
+                                              child: const Text(AppStrings.cancel),
                                             ),
                                             TextButton(
                                               onPressed: () =>
-                                                  Navigator.of(context)
-                                                      .pop(true),
-                                              child: const Text('Logout'),
+                                            context.pop(true),
+                                                  // Navigator.of(context)
+                                                  //     .pop(true),
+                                              child: const Text(AppStrings.logout),
                                             ),
                                           ],
                                         );
@@ -429,9 +433,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                   },
                                   icon: const Icon(Icons.logout,
                                       color: Colors.white),
-                                  label: const Text(
-                                    'LOGOUT',
-                                    style: TextStyle(
+                                  label: Text(
+                                    AppStrings.logout.toUpperCase(),
+                                    style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: 1.2,

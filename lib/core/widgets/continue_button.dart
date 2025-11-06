@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import '../helpers/responsive_fonts.dart';
 
 class ContinueButton extends StatefulWidget {
@@ -11,7 +12,7 @@ class ContinueButton extends StatefulWidget {
   const ContinueButton({
     super.key,
     this.onPressed,
-    this.text = "Continue",
+    this.text = AppStrings.continueText,
     this.width,
     this.height = 67,
     this.enabled = true,

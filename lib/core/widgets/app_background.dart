@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zye/core/constants/app_images.dart';
 
 class AppBackground extends StatelessWidget {
   final Widget child;
@@ -19,7 +20,7 @@ class AppBackground extends StatelessWidget {
       height: double.infinity,
       decoration: const BoxDecoration(
         image: DecorationImage(
-          image: AssetImage('assets/images/appbackground.png'),
+          image: AssetImage(AppImages.appBackground),
           fit: BoxFit.cover,
         ),
       ),

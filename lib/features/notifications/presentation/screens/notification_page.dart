@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 // import 'package:zye/features/booking/presentation/bloc/booking_event.dart';
 import 'package:zye/features/notifications/presentation/bloc/notification_bloc.dart';
@@ -20,41 +21,11 @@ class NotificationPage extends StatefulWidget {
 }
 
 class _NotificationPageState extends State<NotificationPage> {
-  // final DatabaseHelper _databaseHelper = DatabaseHelper();
-  // String? _userName;
-  // bool _isLoading = true;
-
   @override
   void initState() {
     super.initState();
-    // _loadUserData();
     context.read<NotificationBloc>().add(LoadUserData());
   }
-
-  // Future<void> _loadUserData() async {
-  //   try {
-  //     final user = await _databaseHelper.getCurrentUser();
-  //     if (mounted) {
-  //       setState(() {
-  //         _userName = user?['name'];
-  //         _isLoading = false;
-  //       });
-  //     }
-  //   } catch (e) {
-  //     if (mounted) {
-  //       setState(() {
-  //         _isLoading = false;
-  //       });
-  //     }
-  //   }
-  // }
-  //
-  // String _getUserDisplayName() {
-  //   if (_userName != null && _userName!.isNotEmpty) {
-  //     return _userName!;
-  //   }
-  //   return 'User';
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -81,43 +52,6 @@ class _NotificationPageState extends State<NotificationPage> {
     );
   }
 
-// if (_isLoading) {
-//   return Scaffold(
-//     backgroundColor: Colors.transparent,
-//     body: Container(
-//       width: double.infinity,
-//       height: double.infinity,
-//       decoration: const BoxDecoration(
-//         gradient: LinearGradient(
-//           begin: Alignment.topCenter,
-//           end: Alignment.bottomCenter,
-//           colors: [
-//             Color(0xFFF5F4FB), // top soft purple
-//             Color(0xFFE3E0F7), // bottom soft purple
-//           ],
-//         ),
-//       ),
-//       child: SafeArea(
-//         child: Center(
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               const CircularProgressIndicator(),
-//               const SizedBox(height: 16),
-//               Text(
-//                 'Loading notifications...',
-//                 style: ResponsiveFonts.mutedText(
-//                   context,
-//                   ResponsiveFonts.bodyLarge(context),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     ),
-//   );
-// }
 
   Widget _buildLoading(BuildContext context) {
     return Container(
@@ -137,7 +71,7 @@ class _NotificationPageState extends State<NotificationPage> {
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(
-              "Loading notifications...",
+              AppStrings.loadingNotifications,
               style: ResponsiveFonts.mutedText(
                 context,
                 ResponsiveFonts.bodyLarge(context),
@@ -195,7 +129,7 @@ class _NotificationPageState extends State<NotificationPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        "Notification",
+                        AppStrings.notifications,
                         style: ResponsiveFonts.headlineLarge(context),
                       ),
                     ),
@@ -207,7 +141,7 @@ class _NotificationPageState extends State<NotificationPage> {
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  "Today",
+                  AppStrings.today,
                   style: ResponsiveFonts.headlineSmall(context),
                 ),
                 const SizedBox(height: 16),
@@ -215,24 +149,24 @@ class _NotificationPageState extends State<NotificationPage> {
                   notifications: [
                     _NotificationItem(
                       iconAsset: AppImages.percent,
-                      title: "Today's Special Offers",
-                      subtitle: "Book your first ride & get 40% discount",
+                      title: AppStrings.todaysSpecialOffers,
+                      subtitle: AppStrings.bookFirstRide,
                     ),
                     _NotificationItem(
                       iconAsset: AppImages.pay,
-                      title: 'PaymentSuccessfull',
-                      subtitle: 'Payment through Debit Card is successful',
+                      title: AppStrings.paymentSuccessfull,
+                      subtitle: AppStrings.paymentThroughDebitCardSuccessfully,
                     ),
                     _NotificationItem(
                       iconAsset: AppImages.booked,
-                      title: 'Cab booked Successfully',
-                      subtitle: 'Your booking is successful and confirmed',
+                      title: AppStrings.cabBookedSuccessfully,
+                      subtitle: AppStrings.yourBookingSuccessfullyAndConfirmed,
                     ),
                   ],
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  "Yesterday",
+                  AppStrings.yesterday,
                   style: ResponsiveFonts.headlineSmall(context).copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
@@ -243,23 +177,23 @@ class _NotificationPageState extends State<NotificationPage> {
                   notifications: [
                     _NotificationItem(
                       iconAsset: AppImages.percent,
-                      title: "Today's Special Offers",
-                      subtitle: 'Extra 25% Off on first booking',
+                      title: AppStrings.todaysSpecialOffers,
+                      subtitle: AppStrings.extra20PercentOffOnFirstBooking,
                     ),
                     _NotificationItem(
                       iconAsset: AppImages.booked,
-                      title: 'New Category Services',
-                      subtitle: 'New Service category added',
+                      title: AppStrings.newCategoryServices,
+                      subtitle: AppStrings.newServiceCategoryAdded,
                     ),
                     _NotificationItem(
                       iconAsset: AppImages.credit,
-                      title: 'Credit Card Connected',
-                      subtitle: 'New payment method added',
+                      title: AppStrings.creditCardConnected,
+                      subtitle: AppStrings.newPaymentMethodAdded,
                     ),
                     _NotificationItem(
                       iconAsset: AppImages.mail,
-                      title: 'Your Email Address Confirmed',
-                      subtitle: 'Email ID updated',
+                      title: AppStrings.yourEmailAddressConfirmed,
+                      subtitle: AppStrings.emailIdUpdated,
                     ),
                   ],
                 ),

@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
+import 'package:zye/core/constants/app_strings.dart';
+import 'package:zye/core/helpers/shared_preference_helper.dart';
 import '../../../../core/constants/api_endpoints.dart';
 import '../../../../core/helpers/database_helper.dart';
 import 'auth_events.dart';
@@ -27,20 +30,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final phoneNumber = event.phoneNumber.trim();
 
     if (phoneNumber.isEmpty) {
-      emit(const AuthFailure(message: 'Please enter your mobile number'));
+      emit(const AuthFailure(message: AppStrings.plsEnterMobileNumber));
       return;
     }
 
     if (event.countryCode != '+91') {
       emit(const AuthFailure(
-          message: 'Please select India (+91) as country code'));
+          message: AppStrings.plsSelectIndiaCountryCode));
       return;
     }
 
     if (!_isValidIndianNumber(phoneNumber)) {
       emit(const AuthFailure(
-          message:
-          'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9'));
+          message: AppStrings.valid10DigitIndianNumber));
       return;
     }
 
@@ -57,6 +59,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       if (response.statusCode == 200) {
+        print("otp response body ::: ${response.body}");
         bool isNewUser = false;
         try {
           final data = jsonDecode(response.body);
@@ -66,7 +69,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }
         emit(AuthSuccess(isNewUser: isNewUser, phoneNumber: phoneNumber));
       } else {
-        String msg = 'OTP validation failed';
+        String msg = AppStrings.otpValidationFailed;
         try {
           final errorData = jsonDecode(response.body);
           msg = errorData['message'] ?? msg;
@@ -152,11 +155,41 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             } else {
               await _databaseHelper.insertUser(userMap);
             }
+
+            final fcmToken = await SharedPrefHelper.getFcmToken();
+            // final deviceInfo = await _getDeviceInfo();
+
+            if (fcmToken != null && userData['id'] != null) {
+              final registerBody = {
+                "userId": userData['id'],
+                "role": "USER", // or PASSENGER based on your app logic
+                "fcmToken": fcmToken,
+                "platform": Platform.isAndroid ? "ANDROID" : "IOS",
+                "deviceInfo": "deviceInfo",
+              };
+
+              try {
+                final registerResponse = await http.post(
+                  Uri.parse(ApiEndpoints.registerFcmToken),
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer $token',
+                  },
+                  body: jsonEncode(registerBody),
+                );
+
+                print("Response body of fcm ::: ${response.body}");
+
+                print("FCM register response: ${registerResponse.statusCode} => ${registerResponse.body}");
+              } catch (e) {
+                print("Error registering FCM token: $e");
+              }
+            }
           }
         }
         emit(OtpVerificationSuccess(event.isNewUser));
       } else {
-        String msg = 'OTP validation failed';
+        String msg = AppStrings.otpValidationFailed;
         try {
           final errorData = jsonDecode(response.body);
           msg = errorData['message'] ?? msg;
@@ -164,7 +197,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(AuthFailure(message: msg));
       }
     } catch (e) {
-      emit(AuthFailure(message: 'Error verifying OTP: $e'));
+      emit(AuthFailure(message: '${AppStrings.errorVerifyingOtp} $e'));
     }
   }
 
@@ -174,7 +207,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ) async {
     final phoneNumber = event.phoneNumber.trim();
     if (!_isValidIndianNumber(phoneNumber)) {
-      emit(const AuthFailure(message: 'Invalid phone number'));
+      emit(const AuthFailure(message: AppStrings.invalidPhoneNumber));
       return;
     }
 
@@ -193,7 +226,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(ResendOtpSuccess("OTP sent on $phoneNumber"));
         emit(AuthInitial());
       } else {
-        String msg = "Failed to resend OTP";
+        String msg = AppStrings.failedToResendOtp;
         try {
           final errorData = jsonDecode(response.body);
           msg = errorData["message"] ?? msg;
@@ -201,7 +234,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(AuthFailure(message: msg));
       }
     } catch (e) {
-      emit(AuthFailure(message: "Error resending OTP: $e"));
+      emit(AuthFailure(message: "${AppStrings.errorResendingOtp} $e"));
     }
   }
 }

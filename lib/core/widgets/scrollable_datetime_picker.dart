@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 class ScrollableDateTimeBottomSheet extends StatefulWidget {
   final DateTime? initialDateTime;
@@ -14,7 +16,7 @@ class ScrollableDateTimeBottomSheet extends StatefulWidget {
     this.initialDateTime,
     this.firstDate,
     this.lastDate,
-    this.title = 'Select date and time',
+    this.title = AppStrings.selectDateTime,
     this.primaryColor = const Color(0xFF167489),
   }) : super(key: key);
 
@@ -209,7 +211,7 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
               children: [
                 Expanded(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       backgroundColor: Colors.grey.shade200,
@@ -218,7 +220,7 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                       ),
                     ),
                     child: const Text(
-                      'CANCEL',
+                      AppStrings.cancel,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -231,7 +233,7 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                 const SizedBox(width: 16),
                 Expanded(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context, _getSelectedDateTime()),
+                    onPressed: () => context.pop(_getSelectedDateTime()),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       backgroundColor: const Color(0xFF167489), // Changed to match app theme
@@ -240,7 +242,7 @@ class _ScrollableDateTimeBottomSheetState extends State<ScrollableDateTimeBottom
                       ),
                     ),
                     child: const Text(
-                      'SUBMIT',
+                      AppStrings.submit,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -265,7 +267,7 @@ Future<DateTime?> showScrollableDateTimePicker({
   DateTime? initialDateTime,
   DateTime? firstDate,
   DateTime? lastDate,
-  String title = 'Select date and time',
+  String title = AppStrings.selectDateTime,
   Color primaryColor = const Color(0xFF167489),
 }) {
   return showModalBottomSheet<DateTime>(

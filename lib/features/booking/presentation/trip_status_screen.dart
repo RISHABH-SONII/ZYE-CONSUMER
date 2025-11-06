@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 import '../../../core/helpers/responsive_fonts.dart';
-
 
 enum TripStatusUI {
   driverArriving,
@@ -23,11 +24,11 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
   final List<String> _selectedIssues = [];
 
   final List<String> _issues = [
-    'Wrong Driver',
-    'Demanded Extra Payment',
-    'Harsh stop and start',
-    'Aggressive Driving',
-    'Talking on phone',
+    AppStrings.wrongDriver,
+    AppStrings.demandedExtraPayment,
+    AppStrings.harshStopAndStart,
+    AppStrings.aggressiveDriving,
+    AppStrings.talkingOnPhone,
   ];
 
   void _showArrivedDialog() {
@@ -57,7 +58,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
             child: Stack(
               children: [
                 Image.asset(
-                  'assets/images/map.png',
+                  AppImages.map,
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,
@@ -195,7 +196,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                         Row(
                           children: [
                             Text(
-                              'Driver arriving in ',
+                              AppStrings.driverArrivingIn,
                               style: ResponsiveFonts.headlineMedium(context)
                                   .copyWith(
                                 color: Colors.black87,
@@ -301,7 +302,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                                 onPressed: () {},
                                 icon: const Icon(Icons.phone, size: 16),
                                 label: Text(
-                                  'Call',
+                                  AppStrings.call,
                                   style: ResponsiveFonts.bodyMedium(context)
                                       .copyWith(
                                     fontWeight: FontWeight.w600,
@@ -323,7 +324,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                                 onPressed: () {},
                                 icon: const Icon(Icons.message, size: 16),
                                 label: Text(
-                                  'Message',
+                                  AppStrings.message,
                                   style: ResponsiveFonts.bodyMedium(context)
                                       .copyWith(
                                     fontWeight: FontWeight.w600,
@@ -364,7 +365,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         child: Text(
-                          'Driver Arrived',
+                          AppStrings.driverArrived,
                           style: ResponsiveFonts.titleLarge(context).copyWith(
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
@@ -434,7 +435,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'You have arrived at\nyour destination',
+                      AppStrings.youHaveArrivedAtYourDestination,
                       textAlign: TextAlign.center,
                       style: ResponsiveFonts.headlineLarge(context).copyWith(
                         fontWeight: FontWeight.bold,
@@ -443,7 +444,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'See you on the next trip :)',
+                      AppStrings.seeYouOnTheNextTrip,
                       textAlign: TextAlign.center,
                       style: ResponsiveFonts.titleLarge(context).copyWith(
                         color: Colors.black54,
@@ -461,7 +462,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        child: const Text('OK',
+                        child: const Text(AppStrings.ok,
                             style:
                                 TextStyle(fontSize: 16, color: Colors.white)),
                       ),
@@ -512,7 +513,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
-                            'assets/images/user (3) 1.png',
+                            AppImages.user,
                             width: 56,
                             height: 56,
                             fit: BoxFit.cover,
@@ -523,7 +524,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Rate Driver',
+                              Text(AppStrings.rateDriver,
                                   style: ResponsiveFonts.headlineSmall(context)
                                       .copyWith(
                                     fontWeight: FontWeight.bold,
@@ -562,13 +563,13 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
-                    Text('How is your Driver ?',
+                    Text(AppStrings.howDriver,
                         style: ResponsiveFonts.titleLarge(context)
                             .copyWith(fontWeight: FontWeight.bold)),
                     if (_uiState == TripStatusUI.rateDriverWithIssues)
                       const Padding(
                         padding: EdgeInsets.only(top: 2.0),
-                        child: Text('Please rate your driver',
+                        child: Text(AppStrings.plsRateDriver,
                             style:
                                 TextStyle(fontSize: 13, color: Colors.black54)),
                       ),
@@ -598,11 +599,11 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                     ),
                     if (_uiState == TripStatusUI.rateDriverWithIssues) ...[
                       const SizedBox(height: 8),
-                      const Text('Please select one or more issues',
+                      const Text(AppStrings.selectIssues,
                           style:
                               TextStyle(fontSize: 13, color: Colors.black54)),
                       const SizedBox(height: 2),
-                      const Text('Choose up to 5 issues',
+                      const Text(AppStrings.chooseUpTo5Issues,
                           style: TextStyle(fontSize: 13, color: Colors.red)),
                       const SizedBox(height: 8),
                       Wrap(
@@ -642,7 +643,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                               ),
                               padding: const EdgeInsets.symmetric(vertical: 16),
                             ),
-                            child: const Text('CANCEL',
+                            child: const Text(AppStrings.cancel,
                                 style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -661,7 +662,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               elevation: 0,
                             ),
-                            child: const Text('SUBMIT',
+                            child: const Text(AppStrings.submit,
                                 style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -713,19 +714,19 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
       itemBuilder: (context) => [
         const PopupMenuItem(
           value: TripStatusUI.driverArriving,
-          child: Text('Driver Arriving'),
+          child: Text(AppStrings.driverArriving),
         ),
         const PopupMenuItem(
           value: TripStatusUI.arrivedDialog,
-          child: Text('Arrived Dialog'),
+          child: Text(AppStrings.arrivedDialog),
         ),
         const PopupMenuItem(
           value: TripStatusUI.rateDriver,
-          child: Text('Rate Driver'),
+          child: Text(AppStrings.rateDriver),
         ),
         const PopupMenuItem(
           value: TripStatusUI.rateDriverWithIssues,
-          child: Text('Rate Driver w/ Issues'),
+          child: Text(AppStrings.rateDriverAndIssues),
         ),
       ],
     );
@@ -737,6 +738,7 @@ class _StatItem extends StatelessWidget {
   final String value;
   final IconData? icon;
   final Color? iconColor;
+
   const _StatItem({
     super.key,
     required this.label,

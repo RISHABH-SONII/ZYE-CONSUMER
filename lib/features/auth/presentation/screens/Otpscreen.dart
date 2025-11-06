@@ -170,15 +170,6 @@ class _OtpScreenState extends State<OtpScreen> {
                   'selectedLanguage': widget.selectedLanguage,
                 },
               );
-              // Navigator.pushReplacement(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (_) => ContactDetailsScreen(
-              //       phoneNumber: widget.phoneNumber,
-              //       selectedLanguage: widget.selectedLanguage,
-              //     ),
-              //   ),
-              // );
             } else {
               context.go('/home');
             }

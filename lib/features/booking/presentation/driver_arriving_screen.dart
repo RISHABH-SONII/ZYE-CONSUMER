@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 import '../../../core/core_data/booking_data.dart';
 import '../../../core/helpers/responsive_fonts.dart';
@@ -133,16 +136,16 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Row(
+          title: const Row(
             children: [
               Icon(
                 Icons.warning,
                 color: Colors.red,
                 size: 28,
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'Emergency SOS',
+              SizedBox(width: 8),
+              Text(
+                AppStrings.emergencySOS,
                 style: TextStyle(
                   color: Colors.red,
                   fontWeight: FontWeight.bold,
@@ -154,7 +157,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Are you sure you want to call emergency services?',
+                AppStrings.sureToCallEmergency,
                 style: TextStyle(fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -191,13 +194,13 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                context.pop();
               },
-              child: const Text('Cancel'),
+              child: const Text(AppStrings.cancel),
             ),
             ElevatedButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                context.pop();
                 _showEmergencyDialog();
               },
               style: ElevatedButton.styleFrom(
@@ -206,7 +209,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               child: const Text(
-                'Call Emergency',
+                AppStrings.callEmergency,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -221,16 +224,16 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Row(
+          title: const Row(
             children: [
               Icon(
                 Icons.emergency,
                 color: Colors.red,
                 size: 28,
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'Emergency Services',
+              SizedBox(width: 8),
+              Text(
+                AppStrings.emergencyServices,
                 style: TextStyle(
                   color: Colors.red,
                   fontWeight: FontWeight.bold,
@@ -242,7 +245,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Emergency Contact:',
+                AppStrings.emergencyContact,
                 style: TextStyle(fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -256,14 +259,14 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                 ),
                 child: Column(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.local_hospital,
                       color: Colors.red,
                       size: 32,
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Emergency Services',
+                      AppStrings.emergencyContact,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -292,7 +295,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                         Clipboard.setData(ClipboardData(text: emergencyNumber));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Emergency number copied to clipboard'),
+                            content: Text(AppStrings.emergencyNumberCopiedToClipBoard),
                             backgroundColor: Colors.red,
                             duration: Duration(seconds: 2),
                           ),
@@ -327,7 +330,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Tap number to copy and call manually',
+                      AppStrings.tapNumberToCopyAndCallManually,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey,
@@ -339,7 +342,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                '⚠️ Use your phone\'s dialer to call this number',
+                AppStrings.usePhonesDialerToCallThisNumber,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.orange,
@@ -352,9 +355,9 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                context.pop();
               },
-              child: const Text('Close'),
+              child: const Text(AppStrings.close),
             ),
           ],
         );
@@ -367,16 +370,16 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Row(
+          title: const Row(
             children: [
               Icon(
                 Icons.phone,
-                color: const Color(0xFF167489),
+                color: Color(0xFF167489),
                 size: 28,
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'Call Driver',
+              SizedBox(width: 8),
+              Text(
+                AppStrings.callDriver,
                 style: TextStyle(
                   color: Color(0xFF167489),
                   fontWeight: FontWeight.bold,
@@ -388,7 +391,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Tap the number below to call your driver:',
+                AppStrings.tapTheNumberToCallYourDriver,
                 style: TextStyle(fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -402,9 +405,9 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                 ),
                 child: Column(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.person,
-                      color: const Color(0xFF167489),
+                      color: Color(0xFF167489),
                       size: 32,
                     ),
                     const SizedBox(height: 8),
@@ -423,7 +426,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                         Clipboard.setData(ClipboardData(text: driverPhoneNumber));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Phone number copied to clipboard'),
+                            content: Text(AppStrings.phoneNumberCopiedToClipBoard),
                             duration: Duration(seconds: 2),
                           ),
                         );
@@ -457,7 +460,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Tap number to copy',
+                      AppStrings.tapNumberToCopy,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey,
@@ -471,9 +474,9 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
+                context.pop();
               },
-              child: const Text('Close'),
+              child: const Text(AppStrings.close),
             ),
           ],
         );
@@ -501,7 +504,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
               ),
               const SizedBox(height: 40),
               Text(
-                'You have arrived at\nyour destination',
+                AppStrings.youHaveArrivedAtYourDestination,
                 textAlign: TextAlign.center,
                 style: ResponsiveFonts.headlineLarge(context).copyWith(
                   fontWeight: FontWeight.bold,
@@ -510,7 +513,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'See you on the next trip :)',
+                AppStrings.seeYouOnTheNextTrip,
                 textAlign: TextAlign.center,
                 style: ResponsiveFonts.titleLarge(context).copyWith(
                   color: Colors.black87,
@@ -528,7 +531,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    context.pop();
                     WidgetsBinding.instance.addPostFrameCallback((_) async {
                       setState(() => _showRatingSheet = true);
                       await RateDriverDialog.show(context);
@@ -536,7 +539,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                     });
                   },
                   child: Text(
-                    'OK',
+                    AppStrings.ok,
                     style: ResponsiveFonts.titleLarge(context).copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -606,7 +609,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                       left: 20,
                       child: GestureDetector(
                         onTap: () {
-                          Navigator.of(context).pop();
+                          context.pop();
                         },
                         child: Container(
                           decoration: const BoxDecoration(
@@ -622,7 +625,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                           ),
                           padding: const EdgeInsets.all(8),
                           child: Image.asset(
-                            'assets/images/icons/Arrow circle left.png',
+                            AppImages.arrowCircleLeft,
                             width: 35,
                             height: 35,
                             color: Colors.white,
@@ -750,7 +753,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                                     ),
                                     children: [
                                       const TextSpan(
-                                          text: 'Driver arriving in '),
+                                          text: AppStrings.driverArrivingIn),
                                       TextSpan(
                                         text: '${widget.bookingData.estimatedArrivalMinutes} mins',
                                         style: const TextStyle(
@@ -772,7 +775,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
                                     child: Image.asset(
-                                      widget.bookingData.driverImagePath ?? 'assets/images/cabdriver.png',
+                                      widget.bookingData.driverImagePath ?? AppImages.cabDriver,
                                       width: 76,
                                       height: 76,
                                       fit: BoxFit.cover,
@@ -855,7 +858,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                                           child: Padding(
                                             padding: const EdgeInsets.all(10),
                                             child: Image.asset(
-                                              'assets/images/chat.png',
+                                              AppImages.chat,
                                               width: 26,
                                               height: 26,
                                               fit: BoxFit.contain,
@@ -890,7 +893,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          const Text('Rides',
+                                          const Text(AppStrings.rides,
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w400,
@@ -916,7 +919,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                                       child: Column(
                                         
                                         children: [
-                                          const Text('Rating',
+                                          const Text(AppStrings.ratingPrefix,
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w400,
@@ -950,7 +953,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          const Text('Total Cost',
+                                          const Text(AppStrings.totalCost,
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w400,
@@ -978,7 +981,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                           child: GestureDetector(
                             onTap: _makeEmergencyCall,
                             child: Image.asset(
-                              'assets/images/icons/sos-btn 1.png',
+                              AppImages.sosBtn,
                               width: 72,
                               height: 72,
                             ),
@@ -989,7 +992,7 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                   ],
                 ),
               ),
-            ),
+                  ),
                 ],
               ),
             ),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
@@ -43,13 +46,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   }
 
   Future<void> _addNewAddress() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AddAddressScreen(),
-      ),
-    );
-
+    final result = await context.push("/profile/savedAddressesScreen/addAddressScreen");
     if (result == true) {
       _loadSavedAddresses();
     }
@@ -62,7 +59,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Address deleted successfully'),
+            content: Text(AppStrings.addressDeletedSuccessfully),
             backgroundColor: Color(0xFF3CB371),
           ),
         );
@@ -71,7 +68,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error deleting address: $e'),
+            content: Text('${AppStrings.errorDeletingAddress} $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -88,7 +85,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/appbackground.png'),
+            image: AssetImage(AppImages.appBackground),
             fit: BoxFit.cover,
           ),
         ),
@@ -130,7 +127,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Saved Addresses',
+                            AppStrings.savedAddresses,
                             style: ResponsiveFonts.secondaryText(
                               context,
                               ResponsiveFonts.headlineLarge(context),
@@ -178,7 +175,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Welcome! 🎉',
+                                          AppStrings.welcomeWithLogo,
                                           style: ResponsiveFonts.primaryText(
                                             context,
                                             ResponsiveFonts.bodyMedium(context),
@@ -188,7 +185,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          'Your home address is ready for quick booking!',
+                                          AppStrings.homeAddressReadyForBooking,
                                           style: ResponsiveFonts.primaryText(
                                             context,
                                             ResponsiveFonts.bodySmall(context),
@@ -218,7 +215,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                       padding: const EdgeInsets.only(bottom: 40.0),
                       child: Center(
                         child: ContinueButton(
-                          text: 'Add New Address',
+                          text: AppStrings.addNewAddress,
                           height: 60,
                           enabled: true,
                           onPressed: _addNewAddress,
@@ -255,7 +252,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            'No Saved Addresses',
+            AppStrings.noSavedAddresses,
             style: ResponsiveFonts.headlineMedium(context).copyWith(
               fontWeight: FontWeight.w600,
               color: const Color(0xFF22223B),
@@ -263,7 +260,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Add your frequently used addresses\nfor quick booking',
+            AppStrings.frequentlyUsedAddressesForQuickBooking,
             textAlign: TextAlign.center,
             style: ResponsiveFonts.bodyLarge(context).copyWith(
               color: const Color(0xFF727292),
@@ -300,7 +297,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Quick Tip!',
+                        AppStrings.quickTap,
                         style: ResponsiveFonts.bodyMedium(context).copyWith(
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFF3CB371),
@@ -308,7 +305,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Your home address is automatically saved when you register. Check if it appears here!',
+                        AppStrings.homeAddressAutomaticallySavedWhenRegister,
                         style: ResponsiveFonts.bodySmall(context).copyWith(
                           color: const Color(0xFF3CB371),
                         ),
@@ -393,7 +390,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           ],
         ),
         title: Text(
-          address['name'] ?? 'Address',
+          address['name'] ?? AppStrings.address,
           style: ResponsiveFonts.headlineSmall(context).copyWith(
             fontWeight: FontWeight.w600,
             color: const Color(0xFF22223B),
@@ -422,30 +419,30 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         trailing: PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, color: Color(0xFF727292)),
           onSelected: (value) {
-            if (value == 'delete') {
+            if (value == AppStrings.delete.toLowerCase()) {
               _deleteAddress(address['id']);
-            } else if (value == 'edit') {
+            } else if (value == AppStrings.edit.toLowerCase()) {
               // TODO: Implement edit functionality
             }
           },
           itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'edit',
-              child: Row(
+            PopupMenuItem(
+              value: AppStrings.edit.toLowerCase(),
+              child: const Row(
                 children: [
                   Icon(Icons.edit, color: Color(0xFF3CB371)),
                   SizedBox(width: 8),
-                  Text('Edit'),
+                  Text(AppStrings.edit),
                 ],
               ),
             ),
-            const PopupMenuItem(
-              value: 'delete',
-              child: Row(
+            PopupMenuItem(
+              value: AppStrings.delete.toLowerCase(),
+              child: const Row(
                 children: [
                   Icon(Icons.delete, color: Colors.red),
                   SizedBox(width: 8),
-                  Text('Delete'),
+                  Text(AppStrings.delete),
                 ],
               ),
             ),
@@ -533,7 +530,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         Navigator.pop(context, true);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Address saved successfully'),
+            content: Text(AppStrings.addressSavedSuccessfully),
             backgroundColor: Color(0xFF3CB371),
           ),
         );
@@ -542,7 +539,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error saving address: $e'),
+            content: Text('${AppStrings.errorSavingAddress} $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -574,7 +571,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/appbackground.png'),
+            image: AssetImage(AppImages.appBackground),
             fit: BoxFit.cover,
           ),
         ),
@@ -613,7 +610,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     Padding(
                       padding: const EdgeInsets.only(left: 4.0, bottom: 24),
                       child: Text(
-                        'Add New Address',
+                        AppStrings.addNewAddress,
                         style: ResponsiveFonts.headlineSmall(context).copyWith(
                           letterSpacing: -1,
                           color: const Color(0xFF727292),
@@ -628,8 +625,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           children: [
                             _buildInputField(
                               controller: _nameController,
-                              label: 'Address Name',
-                              hint: 'e.g., Home, Office, Gym',
+                              label: AppStrings.addressName,
+                              hint: AppStrings.addressNameHint,
                               icon: Icons.label,
                             ),
                             const SizedBox(height: 16),
@@ -637,8 +634,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             const SizedBox(height: 16),
                             _buildInputField(
                               controller: _addressController,
-                              label: 'Street Address',
-                              hint: 'Enter your street address',
+                              label: AppStrings.streetAddress,
+                              hint: AppStrings.enterYourStreetAddress,
                               icon: Icons.location_on,
                             ),
                             const SizedBox(height: 16),
@@ -647,8 +644,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                 Expanded(
                                   child: _buildInputField(
                                     controller: _cityController,
-                                    label: 'City',
-                                    hint: 'Enter city',
+                                    label: AppStrings.city,
+                                    hint: AppStrings.cityHint,
                                     icon: Icons.location_city,
                                   ),
                                 ),
@@ -656,8 +653,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                 Expanded(
                                   child: _buildInputField(
                                     controller: _stateController,
-                                    label: 'State',
-                                    hint: 'Enter state',
+                                    label: AppStrings.state,
+                                    hint: AppStrings.stateHint,
                                     icon: Icons.map,
                                   ),
                                 ),
@@ -666,8 +663,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             const SizedBox(height: 16),
                             _buildInputField(
                               controller: _pinCodeController,
-                              label: 'PIN Code',
-                              hint: 'Enter PIN code',
+                              label: AppStrings.pinCode,
+                              hint: AppStrings.pinCodeHint,
                               icon: Icons.pin_drop,
                               keyboardType: TextInputType.number,
                             ),
@@ -682,7 +679,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         child: _isLoading
                             ? const CircularProgressIndicator()
                             : ContinueButton(
-                                text: 'Save Address',
+                                text: AppStrings.saveAddress,
                                 height: 60,
                                 enabled: _isFormValid,
                                 onPressed: _saveAddress,
@@ -765,7 +762,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
       child: DropdownButtonFormField<String>(
         value: selectedAddressType,
         decoration: InputDecoration(
-          labelText: 'Address Type',
+          labelText: AppStrings.addressType,
           prefixIcon: const Icon(Icons.category, color: Color(0xFF167489)),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(

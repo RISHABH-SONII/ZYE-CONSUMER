@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
 import '../helpers/responsive_fonts.dart';
@@ -32,7 +33,7 @@ class HeaderPainter extends CustomPainter {
     final paint = Paint()
       ..shader = const LinearGradient(
         begin:
-        Alignment(117 / 414, 207 / 218), // Normalized coordinates from SVG
+            Alignment(117 / 414, 207 / 218), // Normalized coordinates from SVG
         end: Alignment(185 / 414, 38 / 218),
         colors: [
           Color(0xFF0993AC), // #0993AC
@@ -153,8 +154,7 @@ class SimpleAppHeader extends StatelessWidget {
                             // Back button
                             if (showBackButton)
                               GestureDetector(
-                                onTap: onBackPressed ??
-                                        () => Navigator.of(context).pop(),
+                                onTap: onBackPressed ?? () => context.pop(),
                                 child: CustomPaint(
                                   size: const Size(34, 34),
                                   painter: BackButtonSvgPainter(),
@@ -173,7 +173,8 @@ class SimpleAppHeader extends StatelessWidget {
                                   width: 43,
                                   height: 43,
                                   child: Image.asset(
-                                    AppImages.zyeLogoWhite, // Update with your actual logo filename
+                                    AppImages.zyeLogoWhite,
+                                    // Update with your actual logo filename
                                     width: 43,
                                     height: 43,
                                     fit: BoxFit.contain,
@@ -196,7 +197,7 @@ class SimpleAppHeader extends StatelessWidget {
                                 ),
                                 const SizedBox(
                                     width:
-                                    0), // Small spacing between logo and text
+                                        0), // Small spacing between logo and text
                                 Text(
                                   AppStrings.appName,
                                   style: ResponsiveFonts.whiteText(
@@ -343,7 +344,7 @@ class BackButtonSvgPainter extends CustomPainter {
     // Now create the arrow shape
     final arrowPaint = Paint()
       ..color =
-      const Color(0xFF0993AC) // Use the blue color to make arrow visible
+          const Color(0xFF0993AC) // Use the blue color to make arrow visible
       ..style = PaintingStyle.fill;
 
     final arrowPath = Path();

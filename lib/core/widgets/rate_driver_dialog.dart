@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import '../helpers/responsive_fonts.dart';
 
 class RateDriverDialog extends StatefulWidget {
@@ -59,7 +61,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Rate Driver',
+                    AppStrings.rateDriver,
                     style: ResponsiveFonts.primaryText(
                       context,
                       ResponsiveFonts.headlineLarge(context),
@@ -79,7 +81,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.asset(
-                            'assets/images/cabdriver.png',
+                            AppImages.cabDriver,
                             width: 64,
                             height: 64,
                             fit: BoxFit.cover,
@@ -143,7 +145,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                     ),
                   ),
                   Text(
-                    'How is your Driver ?',
+                    AppStrings.howDriver,
                     style: ResponsiveFonts.headlineLarge(context).copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
@@ -151,7 +153,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Please rate your driver',
+                    AppStrings.plsRateDriver,
                     style: ResponsiveFonts.bodyLarge(context).copyWith(
                       color: Colors.black54,
                     ),
@@ -179,14 +181,14 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                   if (showIssues) ...[
                     const SizedBox(height: 16),
                     Text(
-                      'Please select one or more issues',
+                      AppStrings.selectIssues,
                       style: ResponsiveFonts.titleLarge(context).copyWith(
                         color: Colors.black,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Choose up to 5 issues',
+                      AppStrings.chooseUpTo5Issues,
                       style: ResponsiveFonts.bodyLarge(context).copyWith(
                         color: Colors.red,
                         fontWeight: FontWeight.bold,
@@ -276,7 +278,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
-                        'CANCEL',
+                        AppStrings.cancel,
                         style: ResponsiveFonts.titleLarge(context).copyWith(
                           color: const Color(0xFFB2A9D2),
                           fontWeight: FontWeight.bold,
@@ -297,7 +299,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
-                        'SUBMIT',
+                        AppStrings.submit,
                         style: ResponsiveFonts.titleLarge(context).copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,

@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
 import 'package:zye/features/notifications/presentation/screens/notification_page.dart';
 
@@ -16,7 +18,7 @@ class LeftPartHeader extends StatelessWidget {
     return Row(
       children: [
         Image.asset(
-          "assets/images/person_circular.png",
+          AppImages.personCircular,
           fit: BoxFit.fill,
         ),
         const SizedBox(width: 14),
@@ -26,7 +28,7 @@ class LeftPartHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Welcome to ZYE',
+                AppStrings.headLine,
                 style: ResponsiveFonts.whiteText(
                   context,
                   ResponsiveFonts.bodySmall(context).copyWith(

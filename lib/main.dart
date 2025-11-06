@@ -3,6 +3,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zye/core/constants/app_strings.dart';
+import 'package:zye/core/helpers/shared_preference_helper.dart';
+import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_bloc.dart';
+import 'package:zye/features/booking/presentation/cab_booking_module/screen/cab_booking_screen.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
 import 'core/helpers/database_helper.dart';
 import 'core/services/local_notification_service.dart';
@@ -30,7 +34,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 Future<void> main() async {
-
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -69,6 +72,10 @@ Future<void> main() async {
             create: (_) => TravelBloc(),
             child: const TravelsPage(),
           ),
+          // BlocProvider(
+          //   create: (_) => CabBookingBloc(),
+          //   child: const CabBookingScreen(),
+          // ),
           BlocProvider(
             create: (_) => ProfileBloc(),
             child: const ProfilePage(),
@@ -88,11 +95,9 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-
   Future<void> initFirebaseMessaging() async {
-
     NotificationSettings settings =
-    await FirebaseMessaging.instance.requestPermission(
+        await FirebaseMessaging.instance.requestPermission(
       alert: true,
       badge: true,
       sound: true,
@@ -102,6 +107,10 @@ class _MyAppState extends State<MyApp> {
 
     final fcmToken = await FirebaseMessaging.instance.getToken();
     print("FCM Token: $fcmToken");
+
+    if (fcmToken != null) {
+      await SharedPrefHelper.saveFcmToken(fcmToken);
+    }
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print('Foreground message: ${message.notification?.title}');
@@ -113,7 +122,6 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-
   @override
   void initState() {
     super.initState();
@@ -123,38 +131,46 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'ZYE',
+      title: AppStrings.appName,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0993AC)),
         useMaterial3: true,
         fontFamily: 'Inter',
         textTheme: GoogleFonts.interTextTheme().copyWith(
           // Override with responsive text styles
-          displayLarge: GoogleFonts.inter(fontSize: 48, fontWeight: FontWeight.w900),
-          displayMedium: GoogleFonts.inter(fontSize: 36, fontWeight: FontWeight.w800),
-          displaySmall: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
-          headlineLarge: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w700),
-          headlineMedium: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w600),
-          headlineSmall: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600),
-          titleLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
-          titleMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
-          titleSmall: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
-          bodyLarge: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400),
-          bodyMedium: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
-          bodySmall: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w400),
-          labelLarge: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
-          labelMedium: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
-          labelSmall: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w500),
+          displayLarge:
+              GoogleFonts.inter(fontSize: 48, fontWeight: FontWeight.w900),
+          displayMedium:
+              GoogleFonts.inter(fontSize: 36, fontWeight: FontWeight.w800),
+          displaySmall:
+              GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
+          headlineLarge:
+              GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w700),
+          headlineMedium:
+              GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.w600),
+          headlineSmall:
+              GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600),
+          titleLarge:
+              GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
+          titleMedium:
+              GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+          titleSmall:
+              GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
+          bodyLarge:
+              GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400),
+          bodyMedium:
+              GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400),
+          bodySmall:
+              GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w400),
+          labelLarge:
+              GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+          labelMedium:
+              GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
+          labelSmall:
+              GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w500),
         ),
       ),
       routerConfig: router,
-      // initialRoute: '/',
-      // routes: {
-      //   '/': (context) => const SplashScreen(),
-      //   '/onboarding': (context) => const OnboardingScreen(),
-      //   '/dashboard' : (context) => const MainNavigation(),
-      //   // '/home': (context) => const HomePage(),
-      // },
       debugShowCheckedModeBanner: false,
     );
   }

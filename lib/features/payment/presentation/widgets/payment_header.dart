@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
 
 class PaymentHeader extends StatelessWidget {
@@ -24,7 +25,7 @@ class PaymentHeader extends StatelessWidget {
             ),
           ),
           Text(
-            'Payment Method',
+            AppStrings.paymentMethod,
             style: ResponsiveFonts.headlineMedium(context).copyWith(
               color: Colors.black87,
             ),

@@ -121,7 +121,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     size: 16,color: Colors.black,
                   ),
                   label: Text(
-                    state.currentPage < state.totalPages - 1 ? 'Skip' : 'Next',
+                    state.currentPage < state.totalPages - 1 ? AppStrings.skip : AppStrings.next,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,

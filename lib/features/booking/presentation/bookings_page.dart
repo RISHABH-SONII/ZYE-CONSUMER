@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
-import '../../home/presentation/screens/HomePage.dart';
-import '../../profile/presentation/profile_page.dart';
 
 class BookingsPage extends StatefulWidget {
   const BookingsPage({super.key});
@@ -74,7 +73,7 @@ class _BookingsPageState extends State<BookingsPage> {
                   const CircularProgressIndicator(),
                   const SizedBox(height: 16),
                   Text(
-                    'Loading your bookings...',
+                    AppStrings.loadYourBookings,
                     style: ResponsiveFonts.mutedText(
                       context,
                       ResponsiveFonts.bodyLarge(context),
@@ -129,14 +128,14 @@ class _BookingsPageState extends State<BookingsPage> {
               context.go('/home');
             },
             child: Image.asset(
-              'assets/images/icons/Arrow circle left.png',
+              AppImages.arrowCircleLeft,
               width: 40,
               height: 40,
             ),
           ),
           const SizedBox(width: 16),
           Text(
-            'My Bookings',
+            AppStrings.myBookings,
             style: ResponsiveFonts.headlineMedium(context).copyWith(
               color: Colors.black87,
               fontSize: 20,
@@ -156,7 +155,7 @@ class _BookingsPageState extends State<BookingsPage> {
         children: [
           const SizedBox(height: 16), // Added more space above "All Rides"
           Text(
-            'All Rides',
+            AppStrings.allRides,
             style: ResponsiveFonts.headlineSmall(context).copyWith(
               color: Colors.black,
               fontSize: 20,
@@ -376,7 +375,7 @@ class _BookingsPageState extends State<BookingsPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Date & Time',
+                    AppStrings.dateAndTime,
                     style: ResponsiveFonts.mutedText(
                       context,
                       ResponsiveFonts.bodyMedium(context),

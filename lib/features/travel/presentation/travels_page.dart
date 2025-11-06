@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zye/core/constants/app_images.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_bloc.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_event.dart';
 import 'package:zye/features/travel/presentation/bloc/travel_state.dart';
-import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
 import '../../../core/widgets/app_background.dart';
-import '../../booking/presentation/cab_booking_screen.dart';
-import '../../booking/presentation/auto_booking_screen.dart';
-import '../../notifications/presentation/screens/notification_page.dart';
 
 class TravelsPage extends StatefulWidget {
   const TravelsPage({super.key});
@@ -97,7 +95,7 @@ class _TravelsPageState extends State<TravelsPage>
                           const CircularProgressIndicator(),
                           const SizedBox(height: 16),
                           Text(
-                            'Loading your travel options...',
+                            AppStrings.loadingTravelOptions,
                             style: ResponsiveFonts.bodySmall(context).copyWith(
                               color: Colors.grey[600],
                             ),
@@ -163,7 +161,7 @@ class _TravelsPageState extends State<TravelsPage>
           },
           blendMode: BlendMode.srcATop,
           child: Image.asset(
-            'assets/images/icons/upper.png',
+            AppImages.upper,
             width: double.infinity,
             height: 400,
             fit: BoxFit.fill,
@@ -182,7 +180,7 @@ class _TravelsPageState extends State<TravelsPage>
               Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: Text(
-                  'Travels',
+                  AppStrings.travels,
                   style: ResponsiveFonts.displaySmall(context).copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -193,7 +191,7 @@ class _TravelsPageState extends State<TravelsPage>
               Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: Text(
-                  'Book Cab, Flights, Train, Hotels and more...',
+                  AppStrings.bookCabFlightsMore,
                   style: ResponsiveFonts.bodyLarge(context).copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w400,
@@ -218,10 +216,10 @@ class _TravelsPageState extends State<TravelsPage>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildNavButton('Best Deals', true),
-                    _buildNavButton('Offers', false),
-                    _buildNavButton('Support', false),
-                    _buildNavButton('Rewards', false),
+                    _buildNavButton(AppStrings.bestDeals, true),
+                    _buildNavButton(AppStrings.offers, false),
+                    _buildNavButton(AppStrings.support, false),
+                    _buildNavButton(AppStrings.rewards, false),
                   ],
                 ),
               ),
@@ -253,7 +251,7 @@ class _TravelsPageState extends State<TravelsPage>
                     color: const Color(0xFF2D2D2D),
                   ),
                   decoration: InputDecoration(
-                    hintText: "Search here",
+                    hintText: AppStrings.searchHear,
                     hintStyle: ResponsiveFonts.bodySmall(context).copyWith(
                       color: Colors.grey[600],
                       height: 1.0,
@@ -274,7 +272,7 @@ class _TravelsPageState extends State<TravelsPage>
               ),
               child: Center(
                 child: Image.asset(
-                  'assets/images/icons/search_icon.png',
+                  AppImages.searchIcon,
                   width: 27,
                   height: 27,
                   fit: BoxFit.contain,
@@ -318,14 +316,14 @@ class _TravelsPageState extends State<TravelsPage>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Special Offers',
+              AppStrings.specialOffers,
               style: ResponsiveFonts.headlineLarge(context).copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
             ),
             Text(
-              'All Services',
+              AppStrings.allServices,
               style: ResponsiveFonts.titleLarge(context).copyWith(
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF6B46C1),
@@ -359,7 +357,7 @@ class _TravelsPageState extends State<TravelsPage>
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Image.asset(
-                    'assets/images/icons/special.png',
+                    AppImages.special,
                     height: 130,
                     width: double.infinity,
                     fit: BoxFit.fill,
@@ -375,21 +373,21 @@ class _TravelsPageState extends State<TravelsPage>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Today's Special Offers",
+                      AppStrings.todaysSpecialOffers,
                       style: ResponsiveFonts.titleLarge(context).copyWith(
                         color: Colors.black.withOpacity(0.9),
                         fontWeight: FontWeight.w400,
                       ),
                     ),
                     Text(
-                      '50%',
+                      AppStrings.offerDiscount,
                       style: ResponsiveFonts.displaySmall(context).copyWith(
                         color: Colors.black.withOpacity(0.9),
                         fontWeight: FontWeight.w400,
                       ),
                     ),
                     Text(
-                      'Book any car and get upto 50% off on your 1st ride.',
+                      AppStrings.bookCarAndGetDiscountOnFirstRide,
                       style: ResponsiveFonts.bodyMedium(context).copyWith(
                         color: Colors.black.withOpacity(0.9),
                         fontWeight: FontWeight.w400,
@@ -409,8 +407,8 @@ class _TravelsPageState extends State<TravelsPage>
     return Column(
       children: [
         _buildServiceCard(
-          title: 'Cab',
-          subtitle: 'Choose your destination & take a ride',
+          title: AppStrings.cab,
+          subtitle: AppStrings.chooseYourDestinationAndTakeRide,
           rating: 4.8,
           reviews: 1743,
           backgroundColor: const Color.fromARGB(154, 22, 116, 137),
@@ -424,8 +422,8 @@ class _TravelsPageState extends State<TravelsPage>
         ),
         const SizedBox(height: 16),
         _buildServiceCard(
-          title: 'Auto',
-          subtitle: 'Choose your destination and book',
+          title: AppStrings.auto,
+          subtitle: AppStrings.chooseYourDestinationAndBook,
           rating: 4.6,
           reviews: 1287,
           backgroundColor: const Color.fromARGB(154, 22, 116, 137),
@@ -460,9 +458,9 @@ class _TravelsPageState extends State<TravelsPage>
     required VoidCallback onTap,
   }) {
     final controller =
-        title == 'Cab' ? _cabAnimationController : _autoAnimationController;
+        title == AppStrings.cab ? _cabAnimationController : _autoAnimationController;
     final scaleAnimation =
-        title == 'Cab' ? _cabScaleAnimation : _autoScaleAnimation;
+        title == AppStrings.cab ? _cabScaleAnimation : _autoScaleAnimation;
 
     return AnimatedBuilder(
       animation: controller,
@@ -528,10 +526,10 @@ class _TravelsPageState extends State<TravelsPage>
               ),
               child: Image.asset(
                 title == 'Cab'
-                    ? 'assets/images/icons/cab.png'
-                    : title == 'Auto'
-                        ? 'assets/images/icons/auto.png'
-                        : 'assets/images/icons/cab.png', // fallback for Bike
+                    ? AppImages.cab
+                    : title == AppStrings.auto
+                        ? AppImages.auto
+                        : AppImages.cab, // fallback for Bike
                 height: 110,
                 fit: BoxFit.fill,
               ),

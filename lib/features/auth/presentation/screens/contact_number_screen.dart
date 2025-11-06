@@ -56,16 +56,6 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
                 'isNewUser': state.isNewUser,
               },
             );
-            // Navigator.push(
-            //   context,
-            //   MaterialPageRoute(
-            //     builder: (_) => OtpScreen(
-            //       phoneNumber: state.phoneNumber,
-            //       selectedLanguage: widget.selectedLanguage,
-            //       isNewUser: state.isNewUser,
-            //     ),
-            //   ),
-            // );
           }
         },
         builder: (context, state) {

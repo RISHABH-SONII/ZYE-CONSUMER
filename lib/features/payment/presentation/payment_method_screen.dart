@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:zye/features/payment/presentation/bloc/payment_event.dart';
 import 'package:zye/features/payment/presentation/bloc/payment_state.dart';
@@ -48,7 +49,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
             );
           } else if (state.status == PaymentStatus.paymentFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Payment failed, please try again")),
+              const SnackBar(content: Text(AppStrings.paymentFailedPlsTryAgain)),
             );
           }
         },
@@ -76,7 +77,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              'Select the payment method you want to use',
+                              AppStrings.selectPaymentMethod,
                               style: ResponsiveFonts.mutedText(
                                 context,
                                 ResponsiveFonts.bodyMedium(context),
@@ -161,87 +162,6 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                         ),
 
                         _buildBottomButtons(context, state),
-                        // Bottom white background for buttons
-                        // Container(
-                        //   width: double.infinity,
-                        //   decoration: const BoxDecoration(
-                        //     color: Colors.white,
-                        //     boxShadow: [
-                        //       BoxShadow(
-                        //         color: Colors.black12,
-                        //         blurRadius: 16,
-                        //         offset: Offset(0, -4),
-                        //       ),
-                        //     ],
-                        //   ),
-                        //   padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-                        //   child: Row(
-                        //     children: [
-                        //       Expanded(
-                        //         child: OutlinedButton(
-                        //           onPressed: () => Navigator.pop(context),
-                        //           style: OutlinedButton.styleFrom(
-                        //             side: const BorderSide(
-                        //                 color: Color(0xFFB1B1DD), width: 2),
-                        //             shape: RoundedRectangleBorder(
-                        //               borderRadius: BorderRadius.circular(25),
-                        //             ),
-                        //             padding: const EdgeInsets.symmetric(
-                        //                 vertical: 16),
-                        //           ),
-                        //           child: Text(
-                        //             'CANCEL RIDE',
-                        //             style: ResponsiveFonts.titleLarge(context)
-                        //                 .copyWith(
-                        //               fontWeight: FontWeight.bold,
-                        //               color: const Color(0xFFB1B1DD),
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //       const SizedBox(width: 16),
-                        //       Expanded(
-                        //         child: ElevatedButton(
-                        //           onPressed: () {
-                        //             Navigator.of(context).push(
-                        //               PageRouteBuilder(
-                        //                 pageBuilder: (context, animation,
-                        //                         secondaryAnimation) =>
-                        //                     DriverArrivingScreen(
-                        //                         bookingData:
-                        //                             widget.bookingData),
-                        //                 transitionsBuilder: (context, animation,
-                        //                     secondaryAnimation, child) {
-                        //                   return FadeTransition(
-                        //                     opacity: animation,
-                        //                     child: child,
-                        //                   );
-                        //                 },
-                        //               ),
-                        //             );
-                        //           },
-                        //           style: ElevatedButton.styleFrom(
-                        //             backgroundColor: const Color(0xFFB1B1DD),
-                        //             shape: RoundedRectangleBorder(
-                        //               borderRadius: BorderRadius.circular(25),
-                        //             ),
-                        //             padding: const EdgeInsets.symmetric(
-                        //                 vertical: 16),
-                        //             elevation: 0,
-                        //           ),
-                        //           child: Text(
-                        //             'PAY NOW',
-                        //             style: ResponsiveFonts.titleLarge(context)
-                        //                 .copyWith(
-                        //               fontWeight: FontWeight.bold,
-                        //               color: Colors.white,
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
                       ],
                     ),
             ),
@@ -278,7 +198,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: Text(
-                'CANCEL RIDE',
+                AppStrings.cancelRide,
                 style: ResponsiveFonts.titleLarge(context).copyWith(
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFFB1B1DD),
@@ -292,25 +212,6 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               onPressed: state.status == PaymentStatus.paymentInProgress
                   ? null
                   : () => context.read<PaymentBloc>().add(ConfirmPayment()),
-
-              //     () {
-              //   Navigator.of(context).push(
-              //     PageRouteBuilder(
-              //       pageBuilder: (context, animation,
-              //           secondaryAnimation) =>
-              //           DriverArrivingScreen(
-              //               bookingData:
-              //               widget.bookingData),
-              //       transitionsBuilder: (context, animation,
-              //           secondaryAnimation, child) {
-              //         return FadeTransition(
-              //           opacity: animation,
-              //           child: child,
-              //         );
-              //       },
-              //     ),
-              //   );
-              // },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFB1B1DD),
                 shape: RoundedRectangleBorder(
@@ -321,8 +222,8 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               ),
               child: Text(
                 state.status == PaymentStatus.paymentInProgress
-                    ? "PROCESSING"
-                    : "PAY NOW",
+                    ? AppStrings.processing
+                    : AppStrings.payNow,
                 style: ResponsiveFonts.titleLarge(context).copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
