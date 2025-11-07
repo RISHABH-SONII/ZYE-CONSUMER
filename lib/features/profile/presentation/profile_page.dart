@@ -7,13 +7,9 @@ import 'package:zye/features/profile/presentation/bloc/profile_state.dart';
 import 'package:zye/features/profile/presentation/widgets/card_container.dart';
 import 'package:zye/features/profile/presentation/widgets/info_row.dart';
 import 'package:zye/features/profile/presentation/widgets/profile_tile.dart';
-import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
-import '../../home/presentation/screens/HomePage.dart';
-import '../../booking/presentation/bookings_page.dart';
 import 'bloc/profile_bloc.dart';
 import 'bloc/profile_event.dart';
-import 'saved_addresses_screen.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});

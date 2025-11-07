@@ -72,10 +72,10 @@ Future<void> main() async {
             create: (_) => TravelBloc(),
             child: const TravelsPage(),
           ),
-          // BlocProvider(
-          //   create: (_) => CabBookingBloc(),
-          //   child: const CabBookingScreen(),
-          // ),
+          BlocProvider(
+            create: (_) => CabBookingBloc(),
+            child: const CabBookingScreen(),
+          ),
           BlocProvider(
             create: (_) => ProfileBloc(),
             child: const ProfilePage(),

@@ -255,7 +255,7 @@ Widget _buildOnboardingPage(BuildContext context, int pageIndex, int currentPage
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
                             3,
-                            (index) => buildPageIndicator(index == currentPage),
+                                (index) => buildPageIndicator(index == currentPage),
                           ),
                         ),
                       ),
