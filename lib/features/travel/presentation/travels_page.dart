@@ -122,9 +122,9 @@ class _TravelsPageState extends State<TravelsPage>
                                         CrossAxisAlignment.start,
                                     children: [
                                       const SizedBox(height: 20),
-                                      _buildSpecialOffersSection(),
-                                      const SizedBox(height: 24),
                                       _buildServiceListings(state),
+                                      const SizedBox(height: 24),
+                                      _buildSpecialOffersSection(),
                                       const SizedBox(height: 100),
                                     ],
                                   ),
