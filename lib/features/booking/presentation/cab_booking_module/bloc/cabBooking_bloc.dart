@@ -8,6 +8,7 @@ import 'package:zye/core/constants/api_endpoints.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_state.dart';
+import 'package:zye/features/booking/presentation/cab_booking_module/model/assignment_model.dart';
 import 'package:zye/features/booking/presentation/helper/helper.dart';
 import 'package:http/http.dart' as http;
 
@@ -41,6 +42,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     on<ResetBookingForm>(_onResetBookingForm);
     on<ClearLocationInputs>(_onClearLocationInputs);
     on<ExchangeLocations>(_onExchangeLocations);
+    on<RideSearchCancelled>(_onRideSearchCancelled);
   }
 
   Future<void> _onLoadInitialBookingData(
@@ -342,7 +344,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     print("DropOff LatLng for estimate fair api :: ${event.dropOffLatLng}");
     try {
       emit(state.copyWith(
-          searchingCab: true, fetchedVehicles: [], errorMessage: null));
+          selectVehicleTypeLoader: true,
+          fetchedVehicles: [],
+          errorMessage: null));
       final requestBody = jsonEncode({
         "pickupLocation": {
           "latitude": event.pickUpLatLng!.latitude,
@@ -378,7 +382,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
                   })
               .toList();
           emit(state.copyWith(
-              searchingCab: false, fetchedVehicles: availableVehiclesDetails));
+              selectVehicleTypeLoader: false,
+              fetchedVehicles: availableVehiclesDetails));
         } else if (decoded is Map && decoded.containsKey('vehicles')) {
           availableVehiclesDetails = (decoded['vehicles'] as List)
               .map((e) => Map<String, dynamic>.from(e))
@@ -391,11 +396,12 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
                   })
               .toList();
           emit(state.copyWith(
-              searchingCab: false, fetchedVehicles: availableVehiclesDetails));
+              selectVehicleTypeLoader: false,
+              fetchedVehicles: availableVehiclesDetails));
         } else {
           emit(state.copyWith(
               status: CabBookingStatus.error,
-              searchingCab: false,
+              selectVehicleTypeLoader: false,
               errorMessage: 'Unexpected Json Structure: $decoded',
               fetchedVehicles: []));
         }
@@ -403,7 +409,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         print("Failed to load vehicles. Status code: ${response.statusCode}");
         emit(state.copyWith(
             status: CabBookingStatus.error,
-            searchingCab: false,
+            selectVehicleTypeLoader: false,
             errorMessage: 'Something went wrong',
             fetchedVehicles: []));
       }
@@ -434,19 +440,35 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   void _onAttemptBooking(
-      AttemptBooking event, Emitter<CabBookingState> emit) async {
+      AttemptBooking event, Emitter<CabBookingState> emit) async
+  {
+    final pickupAddress = event.pickupAddress ?? '';
+    final dropoffAddress = event.dropoffAddress ?? '';
+
     if (event.pickupLatLng == null &&
         event.dropoffLatLng == null &&
-        event.pickupAddress == '' &&
-        event.dropoffAddress == '') {
+        pickupAddress.isEmpty &&
+        dropoffAddress.isEmpty) {
       emit(state.copyWith(
+        rideFlowStatus: RideFlowStatus.idle,
         errorMessage: 'Please fill the location inputs properly',
         status: CabBookingStatus.error,
       ));
       return;
     }
+
+    // Start booking
+    emit(
+      state.copyWith(
+        rideFlowStatus: RideFlowStatus.creatingRequest,
+        errorMessage: null,
+      ),
+    );
+
     try {
       final user = await _databaseHelper.getCurrentUser();
+      final token = await _databaseHelper.getAuthToken();
+
       final requestBody = jsonEncode(
         {
           "userId": user?["registration_code"],
@@ -468,7 +490,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         },
       );
 
-      final token = await _databaseHelper.getAuthToken();
       final response = await http.post(Uri.parse(ApiEndpoints.cabBooking),
           headers: {
             'Content-Type': 'application/json',
@@ -480,20 +501,211 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
       print("Response code of attempt booking ::: ${response.statusCode}");
       print("Response body of attempt booking ::: ${response.body}");
+
       if (response.statusCode == 202) {
-        emit(state.copyWith(isRideBooked: true));
+        // Generate polyline route
+        final polyLines = await Helper.buildRoutePolyline(
+          event.pickupLatLng!,
+          event.dropoffLatLng!,
+        );
+
+        // Zoom camera to fit polyline
+        final bounds = Helper.createBoundsFromLatLng(
+          event.pickupLatLng!,
+          event.dropoffLatLng!,
+        );
+
+        final controller = state.mapController;
+
+        if (controller != null) {
+          await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+          controller.animateCamera(
+            CameraUpdate.newLatLngBounds(bounds, 70), // padding around edges
+          );
+        }
+
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final rideId = decoded['rideId'] as String;
+        // final initialStatus = (decoded['status'] as String?) ?? '';
+        emit(
+          state.copyWith(
+            rideId: rideId,
+            isRideBooked: true,
+            rideFlowStatus: RideFlowStatus.searchingDriver,
+            rideStatusPollAttempts: 0,
+            polylines: polyLines,
+          ),
+        );
+
+        await _pollRideStatus(rideId, emit);
       } else {
-        emit(state.copyWith(
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.failed,
             isRideBooked: false,
             status: CabBookingStatus.error,
-            errorMessage: response.body));
+            errorMessage: response.body,
+          ),
+        );
       }
     } catch (e) {
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
+          rideFlowStatus: RideFlowStatus.failed,
           isRideBooked: false,
+          status: CabBookingStatus.error,
           errorMessage: e.toString(),
-          status: CabBookingStatus.error));
+        ),
+      );
     }
+  }
+
+  Future<void> _pollRideStatus(
+    String rideId,
+    Emitter<CabBookingState> emit,
+  ) async {
+    const interval = Duration(seconds: 10);
+    const maxAttempts = 18;
+
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      if (state.rideId != rideId ||
+          state.rideFlowStatus != RideFlowStatus.searchingDriver) {
+        return;
+      }
+      final token = await _databaseHelper.getAuthToken();
+      final response = await http.get(
+        Uri.parse(ApiEndpoints.getRideStatus(rideId)),
+        headers: {
+          'Authorization': "Bearer ${token.toString()}",
+          'Accept': "application/json",
+          'X-Request-Id': "trace-12345",
+        },
+      );
+
+      print("getRideStatus attempt #$attempt :: code ${response.statusCode}");
+      print("getRideStatus body :: ${response.body}");
+
+      if (response.statusCode != 200) {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.failed,
+            isRideBooked: false,
+            status: CabBookingStatus.error,
+            errorMessage:
+                'Failed to get ride status. Code: ${response.statusCode}',
+          ),
+        );
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final statusField = decoded['status'];
+
+      // Case 1: simple string (e.g. "SEARCHING")
+      if (statusField is String) {
+        final status = statusField.toUpperCase();
+        if (status == 'SEARCHING') {
+          emit(
+            state.copyWith(
+              rideFlowStatus: RideFlowStatus.searchingDriver,
+              rideStatusPollAttempts: attempt + 1,
+            ),
+          );
+          await Future.delayed(interval);
+          continue;
+        } else {
+          // Unknown string, treat as failure for now
+          emit(
+            state.copyWith(
+              rideFlowStatus: RideFlowStatus.failed,
+              isRideBooked: false,
+              errorMessage: 'Unexpected ride status: $statusField',
+            ),
+          );
+          return;
+        }
+      }
+
+      // Case 2: object with nested status and maybe details
+      if (statusField is Map<String, dynamic>) {
+        final assignmentStatus = AssignmentStatus.fromJson(statusField);
+
+        final nestedStatus = (assignmentStatus.status ?? '').toUpperCase();
+
+        print(
+          'Nested status: $nestedStatus, '
+              'assignedTo: ${assignmentStatus.assignedTo}, '
+              'otp: ${assignmentStatus.otp}',
+        );
+
+        // final nestedStatus =
+        //     (statusField['status'] as String?)?.toUpperCase() ?? '';
+
+        final lastChecked = statusField['lastChecked'];
+        final attemptsFromServer = statusField['attempts'];
+
+        print(
+            'Nested status: $nestedStatus, attempts: $attemptsFromServer, lastChecked: $lastChecked');
+
+        if (nestedStatus == 'NO_DRIVERS_FOUND') {
+          emit(
+            state.copyWith(
+              rideFlowStatus: RideFlowStatus.noDriversFound,
+              isRideBooked: false,
+              assignmentStatus: assignmentStatus,  // optional
+            ),
+          );
+          return; // stop polling
+        }
+
+        if (nestedStatus == 'ASSIGNED') {
+          // At this point `assignmentStatus.driver` is already parsed
+            emit(
+              state.copyWith(
+                rideFlowStatus: RideFlowStatus.driverAssigned,
+                isRideBooked: true,
+                assignmentStatus: assignmentStatus, // <-- store full model in state
+              ),
+            );
+            return;
+        }
+
+        // If backend adds more statuses later, you can extend here.
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.failed,
+            isRideBooked: false,
+            errorMessage: 'Unhandled nested status: $nestedStatus',
+            assignmentStatus: assignmentStatus,
+          ),
+        );
+        return;
+      }
+    }
+    // Timeout after 3 minutes
+    emit(
+      state.copyWith(
+        rideFlowStatus: RideFlowStatus.noDriversFound,
+        isRideBooked: false,
+        errorMessage: 'No drivers found within 3 minutes.',
+      ),
+    );
+  }
+
+  void _onRideSearchCancelled(
+    RideSearchCancelled event,
+    Emitter<CabBookingState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        rideFlowStatus: RideFlowStatus.idle,
+        rideId: '',
+        rideStatusPollAttempts: 0,
+        isRideBooked: false,
+        errorMessage: null,
+        selectedVehicle: '',
+      ),
+    );
   }
 
   void _onClearLocationInputs(
@@ -513,33 +725,32 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   void _onExchangeLocations(
       ExchangeLocations event, Emitter<CabBookingState> emit) {
     final updatedMarkers = Set<Marker>.from(state.markers);
-      updatedMarkers
-        ..removeWhere((m) => m.markerId.value == 'pickup')
-        ..add(
-          Marker(
-            markerId: const MarkerId('pickup'),
-            position: event.dropoffLatLng,
-            infoWindow: const InfoWindow(
-              title: 'Pickup Location',
-            ),
+    updatedMarkers
+      ..removeWhere((m) => m.markerId.value == 'pickup')
+      ..add(
+        Marker(
+          markerId: const MarkerId('pickup'),
+          position: event.dropoffLatLng,
+          infoWindow: const InfoWindow(
+            title: 'Pickup Location',
           ),
-        );
+        ),
+      );
 
-      // 👇 Move camera smoothly to new pickup position
-      if (state.mapController != null) {
-        state.mapController!.animateCamera(
-          CameraUpdate.newLatLngZoom(event.dropoffLatLng, 15),
-        );
-      }
+    // 👇 Move camera smoothly to new pickup position
+    if (state.mapController != null) {
+      state.mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(event.dropoffLatLng, 15),
+      );
+    }
 
     emit(state.copyWith(
-      pickupText: event.dropoffText,
-      pickupLocation: event.dropoffLatLng,
-      destinationText: event.pickupText,
-      dropLocation: event.pickupLatLng,
-      markers: updatedMarkers,
-      isSwapped: !event.isSwapped
-    ));
+        pickupText: event.dropoffText,
+        pickupLocation: event.dropoffLatLng,
+        destinationText: event.pickupText,
+        dropLocation: event.pickupLatLng,
+        markers: updatedMarkers,
+        isSwapped: !event.isSwapped));
   }
 
   void _onResetBookingForm(

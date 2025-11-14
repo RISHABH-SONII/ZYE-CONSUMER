@@ -153,6 +153,8 @@ class AttemptBooking extends CabBookingEvent {
       this.dropoffAddress});
 }
 
+class RideSearchCancelled extends CabBookingEvent {}
+
 class ClearLocationInputs extends CabBookingEvent {
   final String? fieldType;
   final String? clearText;

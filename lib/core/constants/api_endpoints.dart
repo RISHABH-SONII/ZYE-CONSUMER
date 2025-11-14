@@ -16,6 +16,9 @@ class ApiEndpoints {
 
   // User Profile
   static String getUserProfile(String phoneNumber) => "$baseUrl/consumer/profile/v1/phone/$phoneNumber";
+  static String getRideStatus(String rideId) => "$baseUrl/ride/v1/cab/$rideId/status";
+  // static String cancelRide(String rideId) => "$baseUrl/ride/v1/cab/$rideId/status";
+
   static const String updateUserProfile = "$baseUrl/consumer/profile/v1/update";
 
   static const registerFcmToken = '$baseUrl/ride/v1/cab/register/token';

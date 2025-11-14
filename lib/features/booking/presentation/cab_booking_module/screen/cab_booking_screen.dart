@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,8 @@ import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/core_data/booking_data.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
+import 'package:zye/features/booking/presentation/common_booking_widgets/driver_assigned_bottom_sheet.dart';
+import 'package:zye/features/booking/presentation/common_booking_widgets/timed_progress_bar.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_bloc.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_state.dart';
@@ -35,7 +38,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   String _focusedField = 'none';
   List<Map<String, dynamic>> savedLocations = [];
   late final CabBookingBloc bloc;
+
   double _sheetExtent = 0.6; // default value
+  bool _showTripDetails = false;
 
   @override
   void initState() {
@@ -324,11 +329,17 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
       resizeToAvoidBottomInset: false,
       body: BlocConsumer<CabBookingBloc, CabBookingState>(
         listener: (context, state) {
-          if (state.isRideBooked == true) {
+          if (state.rideFlowStatus == RideFlowStatus.driverAssigned) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Ride Booked")),
+              const SnackBar(content: Text("Ride Booked Successfully")),
             );
           }
+          if (state.rideFlowStatus == RideFlowStatus.noDriversFound) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("No Drivers Found, Try Again")),
+            );
+          }
+
           if (state.status == CabBookingStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.errorMessage ?? 'Unknown error')),
@@ -350,42 +361,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           }
         },
         builder: (context, state) {
+          final hasActiveRide = state.rideFlowStatus == RideFlowStatus.idle;
+
           return SafeArea(
             child: Stack(
               children: [
-                // Main content using NestedScrollView for proper scroll coordination
-                // NestedScrollView(
-                //   headerSliverBuilder:
-                //       (BuildContext context, bool innerBoxIsScrolled) {
-                //     return <Widget>[
-                //       SliverToBoxAdapter(
-                //         child: _buildMapSection(context, state),
-                //       ),
-                //     ];
-                //   },
-                //   body: Container(
-                //     decoration: const BoxDecoration(
-                //       color: Color(
-                //           0xFFF8F9FA), // Light gray background instead of gradient
-                //     ),
-                //     child: SingleChildScrollView(
-                //       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                //       physics: const ClampingScrollPhysics(),
-                //       child: Column(
-                //         crossAxisAlignment: CrossAxisAlignment.start,
-                //         children: [
-                //           _buildBookYourCabSection(context, state),
-                //           const SizedBox(height: 20),
-                //           _buildTimeSelectionSection(context, state),
-                //           const SizedBox(height: 20),
-                //           _buildVehicleSelectionSection(context, state),
-                //           const SizedBox(height: 20),
-                //           _buildSavedLocationsSection(context, state),
-                //         ],
-                //       ),
-                //     ),
-                //   ),
-                // ),
                 // Fixed bottom action buttons
                 _buildMapSection(context, state),
                 NotificationListener<DraggableScrollableNotification>(
@@ -397,8 +377,29 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                   },
                   child: DraggableScrollableSheet(
                     snap: true,
-                    initialChildSize: 0.6,
-                    minChildSize: 0.1,
+                    initialChildSize: state.rideFlowStatus ==
+                            RideFlowStatus.idle
+                        ? 0.22
+                        : state.rideFlowStatus == RideFlowStatus.searchingDriver
+                            ? 0.6
+                            : state.rideFlowStatus ==
+                                    RideFlowStatus.noDriversFound
+                                ? 0.24
+                                : state.rideFlowStatus ==
+                                        RideFlowStatus.driverAssigned
+                                    ? 0.6
+                                    : 0.22,
+                    minChildSize: state.rideFlowStatus == RideFlowStatus.idle
+                        ? 0.22
+                        : state.rideFlowStatus == RideFlowStatus.searchingDriver
+                            ? 0.28
+                            : state.rideFlowStatus ==
+                                    RideFlowStatus.noDriversFound
+                                ? 0.24
+                                : state.rideFlowStatus ==
+                                        RideFlowStatus.driverAssigned
+                                    ? 0.6
+                                    : 0.22,
                     maxChildSize: 0.6,
                     builder: (context, scrollController) {
                       return GestureDetector(
@@ -433,26 +434,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                         ),
                                       ),
                                     ),
-                                    state.isRideBooked == false
-                                        ? Column(
-                                            children: [
-                                              _buildBookYourCabSection(
-                                                  context, state),
-                                              const SizedBox(height: 20),
-                                              _buildTimeSelectionSection(
-                                                  context, state),
-                                              const SizedBox(height: 20),
-                                              _buildVehicleSelectionSection(
-                                                  context, state),
-                                              const SizedBox(height: 20),
-                                              _buildSavedLocationsSection(
-                                                  context, state),
-                                              _buildActionButtons(
-                                                  context, state),
-                                            ],
-                                          )
-                                        : _buildProgressBarBottomSheet(
-                                            context, state),
+                                    _buildBottomSheetContent(context, state),
                                   ],
                                 ),
                               ),
@@ -464,19 +446,20 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                   ),
                 ),
 
-                state.isRideBooked == false
-                    ? AnimatedPositioned(
-                        duration: const Duration(milliseconds: 150),
-                        curve: Curves.easeOut,
-                        left: 0,
-                        right: 0,
-                        bottom: MediaQuery.of(context).size.height *
-                                (_sheetExtent - 0.1) *
-                                0.89 +
-                            90,
-                        child: _buildLocationInputs(context, state),
-                      )
-                    : const SizedBox.shrink(),
+                // ⬇️ Here we use hasActiveRide
+                // hasActiveRide
+                //     ? AnimatedPositioned(
+                //         duration: const Duration(milliseconds: 150),
+                //         curve: Curves.easeOut,
+                //         left: 0,
+                //         right: 0,
+                //         bottom: MediaQuery.of(context).size.height *
+                //                 (_sheetExtent - 0.1) *
+                //                 0.89 +
+                //             90,
+                //         child: _buildLocationInputs(context, state),
+                //       )
+                //     : const SizedBox.shrink(),
               ],
             ),
           );
@@ -485,7 +468,168 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     );
   }
 
+  Widget _buildBottomSheetContent(
+    BuildContext context,
+    CabBookingState state,
+  ) {
+    switch (state.rideFlowStatus) {
+      case RideFlowStatus.idle:
+        return Column(
+          children: [
+            _buildLocationInputs(context, state),
+            const SizedBox(height: 20),
+            _buildBookYourCabSection(context, state),
+            const SizedBox(height: 20),
+            _buildTimeSelectionSection(context, state),
+            const SizedBox(height: 20),
+            _buildVehicleSelectionSection(context, state),
+            const SizedBox(height: 20),
+            _buildSavedLocationsSection(context, state),
+            _buildActionButtons(context, state),
+          ],
+        );
+      case RideFlowStatus.creatingRequest:
+      case RideFlowStatus.searchingDriver:
+        return _buildProgressBarBottomSheet(context, state);
+      case RideFlowStatus.noDriversFound:
+        return _buildNoDriversFoundBottomSheet(context, state);
+      case RideFlowStatus.driverAssigned:
+        return _buildDriverAssignedBottomSheet(context, state);
+      case RideFlowStatus.failed:
+        return _buildErrorBottomSheet(context, state);
+    }
+  }
 
+  Widget _buildNoDriversFoundBottomSheet(
+    BuildContext context,
+    CabBookingState state,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "No drivers found",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "We could not find any drivers nearby. You can try again or cancel the request.",
+            style: TextStyle(fontSize: 14),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
+                    if (_showTripDetails == true) {
+                      setState(() {
+                        _showTripDetails = !_showTripDetails;
+                        _sheetExtent = 0.6;
+                      });
+                    }
+                    context.read<CabBookingBloc>().add(RideSearchCancelled());
+                  },
+                  child: const Text("Cancel"),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_showTripDetails == true) {
+                      setState(() {
+                        _showTripDetails = !_showTripDetails;
+                      });
+                    }
+                    context.read<CabBookingBloc>().add(
+                          AttemptBooking(
+                            isRideBooked: false,
+                            selectedVehicleDetails: {
+                              "vehicleType": state.selectedVehicle,
+                              "ac": true, // or read from fetchedVehicles
+                            },
+                            pickupLatLng: state.pickupLocation,
+                            pickupAddress: state.pickupText,
+                            stopLatLng: state.stopLocation,
+                            stopAddress: state.stopText,
+                            dropoffLatLng: state.dropLocation,
+                            dropoffAddress: state.destinationText,
+                          ),
+                        );
+                  },
+                  child: const Text("Retry"),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDriverAssignedBottomSheet(
+    BuildContext context,
+    CabBookingState state,
+  ) {
+    // Only show when driver is assigned
+    if (state.rideFlowStatus != RideFlowStatus.driverAssigned) {
+      return const SizedBox.shrink();
+    }
+
+    final assignment = state.assignmentStatus;
+    final driver = assignment?.driver;
+    final otp = (assignment?.otp ?? '').padLeft(4, '0');
+
+    return DriverAssignedBottomSheet(
+      onTapCancel: () {
+        context.read<CabBookingBloc>().add(RideSearchCancelled());
+      },
+      onTapRetry: () {
+        context.read<CabBookingBloc>().add(
+              AttemptBooking(
+                isRideBooked: false,
+                selectedVehicleDetails: {
+                  "vehicleType": state.selectedVehicle,
+                  "ac": true, // or read from fetchedVehicles
+                },
+                pickupLatLng: state.pickupLocation,
+                pickupAddress: state.pickupText,
+                stopLatLng: state.stopLocation,
+                stopAddress: state.stopText,
+                dropoffLatLng: state.dropLocation,
+                dropoffAddress: state.destinationText,
+              ),
+            );
+      },
+      otp: otp,
+      driver: driver,
+      assignment: assignment,
+      pickupText: state.pickupText,
+      destinationText: state.destinationText,
+    );
+  }
+
+  Widget _buildErrorBottomSheet(
+    BuildContext context,
+    CabBookingState state,
+  ) {
+    return Container(
+      child: Center(
+        child: Column(
+          children: [
+            const Text("Error bottom sheet"),
+            Text(state.errorMessage.toString()),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildMapSection(BuildContext context, CabBookingState state) {
     return AnimatedContainer(
@@ -536,6 +680,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                           Factory<OneSequenceGestureRecognizer>(
                               () => EagerGestureRecognizer()),
                         },
+                        polylines: state.polylines,
                         onTap: (LatLng position) {
                           // Handle map tap if needed
                         },
@@ -544,27 +689,27 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             ),
           ),
           // Gradient overlay for better text visibility
-          Positioned.fill(
-            child: IgnorePointer(
-              ignoring: true,
-              child: Container(
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(20),
-                    bottomRight: Radius.circular(20),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.center,
-                    colors: [
-                      Color.fromARGB(120, 22, 116, 137),
-                      Color.fromARGB(0, 255, 255, 255),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // Positioned.fill(
+          //   child: IgnorePointer(
+          //     ignoring: true,
+          //     child: Container(
+          //       decoration: const BoxDecoration(
+          //         borderRadius: BorderRadius.only(
+          //           bottomLeft: Radius.circular(20),
+          //           bottomRight: Radius.circular(20),
+          //         ),
+          //         gradient: LinearGradient(
+          //           begin: Alignment.topCenter,
+          //           end: Alignment.center,
+          //           colors: [
+          //             Color.fromARGB(120, 22, 116, 137),
+          //             Color.fromARGB(0, 255, 255, 255),
+          //           ],
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
           // User profile and location inputs
           Positioned(
             top: 20,
@@ -594,15 +739,15 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           width: MediaQuery.of(context).size.width * 0.95,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            // boxShadow: [
+            //   BoxShadow(
+            //     color: Colors.black.withOpacity(0.1),
+            //     blurRadius: 10,
+            //     offset: const Offset(0, 2),
+            //   ),
+            // ],
           ),
           child: Column(
             children: [
@@ -872,6 +1017,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                     // FocusManager.instance.primaryFocus?.unfocus();
                     controller.text = suggestion['description'];
                     focusNode.unfocus();
+                    setState(() {
+                      _sheetExtent = 0.6;
+                    });
                     context.read<CabBookingBloc>().add(
                         LocationSuggestionSelected(
                             fieldType: fieldType, suggestion: suggestion));
@@ -900,6 +1048,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                           .read<CabBookingBloc>()
                           .add(DestinationTextChanged(value: value));
                     }
+                  },
+                  onTap: () {
+                    setState(() {
+                      _sheetExtent = 0.4;
+                    });
                   },
                   decoration: InputDecoration(
                     suffixIcon: iconButton,
@@ -1424,7 +1577,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           ),
           const SizedBox(height: 22),
           // Vehicle list without scroll - shows 3 initially
-          state.searchingCab
+          state.selectVehicleTypeLoader
               ? const Center(child: CircularProgressIndicator())
               : state.fetchedVehicles.isEmpty || state.fetchedVehicles == null
                   ? Container(
@@ -2020,7 +2173,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   Widget _buildSavedLocationsSection(
       BuildContext context, CabBookingState state) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2340,6 +2493,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                     state.selectedVehicle,
                                 orElse: () => {},
                               );
+
                               context.read<CabBookingBloc>().add(
                                     AttemptBooking(
                                       isRideBooked: true,
@@ -2388,7 +2542,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     );
   }
 
-  Widget _buildProgressBarBottomSheet(BuildContext context, CabBookingState state) {
+  Widget _buildProgressBarBottomSheet(
+      BuildContext context, CabBookingState state) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
@@ -2415,14 +2570,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Progress bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF167489)),
-              backgroundColor: Colors.grey[300],
-              minHeight: 5,
-            ),
+          TimedProgressBar(
+            duration: const Duration(seconds: 180), // or any time you want
+            color: const Color(0xFF167489),
+            backgroundColor: Colors.grey[300]!,
+            height: 5,
           ),
           const SizedBox(height: 20),
 
@@ -2430,9 +2582,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF6F7F8),
-              borderRadius: BorderRadius.circular(12),
-            ),
+                color: const Color(0xFFF6F7F8),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF167489),
+                )),
             child: Row(
               children: [
                 const Icon(Icons.directions_car, color: Color(0xFF167489)),
@@ -2459,49 +2613,212 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                     ],
                   ),
                 ),
-                Icon(Icons.more_horiz, color: Colors.grey[600]),
+                IconButton(
+                    onPressed: () {
+                      setState(() {
+                        _showTripDetails = !_showTripDetails;
+                      });
+                    },
+                    icon: Icon(
+                        _showTripDetails
+                            ? Icons.keyboard_arrow_up_sharp
+                            : Icons.keyboard_arrow_down_sharp,
+                        color: Colors.grey[600])),
               ],
             ),
           ),
           const SizedBox(height: 8),
 
-          // Reward or credit info
-          const Row(
-            children: [
-              Icon(Icons.monetization_on_outlined, size: 18, color: Colors.amber),
-              SizedBox(width: 6),
-              Text(
-                "Earning ₹39.88 Uber One credits",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, animation) {
+              final offsetAnimation = Tween<Offset>(
+                begin: const Offset(0, -0.05),
+                end: Offset.zero,
+              ).animate(animation);
 
-          // Optional additional section
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF6F7F8),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.add, color: Color(0xFF167489)),
-                SizedBox(width: 12),
-                Text(
-                  "Add extra for your driver",
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: offsetAnimation,
+                  child: child, // ✅ this is the real child
                 ),
-              ],
-            ),
+              );
+            },
+            child: _showTripDetails
+                ? AnimatedSize(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    child: Column(
+                      key: const ValueKey("tripDetailsExpanded"),
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF6F7F8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFF167489),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, -2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                AppImages.pickupLocationIcon,
+                                height: 20,
+                                width: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "Pickup Location",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      state.pickupText,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF6F7F8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFF167489),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, -2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                AppImages.destinationLocationIcon,
+                                height: 20,
+                                width: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "Drop Location",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      state.destinationText,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _showTripDetails = !_showTripDetails;
+                              _sheetExtent = 0.6;
+                            });
+                            context
+                                .read<CabBookingBloc>()
+                                .add(RideSearchCancelled());
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            alignment: Alignment.center,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, -2),
+                                ),
+                              ],
+                            ),
+                            child: const Text(
+                              "Cancel Ride",
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
+
+          const SizedBox(height: 54),
+
+          _showTripDetails
+              ? const SizedBox.shrink()
+              : const Center(
+                  child: Column(
+                    children: [
+                      CupertinoActivityIndicator(
+                        color: Color(0xFF167489),
+                        radius: 30,
+                        animating: true,
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      Text(
+                        "Loading...",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
         ],
       ),
     );
