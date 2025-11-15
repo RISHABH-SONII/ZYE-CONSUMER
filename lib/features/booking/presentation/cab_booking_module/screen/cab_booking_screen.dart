@@ -9,6 +9,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/core_data/booking_data.dart';
+import 'package:zye/core/helpers/recent_rides_model.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
 import 'package:zye/features/booking/presentation/common_booking_widgets/driver_assigned_bottom_sheet.dart';
@@ -17,6 +18,8 @@ import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBoo
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_state.dart';
 import 'package:zye/features/booking/presentation/helper/helper.dart';
+
+import '../../../../../core/helpers/shared_preference_helper.dart';
 
 class CabBookingScreen extends StatefulWidget {
   const CabBookingScreen({super.key});
@@ -35,12 +38,20 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   final FocusNode _destinationFocus = FocusNode();
   final FocusNode _stopLocationFocus = FocusNode();
 
+  // Add the GlobalKey here
+  // final GlobalKey<DraggableScrollableSheetState> _sheetKey = GlobalKey();
+
+  // Add this controller to programmatically control the sheet
+  DraggableScrollableController? _draggableScrollableController;
+  ScrollController? localScrollController;
+
   String _focusedField = 'none';
   List<Map<String, dynamic>> savedLocations = [];
   late final CabBookingBloc bloc;
 
-  double _sheetExtent = 0.6; // default value
+  double _sheetExtent = 0.22; // default value
   bool _showTripDetails = false;
+  List<RecentRide> _recentRides = [];
 
   @override
   void initState() {
@@ -50,6 +61,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     _pickupLocationFocus.addListener(_onFocusChange);
     _destinationFocus.addListener(_onFocusChange);
     _stopLocationFocus.addListener(_onFocusChange);
+    _draggableScrollableController = DraggableScrollableController();
+    loadRecentRides();
   }
 
   void _onFocusChange() {
@@ -70,6 +83,13 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
         _focusedField = 'none';
       });
     }
+  }
+
+  void loadRecentRides() async {
+    final list = await SharedPrefHelper.getRides();
+    setState(() {
+      _recentRides = list;
+    });
   }
 
   void _showValidationMessage(String message, Color color) {
@@ -312,6 +332,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
 
   @override
   void dispose() {
+    _draggableScrollableController?.dispose();
     bloc.add(ResetBookingForm());
     _pickupController.dispose();
     _stopController.dispose();
@@ -340,11 +361,23 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             );
           }
 
+          if (state.rideFlowStatus == RideFlowStatus.failed) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.errorMessage.toString())),
+            );
+          }
+
           if (state.status == CabBookingStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.errorMessage ?? 'Unknown error')),
             );
           }
+
+          // if (state.isRideCancelled == true) {
+          //   ScaffoldMessenger.of(context).showSnackBar(
+          //     const SnackBar(content: Text('Ride canceled successfully')),
+          //   );
+          // }
 
           if (_pickupController.text != state.pickupText) {
             _pickupController.text = state.pickupText;
@@ -362,104 +395,37 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
         },
         builder: (context, state) {
           final hasActiveRide = state.rideFlowStatus == RideFlowStatus.idle;
-
           return SafeArea(
             child: Stack(
               children: [
                 // Fixed bottom action buttons
                 _buildMapSection(context, state),
-                NotificationListener<DraggableScrollableNotification>(
-                  onNotification: (notification) {
-                    setState(() {
-                      _sheetExtent = notification.extent;
-                    });
-                    return true;
-                  },
-                  child: DraggableScrollableSheet(
-                    snap: true,
-                    initialChildSize: state.rideFlowStatus ==
-                            RideFlowStatus.idle
-                        ? 0.22
-                        : state.rideFlowStatus == RideFlowStatus.searchingDriver
-                            ? 0.6
+                state.rideFlowStatus == RideFlowStatus.idle
+                    ? _buildBookRideBottomSheet(context, state)
+                    : state.rideFlowStatus == RideFlowStatus.searchingDriver
+                        ? _buildProgressBarBottomSheet(context, state)
+                        : state.rideFlowStatus == RideFlowStatus.noDriversFound
+                            ? _buildNoDriversFoundBottomSheet(context, state)
                             : state.rideFlowStatus ==
-                                    RideFlowStatus.noDriversFound
-                                ? 0.24
-                                : state.rideFlowStatus ==
-                                        RideFlowStatus.driverAssigned
-                                    ? 0.6
-                                    : 0.22,
-                    minChildSize: state.rideFlowStatus == RideFlowStatus.idle
-                        ? 0.22
-                        : state.rideFlowStatus == RideFlowStatus.searchingDriver
-                            ? 0.28
-                            : state.rideFlowStatus ==
-                                    RideFlowStatus.noDriversFound
-                                ? 0.24
-                                : state.rideFlowStatus ==
-                                        RideFlowStatus.driverAssigned
-                                    ? 0.6
-                                    : 0.22,
-                    maxChildSize: 0.6,
-                    builder: (context, scrollController) {
-                      return GestureDetector(
-                        onVerticalDragStart: (_) {},
-                        behavior: HitTestBehavior.translucent,
-                        // allows gestures to pass through
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(25),
-                              topRight: Radius.circular(25),
-                            ),
-                          ),
-                          child: CustomScrollView(
-                            controller: scrollController,
-                            slivers: [
-                              SliverToBoxAdapter(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Center(
-                                      child: Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            vertical: 12),
-                                        width: 40,
-                                        height: 5,
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey[400],
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                        ),
-                                      ),
-                                    ),
-                                    _buildBottomSheetContent(context, state),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                                    RideFlowStatus.driverAssigned
+                                ? _buildDriverAssignedBottomSheet(
+                                    context, state)
+                                : _buildBookRideBottomSheet(context, state),
 
-                // ⬇️ Here we use hasActiveRide
-                // hasActiveRide
-                //     ? AnimatedPositioned(
-                //         duration: const Duration(milliseconds: 150),
-                //         curve: Curves.easeOut,
-                //         left: 0,
-                //         right: 0,
-                //         bottom: MediaQuery.of(context).size.height *
-                //                 (_sheetExtent - 0.1) *
-                //                 0.89 +
-                //             90,
-                //         child: _buildLocationInputs(context, state),
-                //       )
-                //     : const SizedBox.shrink(),
+                //⬇️ Here we use hasActiveRide
+                hasActiveRide
+                    ? AnimatedPositioned(
+                        duration: const Duration(milliseconds: 150),
+                        curve: Curves.easeOut,
+                        left: 0,
+                        right: 0,
+                        bottom: MediaQuery.of(context).size.height *
+                                (_sheetExtent - 0.1) *
+                                0.89 +
+                            90,
+                        child: _buildLocationInputs(context, state),
+                      )
+                    : const SizedBox.shrink(),
               ],
             ),
           );
@@ -468,108 +434,323 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     );
   }
 
-  Widget _buildBottomSheetContent(
-    BuildContext context,
-    CabBookingState state,
-  ) {
-    switch (state.rideFlowStatus) {
-      case RideFlowStatus.idle:
-        return Column(
-          children: [
-            _buildLocationInputs(context, state),
-            const SizedBox(height: 20),
-            _buildBookYourCabSection(context, state),
-            const SizedBox(height: 20),
-            _buildTimeSelectionSection(context, state),
-            const SizedBox(height: 20),
-            _buildVehicleSelectionSection(context, state),
-            const SizedBox(height: 20),
-            _buildSavedLocationsSection(context, state),
-            _buildActionButtons(context, state),
-          ],
-        );
-      case RideFlowStatus.creatingRequest:
-      case RideFlowStatus.searchingDriver:
-        return _buildProgressBarBottomSheet(context, state);
-      case RideFlowStatus.noDriversFound:
-        return _buildNoDriversFoundBottomSheet(context, state);
-      case RideFlowStatus.driverAssigned:
-        return _buildDriverAssignedBottomSheet(context, state);
-      case RideFlowStatus.failed:
-        return _buildErrorBottomSheet(context, state);
-    }
+  Widget _buildBookRideBottomSheet(
+      BuildContext context, CabBookingState state) {
+    return NotificationListener<DraggableScrollableNotification>(
+      onNotification: (notification) {
+        setState(() {
+          if (state.rideFlowStatus == RideFlowStatus.idle) {
+            _sheetExtent = notification.extent;
+          }
+        });
+        return true;
+      },
+      child: DraggableScrollableSheet(
+        controller: _draggableScrollableController,
+        snap: false,
+        initialChildSize: _sheetExtent,
+        minChildSize: 0.22,
+        maxChildSize: 0.6,
+        builder: (context, scrollController) {
+          localScrollController = scrollController;
+          return GestureDetector(
+            onVerticalDragStart: (_) {},
+            behavior: HitTestBehavior.translucent,
+            // allows gestures to pass through
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(25),
+                  topRight: Radius.circular(25),
+                ),
+              ),
+              child: CustomScrollView(
+                controller: localScrollController,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 12),
+                            width: 40,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[400],
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                        Column(
+                          children: [
+                            _buildRecentAddress(context, state),
+                            const SizedBox(height: 20),
+                            _buildBookYourCabSection(context, state),
+                            const SizedBox(height: 20),
+                            _buildTimeSelectionSection(context, state),
+                            const SizedBox(height: 20),
+                            _buildVehicleSelectionSection(context, state),
+                            const SizedBox(height: 20),
+                            _buildSavedLocationsSection(context, state),
+                            _buildActionButtons(context, state),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
+
+  // Widget _buildRecentAddress(BuildContext context, CabBookingState state) {
+  //   return Padding(
+  //     padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+  //     child: Column(
+  //       children: [
+  //         ListView.builder(
+  //           itemCount: _recentRides.length,
+  //           itemBuilder: (_, i) {
+  //             final ride = _recentRides[i];
+  //             return ListTile(
+  //               title: Text("${ride.pickupText} → ${ride.dropText}"),
+  //               subtitle: Text("Pickup: ${ride.pickupLat}, ${ride.pickupLng}"),
+  //             );
+  //           },
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  Widget _buildRecentAddress(BuildContext context, CabBookingState state) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_recentRides.isNotEmpty) ...[
+            Text(
+              'Recent Rides',
+              style: ResponsiveFonts.headlineMedium(context).copyWith(
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF2D2F32),
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 120, // Fixed height
+              child: ListView.builder(
+                itemCount: _recentRides.length,
+                itemBuilder: (_, i) {
+                  final ride = _recentRides[i];
+                  return Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8.0, vertical: 4.0),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.shade400,
+                              blurRadius: 0.2,
+                              spreadRadius: 0.15,
+                              offset: const Offset(0, 1),
+                            )
+                          ],
+                          color: Colors.grey.shade200,
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(8.0)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                Helper.formatLocationText(ride.pickupText),
+                                style: ResponsiveFonts.buttonText(context)
+                                    .copyWith(
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF2D2F32),
+                                      fontSize: 16,
+                                    )
+                                    .copyWith(fontSize: 14),
+                              ),
+                            ),
+                            Expanded(
+                              child: Image.asset(
+                                AppImages.arrow,
+                                height: 14,
+                                width: 14,
+                                color: Colors.blue,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                Helper.formatLocationText(ride.dropText),
+                                style: ResponsiveFonts.buttonText(context)
+                                    .copyWith(
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF2D2F32),
+                                      fontSize: 16,
+                                    )
+                                    .copyWith(fontSize: 14),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8.0),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // Card(
+  // margin: const EdgeInsets.only(bottom: 8),
+  // child: ListTile(
+  // title: Text("${ride.pickupText} → ${ride.dropText}"),
+  // subtitle: Text("Pickup: ${ride.pickupLat}, ${ride.pickupLng}"),
+  // onTap: () {
+  // // Optionally handle tap to auto-fill locations
+  // },
+  // ),
+  // );
 
   Widget _buildNoDriversFoundBottomSheet(
     BuildContext context,
     CabBookingState state,
   ) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "No drivers found",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+    return DraggableScrollableSheet(
+      snap: true,
+      initialChildSize: 0.24,
+      minChildSize: 0.24,
+      maxChildSize: 0.24,
+      builder: (context, scrollController) {
+        return GestureDetector(
+          onVerticalDragStart: (_) {},
+          behavior: HitTestBehavior.translucent,
+          // allows gestures to pass through
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(25),
+                topRight: Radius.circular(25),
+              ),
+            ),
+            child: CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 12),
+                          width: 40,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "No drivers found",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              "We could not find any drivers nearby. You can try again or cancel the request.",
+                              style: TextStyle(fontSize: 14),
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () {
+                                      if (_showTripDetails == true) {
+                                        setState(() {
+                                          _showTripDetails = !_showTripDetails;
+                                        });
+                                      }
+                                      loadRecentRides();
+                                      context.read<CabBookingBloc>().add(
+                                          RideSearchCancelled(
+                                              rideId: state.rideId.toString()));
+                                    },
+                                    child: const Text("Cancel"),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      if (_showTripDetails == true) {
+                                        setState(() {
+                                          _showTripDetails = !_showTripDetails;
+                                        });
+                                      }
+                                      context.read<CabBookingBloc>().add(
+                                            AttemptBooking(
+                                              isRideBooked: false,
+                                              selectedVehicleDetails: {
+                                                "vehicleType":
+                                                    state.selectedVehicle,
+                                                "ac": true,
+                                                // or read from fetchedVehicles
+                                              },
+                                              pickupLatLng:
+                                                  state.pickupLocation,
+                                              pickupAddress: state.pickupText,
+                                              stopLatLng: state.stopLocation,
+                                              stopAddress: state.stopText,
+                                              dropoffLatLng: state.dropLocation,
+                                              dropoffAddress:
+                                                  state.destinationText,
+                                            ),
+                                          );
+                                    },
+                                    child: const Text("Retry"),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          const Text(
-            "We could not find any drivers nearby. You can try again or cancel the request.",
-            style: TextStyle(fontSize: 14),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {
-                    if (_showTripDetails == true) {
-                      setState(() {
-                        _showTripDetails = !_showTripDetails;
-                        _sheetExtent = 0.6;
-                      });
-                    }
-                    context.read<CabBookingBloc>().add(RideSearchCancelled());
-                  },
-                  child: const Text("Cancel"),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (_showTripDetails == true) {
-                      setState(() {
-                        _showTripDetails = !_showTripDetails;
-                      });
-                    }
-                    context.read<CabBookingBloc>().add(
-                          AttemptBooking(
-                            isRideBooked: false,
-                            selectedVehicleDetails: {
-                              "vehicleType": state.selectedVehicle,
-                              "ac": true, // or read from fetchedVehicles
-                            },
-                            pickupLatLng: state.pickupLocation,
-                            pickupAddress: state.pickupText,
-                            stopLatLng: state.stopLocation,
-                            stopAddress: state.stopText,
-                            dropoffLatLng: state.dropLocation,
-                            dropoffAddress: state.destinationText,
-                          ),
-                        );
-                  },
-                  child: const Text("Retry"),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -586,48 +767,80 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     final driver = assignment?.driver;
     final otp = (assignment?.otp ?? '').padLeft(4, '0');
 
-    return DriverAssignedBottomSheet(
-      onTapCancel: () {
-        context.read<CabBookingBloc>().add(RideSearchCancelled());
-      },
-      onTapRetry: () {
-        context.read<CabBookingBloc>().add(
-              AttemptBooking(
-                isRideBooked: false,
-                selectedVehicleDetails: {
-                  "vehicleType": state.selectedVehicle,
-                  "ac": true, // or read from fetchedVehicles
-                },
-                pickupLatLng: state.pickupLocation,
-                pickupAddress: state.pickupText,
-                stopLatLng: state.stopLocation,
-                stopAddress: state.stopText,
-                dropoffLatLng: state.dropLocation,
-                dropoffAddress: state.destinationText,
+    return DraggableScrollableSheet(
+      snap: true,
+      initialChildSize: 0.6,
+      minChildSize: 0.22,
+      maxChildSize: 0.6,
+      builder: (context, scrollController) {
+        return GestureDetector(
+          onVerticalDragStart: (_) {},
+          behavior: HitTestBehavior.translucent,
+          // allows gestures to pass through
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(25),
+                topRight: Radius.circular(25),
               ),
-            );
+            ),
+            child: CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 12),
+                          width: 40,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      DriverAssignedBottomSheet(
+                        onTapCancel: () {
+                          loadRecentRides();
+                          context.read<CabBookingBloc>().add(
+                              RideSearchCancelled(
+                                  rideId: state.rideId.toString()));
+                        },
+                        onTapRetry: () {
+                          context.read<CabBookingBloc>().add(
+                                AttemptBooking(
+                                  isRideBooked: false,
+                                  selectedVehicleDetails: {
+                                    "vehicleType": state.selectedVehicle,
+                                    "ac": true, // or read from fetchedVehicles
+                                  },
+                                  pickupLatLng: state.pickupLocation,
+                                  pickupAddress: state.pickupText,
+                                  stopLatLng: state.stopLocation,
+                                  stopAddress: state.stopText,
+                                  dropoffLatLng: state.dropLocation,
+                                  dropoffAddress: state.destinationText,
+                                ),
+                              );
+                        },
+                        otp: otp,
+                        driver: driver,
+                        assignment: assignment,
+                        pickupText: state.pickupText,
+                        destinationText: state.destinationText,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       },
-      otp: otp,
-      driver: driver,
-      assignment: assignment,
-      pickupText: state.pickupText,
-      destinationText: state.destinationText,
-    );
-  }
-
-  Widget _buildErrorBottomSheet(
-    BuildContext context,
-    CabBookingState state,
-  ) {
-    return Container(
-      child: Center(
-        child: Column(
-          children: [
-            const Text("Error bottom sheet"),
-            Text(state.errorMessage.toString()),
-          ],
-        ),
-      ),
     );
   }
 
@@ -739,15 +952,15 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           width: MediaQuery.of(context).size.width * 0.95,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
           decoration: BoxDecoration(
-            color: Colors.transparent,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            // boxShadow: [
-            //   BoxShadow(
-            //     color: Colors.black.withOpacity(0.1),
-            //     blurRadius: 10,
-            //     offset: const Offset(0, 2),
-            //   ),
-            // ],
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             children: [
@@ -1018,7 +1231,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                     controller.text = suggestion['description'];
                     focusNode.unfocus();
                     setState(() {
-                      _sheetExtent = 0.6;
+                      _sheetExtent = 0.22;
                     });
                     context.read<CabBookingBloc>().add(
                         LocationSuggestionSelected(
@@ -1051,7 +1264,22 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                   },
                   onTap: () {
                     setState(() {
-                      _sheetExtent = 0.4;
+                      _sheetExtent = 0.22;
+                    });
+
+                    _draggableScrollableController?.animateTo(
+                      0.22,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+
+                    // Also scroll to the top to show the starting content
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      localScrollController?.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
                     });
                   },
                   decoration: InputDecoration(
@@ -2409,6 +2637,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             if (state.isRideBooked)
               GestureDetector(
                 onTap: () {
+                  loadRecentRides();
                   context.read<CabBookingBloc>().add(
                       CancelRide(isRideBooked: false, selectedVehicle: ''));
                 },
@@ -2463,7 +2692,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                     child: GestureDetector(
                       onTap: state.selectedVehicle == ''
                           ? null
-                          : () {
+                          : () async {
                               if (_pickupController.text.trim().isEmpty) {
                                 _showValidationMessage(
                                     AppStrings.plsEnterPickupLocation,
@@ -2493,20 +2722,29 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                     state.selectedVehicle,
                                 orElse: () => {},
                               );
+                              final ride = RecentRide(
+                                pickupText: state.pickupText,
+                                pickupLat: state.pickupLocation!.latitude,
+                                pickupLng: state.pickupLocation!.longitude,
+                                dropText: state.destinationText,
+                                dropLat: state.dropLocation!.latitude,
+                                dropLng: state.dropLocation!.longitude,
+                              );
 
-                              context.read<CabBookingBloc>().add(
-                                    AttemptBooking(
-                                      isRideBooked: true,
-                                      selectedVehicleDetails:
-                                          selectedVehicleDetails,
-                                      pickupLatLng: state.pickupLocation,
-                                      pickupAddress: state.pickupText,
-                                      stopLatLng: state.stopLocation,
-                                      stopAddress: state.stopText,
-                                      dropoffLatLng: state.dropLocation,
-                                      dropoffAddress: state.destinationText,
-                                    ),
-                                  );
+                              await SharedPrefHelper.saveRide(ride);
+                              bloc.add(
+                                AttemptBooking(
+                                  isRideBooked: true,
+                                  selectedVehicleDetails:
+                                      selectedVehicleDetails,
+                                  pickupLatLng: state.pickupLocation,
+                                  pickupAddress: state.pickupText,
+                                  stopLatLng: state.stopLocation,
+                                  stopAddress: state.stopText,
+                                  dropoffLatLng: state.dropLocation,
+                                  dropoffAddress: state.destinationText,
+                                ),
+                              );
                             },
                       child: Container(
                         height: 50,
@@ -2544,283 +2782,351 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
 
   Widget _buildProgressBarBottomSheet(
       BuildContext context, CabBookingState state) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Title
-          const Text(
-            "Trip requested",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+    return DraggableScrollableSheet(
+      snap: true,
+      initialChildSize: 0.28,
+      minChildSize: 0.28,
+      maxChildSize: 0.6,
+      builder: (context, scrollController) {
+        return GestureDetector(
+          onVerticalDragStart: (_) {},
+          behavior: HitTestBehavior.translucent,
+          // allows gestures to pass through
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(25),
+                topRight: Radius.circular(25),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-
-          // Subtitle
-          Text(
-            "Finding drivers nearby",
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[700],
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          TimedProgressBar(
-            duration: const Duration(seconds: 180), // or any time you want
-            color: const Color(0xFF167489),
-            backgroundColor: Colors.grey[300]!,
-            height: 5,
-          ),
-          const SizedBox(height: 20),
-
-          // Trip details
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-                color: const Color(0xFFF6F7F8),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFF167489),
-                )),
-            child: Row(
-              children: [
-                const Icon(Icons.directions_car, color: Color(0xFF167489)),
-                const SizedBox(width: 12),
-                const Expanded(
+            child: CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Trip details",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 12),
+                          width: 40,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        "Meet at the pickup point",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Title
+                            const Text(
+                              "Trip requested",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+
+                            // Subtitle
+                            Text(
+                              "Finding drivers nearby",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            TimedProgressBar(
+                              duration: const Duration(seconds: 180),
+                              // or any time you want
+                              color: const Color(0xFF167489),
+                              backgroundColor: Colors.grey[300]!,
+                              height: 5,
+                            ),
+                            const SizedBox(height: 20),
+
+                            // Trip details
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                  color: const Color(0xFFF6F7F8),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFF167489),
+                                  )),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.directions_car,
+                                      color: Color(0xFF167489)),
+                                  const SizedBox(width: 12),
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Trip details",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        SizedBox(height: 2),
+                                        Text(
+                                          "Meet at the pickup point",
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          _showTripDetails = !_showTripDetails;
+                                        });
+                                      },
+                                      icon: Icon(
+                                          _showTripDetails
+                                              ? Icons.keyboard_arrow_up_sharp
+                                              : Icons.keyboard_arrow_down_sharp,
+                                          color: Colors.grey[600])),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              transitionBuilder: (child, animation) {
+                                final offsetAnimation = Tween<Offset>(
+                                  begin: const Offset(0, -0.05),
+                                  end: Offset.zero,
+                                ).animate(animation);
+
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: offsetAnimation,
+                                    child: child, // ✅ this is the real child
+                                  ),
+                                );
+                              },
+                              child: _showTripDetails
+                                  ? AnimatedSize(
+                                      duration:
+                                          const Duration(milliseconds: 300),
+                                      curve: Curves.easeInOut,
+                                      child: Column(
+                                        key: const ValueKey(
+                                            "tripDetailsExpanded"),
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(16),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF6F7F8),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: const Color(0xFF167489),
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withOpacity(0.1),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, -2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Image.asset(
+                                                  AppImages.pickupLocationIcon,
+                                                  height: 20,
+                                                  width: 20,
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      const Text(
+                                                        "Pickup Location",
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.grey,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 2),
+                                                      Text(
+                                                        state.pickupText,
+                                                        style: const TextStyle(
+                                                          fontSize: 15,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Container(
+                                            padding: const EdgeInsets.all(16),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF6F7F8),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: const Color(0xFF167489),
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withOpacity(0.1),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, -2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Image.asset(
+                                                  AppImages
+                                                      .destinationLocationIcon,
+                                                  height: 20,
+                                                  width: 20,
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      const Text(
+                                                        "Drop Location",
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.grey,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 2),
+                                                      Text(
+                                                        state.destinationText,
+                                                        style: const TextStyle(
+                                                          fontSize: 15,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                _showTripDetails =
+                                                    !_showTripDetails;
+                                              });
+                                              loadRecentRides();
+                                              context
+                                                  .read<CabBookingBloc>()
+                                                  .add(RideSearchCancelled(
+                                                      rideId: state.rideId
+                                                          .toString()));
+                                            },
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 8),
+                                              alignment: Alignment.center,
+                                              width: double.infinity,
+                                              decoration: BoxDecoration(
+                                                color: Colors.redAccent,
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black
+                                                        .withOpacity(0.1),
+                                                    blurRadius: 10,
+                                                    offset: const Offset(0, -2),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: const Text(
+                                                "Cancel Ride",
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+
+                            const SizedBox(height: 54),
+
+                            _showTripDetails
+                                ? const SizedBox.shrink()
+                                : const Center(
+                                    child: Column(
+                                      children: [
+                                        CupertinoActivityIndicator(
+                                          color: Color(0xFF167489),
+                                          radius: 30,
+                                          animating: true,
+                                        ),
+                                        SizedBox(
+                                          height: 10,
+                                        ),
+                                        Text(
+                                          "Loading...",
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.black54,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _showTripDetails = !_showTripDetails;
-                      });
-                    },
-                    icon: Icon(
-                        _showTripDetails
-                            ? Icons.keyboard_arrow_up_sharp
-                            : Icons.keyboard_arrow_down_sharp,
-                        color: Colors.grey[600])),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (child, animation) {
-              final offsetAnimation = Tween<Offset>(
-                begin: const Offset(0, -0.05),
-                end: Offset.zero,
-              ).animate(animation);
-
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: offsetAnimation,
-                  child: child, // ✅ this is the real child
-                ),
-              );
-            },
-            child: _showTripDetails
-                ? AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    child: Column(
-                      key: const ValueKey("tripDetailsExpanded"),
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF6F7F8),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFF167489),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, -2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset(
-                                AppImages.pickupLocationIcon,
-                                height: 20,
-                                width: 20,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      "Pickup Location",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      state.pickupText,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF6F7F8),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFF167489),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, -2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset(
-                                AppImages.destinationLocationIcon,
-                                height: 20,
-                                width: 20,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      "Drop Location",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      state.destinationText,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _showTripDetails = !_showTripDetails;
-                              _sheetExtent = 0.6;
-                            });
-                            context
-                                .read<CabBookingBloc>()
-                                .add(RideSearchCancelled());
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            alignment: Alignment.center,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, -2),
-                                ),
-                              ],
-                            ),
-                            child: const Text(
-                              "Cancel Ride",
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-
-          const SizedBox(height: 54),
-
-          _showTripDetails
-              ? const SizedBox.shrink()
-              : const Center(
-                  child: Column(
-                    children: [
-                      CupertinoActivityIndicator(
-                        color: Color(0xFF167489),
-                        radius: 30,
-                        animating: true,
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        "Loading...",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-        ],
-      ),
+        );
+      },
     );
   }
 }

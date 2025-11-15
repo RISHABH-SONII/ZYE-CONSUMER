@@ -33,28 +33,28 @@ class DestinationTextChanged extends CabBookingEvent {
   DestinationTextChanged({required this.value});
 }
 
-/// Fired when user picks a suggestion → updates both marker & text
-class PickupLocationSelected extends CabBookingEvent {
-  final String address;
-  final LatLng coordinates;
-
-  PickupLocationSelected({required this.address, required this.coordinates});
-}
-
-class StopLocationSelected extends CabBookingEvent {
-  final String address;
-  final LatLng coordinates;
-
-  StopLocationSelected({required this.address, required this.coordinates});
-}
-
-class DestinationLocationSelected extends CabBookingEvent {
-  final String address;
-  final LatLng coordinates;
-
-  DestinationLocationSelected(
-      {required this.address, required this.coordinates});
-}
+// /// Fired when user picks a suggestion → updates both marker & text
+// class PickupLocationSelected extends CabBookingEvent {
+//   final String address;
+//   final LatLng coordinates;
+//
+//   PickupLocationSelected({required this.address, required this.coordinates});
+// }
+//
+// class StopLocationSelected extends CabBookingEvent {
+//   final String address;
+//   final LatLng coordinates;
+//
+//   StopLocationSelected({required this.address, required this.coordinates});
+// }
+//
+// class DestinationLocationSelected extends CabBookingEvent {
+//   final String address;
+//   final LatLng coordinates;
+//
+//   DestinationLocationSelected(
+//       {required this.address, required this.coordinates});
+// }
 
 class FetchLocationSuggestions extends CabBookingEvent {
   final String query;
@@ -153,7 +153,11 @@ class AttemptBooking extends CabBookingEvent {
       this.dropoffAddress});
 }
 
-class RideSearchCancelled extends CabBookingEvent {}
+class RideSearchCancelled extends CabBookingEvent {
+  final String rideId;
+
+  RideSearchCancelled({required this.rideId});
+}
 
 class ClearLocationInputs extends CabBookingEvent {
   final String? fieldType;

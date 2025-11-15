@@ -168,7 +168,14 @@ class Helper {
     }
   }
 
-  static Future<Set<Polyline>> buildRoutePolyline(
+  static String formatLocationText(String fullAddress) {
+    // Extract just the city name from the full address
+    // This is a simple implementation - you might need to adjust based on your address format
+    final parts = fullAddress.split(',');
+    return parts.isNotEmpty ? parts[0].trim() : fullAddress;
+  }
+
+  static Future<RouteResult> buildRoutePolyline(
       LatLng start,
       LatLng end,
       ) async {
@@ -197,7 +204,8 @@ class Helper {
           }
         }
       },
-      "travelMode": "DRIVE"
+      "travelMode": "DRIVE",
+    "polylineQuality": "HIGH_QUALITY"
     };
 
     final response = await http.post(
@@ -214,29 +222,59 @@ class Helper {
 
     if (response.statusCode != 200) {
       print("Failed to fetch route: ${response.body}");
-      return {};
+      return RouteResult(polylines: {}, markers: {});
     }
 
     final data = jsonDecode(response.body);
 
     if (data["routes"] == null || data["routes"].isEmpty) {
       print("No routes found");
-      return {};
+      return RouteResult(polylines: {}, markers: {});
     }
 
     final encoded = data["routes"][0]["polyline"]["encodedPolyline"];
 
     final decodedPoints = decodePolyline(encoded);
 
-    return {
-      Polyline(
-        polylineId: const PolylineId("route_polyline"),
-        points: decodedPoints,
-        color: const Color(0xFF0A5172),
-        width: 6,
-        geodesic: true,
-      )
-    };
+    /// CREATE MARKERS
+    final startMarker = Marker(
+      markerId: const MarkerId("route_start"),
+      position: start,
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+    );
+
+    final endMarker = Marker(
+      markerId: const MarkerId("route_end"),
+      position: end,
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+    );
+
+    /// CREATE POLYLINE
+    final routePolyline = Polyline(
+      polylineId: const PolylineId("route_polyline"),
+      points: decodedPoints,
+      color: const Color(0xFF0A5172),
+      width: 6,
+      geodesic: true,
+      startCap: Cap.roundCap,
+      endCap: Cap.roundCap,
+    );
+
+    return RouteResult(
+      polylines: {routePolyline},
+      markers: {startMarker, endMarker},
+    );
+    // return {
+    //   Polyline(
+    //     polylineId: const PolylineId("route_polyline"),
+    //     points: decodedPoints,
+    //     color: const Color(0xFF0A5172),
+    //     width: 6,
+    //     geodesic: true,
+    //     startCap: Cap.roundCap,
+    //     endCap: Cap.roundCap,
+    //   )
+    // };
   }
 
 
@@ -287,5 +325,16 @@ class Helper {
     );
   }
 
+
   
+}
+
+class RouteResult {
+  final Set<Polyline> polylines;
+  final Set<Marker> markers;
+
+  RouteResult({
+    required this.polylines,
+    required this.markers,
+  });
 }

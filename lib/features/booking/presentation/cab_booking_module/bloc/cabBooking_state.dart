@@ -12,14 +12,13 @@ enum CabBookingStatus {
 }
 
 enum RideFlowStatus {
-  idle,             // No ride in progress, show initial bottom sheet
-  creatingRequest,  // POST /cabBooking in progress
-  searchingDriver,  // Booking created, polling for driver
-  noDriversFound,   // Poll returned NO_DRIVERS_FOUND or timeout
-  driverAssigned,   // Poll returned ASSIGNED
-  failed,           // Network / server error
+  idle, // No ride in progress, show initial bottom sheet
+  creatingRequest, // POST /cabBooking in progress
+  searchingDriver, // Booking created, polling for driver
+  noDriversFound, // Poll returned NO_DRIVERS_FOUND or timeout
+  driverAssigned, // Poll returned ASSIGNED
+  failed, // Network / server error
 }
-
 
 class CabBookingState extends Equatable {
   final CabBookingStatus status;
@@ -48,11 +47,9 @@ class CabBookingState extends Equatable {
   final String selectedVehicle;
   final bool showAllVehicles;
 
-
   final bool isRideBooked;
   final String rideId;
   final bool getBookedRideStatus;
-
 
   // NEW:
   final RideFlowStatus rideFlowStatus;
@@ -65,6 +62,7 @@ class CabBookingState extends Equatable {
 
   final Set<Polyline> polylines;
 
+  final bool isRideCancelled;
 
   const CabBookingState({
     required this.status,
@@ -92,20 +90,16 @@ class CabBookingState extends Equatable {
     this.fetchedVehicles = const [],
     this.selectedVehicle = '',
     this.showAllVehicles = false,
-
     this.isRideBooked = false,
     this.rideId = '',
     this.getBookedRideStatus = false,
-
     this.rideFlowStatus = RideFlowStatus.idle,
     this.rideStatusPollAttempts = 0,
-
     this.assignmentStatus,
-
     this.isSwapped = false,
     this.errorMessage,
-
     this.polylines = const {},
+    this.isRideCancelled = false,
   });
 
   factory CabBookingState.initial() => CabBookingState(
@@ -134,20 +128,16 @@ class CabBookingState extends Equatable {
         fetchedVehicles: const [],
         selectedVehicle: '',
         showAllVehicles: false,
-
         isRideBooked: false,
         rideId: '',
         getBookedRideStatus: false,
-
         rideFlowStatus: RideFlowStatus.idle,
         rideStatusPollAttempts: 0,
-
         assignmentStatus: null,
-
         isSwapped: false,
         errorMessage: null,
-
         polylines: const {},
+        isRideCancelled: false,
       );
 
   CabBookingState copyWith({
@@ -176,20 +166,16 @@ class CabBookingState extends Equatable {
     List<Map<String, dynamic>>? fetchedVehicles,
     String? selectedVehicle,
     bool? showAllVehicles,
-
     bool? isRideBooked,
     String? rideId,
     bool? getBookedRideStatus,
-
     RideFlowStatus? rideFlowStatus,
     int? rideStatusPollAttempts,
-
     AssignmentStatus? assignmentStatus,
-
     bool? isSwapped,
     String? errorMessage,
-
     Set<Polyline>? polylines,
+    bool? isRideCancelled,
   }) {
     return CabBookingState(
       status: status ?? this.status,
@@ -221,21 +207,17 @@ class CabBookingState extends Equatable {
       fetchedVehicles: fetchedVehicles ?? this.fetchedVehicles,
       selectedVehicle: selectedVehicle ?? this.selectedVehicle,
       showAllVehicles: showAllVehicles ?? this.showAllVehicles,
-
       isRideBooked: isRideBooked ?? this.isRideBooked,
       rideId: rideId ?? this.rideId,
       getBookedRideStatus: getBookedRideStatus ?? this.getBookedRideStatus,
-
       rideFlowStatus: rideFlowStatus ?? this.rideFlowStatus,
-      rideStatusPollAttempts: rideStatusPollAttempts ?? this.rideStatusPollAttempts,
-
+      rideStatusPollAttempts:
+          rideStatusPollAttempts ?? this.rideStatusPollAttempts,
       assignmentStatus: assignmentStatus ?? this.assignmentStatus,
-
       isSwapped: isSwapped ?? this.isSwapped,
       errorMessage: errorMessage,
-
       polylines: polylines ?? this.polylines,
-
+      isRideCancelled: isRideCancelled ?? this.isRideCancelled,
     );
   }
 
@@ -266,18 +248,15 @@ class CabBookingState extends Equatable {
         fetchedVehicles,
         selectedVehicle,
         showAllVehicles,
-
         isRideBooked,
         rideId,
         getBookedRideStatus,
-
         rideFlowStatus,
         rideStatusPollAttempts,
-
         assignmentStatus,
-
         isSwapped,
         errorMessage,
+        polylines,
+        isRideCancelled
       ];
 }
-
