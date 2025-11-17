@@ -74,6 +74,7 @@ class AppImages {
   static const String test = '$images/test 1.png';
   static const String topBg = '$images/topbg.png';
   static const String user = '$images/user (3) 1.png';
+  static const String notFound = '$images/notFound.png';
 
   static const String zyeLogoBlackSVG = '$svg/zyelogoblack.svg';
   static const String zyeLogoWhiteSVG = '$svg/zyelogowhite.svg';

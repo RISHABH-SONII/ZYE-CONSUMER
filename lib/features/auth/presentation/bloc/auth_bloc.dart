@@ -113,10 +113,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               'Accept-Language': event.selectedLanguage ?? 'en',
             },
           );
-
+          print("Profile data ::: ${profileResponse.body}");
           if (profileResponse.statusCode == 200) {
             final userData = jsonDecode(profileResponse.body);
-
             String createdAt = '';
             if (userData['createdOn'] != null) {
               try {

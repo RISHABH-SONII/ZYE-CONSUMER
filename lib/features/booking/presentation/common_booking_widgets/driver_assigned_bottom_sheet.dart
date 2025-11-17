@@ -43,7 +43,7 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                   'Driver details not available',
                   style: ResponsiveFonts.titleLarge(context),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -72,20 +72,33 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               "Pickup Location",
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
+                              style:
+                                  ResponsiveFonts.accentText(context).copyWith(
+                                fontWeight: FontWeight.w400,
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                                // letterSpacing: 0.25
                               ),
+                              // style: TextStyle(
+                              //   fontSize: 12,
+                              //   color: Colors.grey,
+                              // ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               widget.pickupText,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: ResponsiveFonts.headlineSmall(context)
+                                  .copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF2D2F32),
+                                      fontSize: 16,
+                                      letterSpacing: 0.25),
+                              // style: const TextStyle(
+                              //   fontSize: 15,
+                              //   fontWeight: FontWeight.w600,
+                              // ),
                             ),
                           ],
                         ),
@@ -122,20 +135,33 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               "Drop Location",
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
+                              style:
+                                  ResponsiveFonts.accentText(context).copyWith(
+                                fontWeight: FontWeight.w400,
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                                // letterSpacing: 0.25
                               ),
+                              // style: TextStyle(
+                              //   fontSize: 12,
+                              //   color: Colors.grey,
+                              // ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               widget.destinationText,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: ResponsiveFonts.headlineSmall(context)
+                                  .copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF2D2F32),
+                                      fontSize: 16,
+                                      letterSpacing: 0.25),
+                              // style: const TextStyle(
+                              //   fontSize: 15,
+                              //   fontWeight: FontWeight.w600,
+                              // ),
                             ),
                           ],
                         ),
@@ -143,69 +169,86 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: widget.onTapCancel,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    alignment: Alignment.center,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, -2),
+                const SizedBox(height: 32),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: widget.onTapCancel,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          alignment: Alignment.center,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, -2),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            "Cancel Ride",
+                            style: ResponsiveFonts.headlineSmall(context)
+                                .copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    letterSpacing: 0.25),
+                            // style: TextStyle(
+                            //   fontSize: 15,
+                            //   fontWeight: FontWeight.w600,
+                            //   color: Colors.white,
+                            // ),
+                          ),
                         ),
-                      ],
-                    ),
-                    child: const Text(
-                      "Cancel Ride",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
                       ),
                     ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 8,
-                ),
-
-                GestureDetector(
-                  onTap: widget.onTapRetry,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    alignment: Alignment.center,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.blue,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
+                    const SizedBox(
+                      width: 8,
                     ),
-                    child: const Text(
-                      "Retry",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: widget.onTapRetry,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          alignment: Alignment.center,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0993AC),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, -2),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            "Retry",
+                            style: ResponsiveFonts.headlineSmall(context)
+                                .copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    letterSpacing: 0.25),
+                            // style: TextStyle(
+                            //   fontSize: 15,
+                            //   fontWeight: FontWeight.w600,
+                            //   color: Colors.white,
+                            // ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
-
           )
         : Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -254,7 +297,7 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: const Color(0xFF1A73E8),
+          color: const Color(0xFF0993AC),
           borderRadius: BorderRadius.circular(10),
           boxShadow: [
             BoxShadow(
@@ -285,7 +328,7 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                 margin: const EdgeInsets.symmetric(horizontal: 2),
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF11348C),
+                  color: const Color(0xFF165E80),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -330,16 +373,25 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                   children: [
                     Text(
                       'Trip details',
-                      style: ResponsiveFonts.titleSmall(context).copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black.withOpacity(0.7),
+                      style: ResponsiveFonts.accentText(
+                          context)
+                          .copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                        // letterSpacing: 0.25
                       ),
                     ),
                     Text(
                       'Meet at the pickup point',
-                      style: ResponsiveFonts.titleLarge(context).copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: ResponsiveFonts.headlineSmall(
+                          context)
+                          .copyWith(
+                          fontWeight: FontWeight.w600,
+                          color:
+                          const Color(0xFF2D2F32),
+                          fontSize: 16,
+                          letterSpacing: 0.25),
                     ),
                   ],
                 ),
@@ -419,20 +471,35 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     "Pickup Location",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
+                                    style: ResponsiveFonts
+                                        .accentText(
+                                        context)
+                                        .copyWith(
+                                      fontWeight:
+                                      FontWeight.w400,
+                                      color:
+                                      Colors.grey[600],
+                                      fontSize: 14,
+                                      // letterSpacing: 0.25
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     pickupText,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: ResponsiveFonts
+                                        .headlineSmall(
+                                        context)
+                                        .copyWith(
+                                        fontWeight:
+                                        FontWeight
+                                            .w600,
+                                        color: const Color(
+                                            0xFF2D2F32),
+                                        fontSize: 16,
+                                        letterSpacing:
+                                        0.25),
                                   ),
                                 ],
                               ),
@@ -469,20 +536,35 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     "Drop Location",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
+                                    style: ResponsiveFonts
+                                        .accentText(
+                                        context)
+                                        .copyWith(
+                                      fontWeight:
+                                      FontWeight.w400,
+                                      color:
+                                      Colors.grey[600],
+                                      fontSize: 14,
+                                      // letterSpacing: 0.25
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     destinationText,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: ResponsiveFonts
+                                        .headlineSmall(
+                                        context)
+                                        .copyWith(
+                                        fontWeight:
+                                        FontWeight
+                                            .w600,
+                                        color: const Color(
+                                            0xFF2D2F32),
+                                        fontSize: 16,
+                                        letterSpacing:
+                                        0.25),
                                   ),
                                 ],
                               ),
@@ -508,13 +590,16 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                               ),
                             ],
                           ),
-                          child: const Text(
+                          child: Text(
                             "Cancel Ride",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
+                            style: ResponsiveFonts
+                                .headlineSmall(context)
+                                .copyWith(
+                                fontWeight:
+                                FontWeight.w600,
+                                color: Colors.white,
+                                fontSize: 16,
+                                letterSpacing: 0.25),
                           ),
                         ),
                       ),

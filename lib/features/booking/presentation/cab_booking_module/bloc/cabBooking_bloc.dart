@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -167,8 +168,11 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     emit(state.copyWith(destinationText: event.value));
   }
 
+  Completer<List<Map<String, dynamic>>>? suggestionsCompleter;
+
   void _onFetchLocationSuggestions(
       FetchLocationSuggestions event, Emitter<CabBookingState> emit) async {
+    suggestionsCompleter = Completer();
     emit(state.copyWith(isLoadingSuggestions: true));
     try {
       final results = await Helper.getSuggestions(event.query);
@@ -176,6 +180,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         suggestions: results,
         isLoadingSuggestions: false,
       ));
+      suggestionsCompleter?.complete(results);
     } catch (e) {
       emit(state.copyWith(isLoadingSuggestions: false));
     }
@@ -197,7 +202,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       'route_end',
     };
 
-    return markers.where((m) => !idsToRemove.contains(m.markerId.value)).toSet();
+    return markers
+        .where((m) => !idsToRemove.contains(m.markerId.value))
+        .toSet();
   }
 
   void _onLocationSuggestionSelected(
@@ -728,11 +735,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
   void _onExchangeLocations(
       ExchangeLocations event, Emitter<CabBookingState> emit) async {
-
     // Generate new polyline for the swapped locations
     final routeResult = await Helper.buildRoutePolyline(
       event.dropoffLatLng, // New pickup becomes old dropoff
-      event.pickupLatLng,  // New dropoff becomes old pickup
+      event.pickupLatLng, // New dropoff becomes old pickup
     );
 
     // Zoom camera to fit the new polyline
@@ -744,7 +750,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final controller = state.mapController;
 
     if (controller != null) {
-      await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+      await Future.delayed(
+          const Duration(milliseconds: 200)); // Wait for map to render polyline
       controller.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, 70), // padding around edges
       );
@@ -759,7 +766,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           ..._removeCurrentLocation(state.markers),
           ...routeResult.markers, // add start + end markers from new route
         },
-        polylines: routeResult.polylines, // update with new polyline
+        polylines: routeResult.polylines,
+        // update with new polyline
         isSwapped: !event.isSwapped));
   }
 
