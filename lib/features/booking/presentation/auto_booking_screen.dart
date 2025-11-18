@@ -34,12 +34,12 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
 
   GoogleMapController? _mapController;
   LatLng _currentPosition =
-      const LatLng(12.9716, 77.5946); // Default to Bangalore
+  const LatLng(12.9716, 77.5946); // Default to Bangalore
   Set<Marker> _markers = {};
   bool _locationPermissionGranted = false;
 
   final TextEditingController _currentLocationController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController _destinationController = TextEditingController();
   final TextEditingController _stopLocationController = TextEditingController();
 
@@ -296,11 +296,11 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
         setState(() {
           savedLocations = addresses
               .map((address) => {
-                    'name': address['name'] ?? 'Address',
-                    'address':
-                        '${address['address']}, ${address['city']}, ${address['state']} ${address['pin_code']}',
-                    'icon': _getAddressTypeIcon(address['type']),
-                  })
+            'name': address['name'] ?? 'Address',
+            'address':
+            '${address['address']}, ${address['city']}, ${address['state']} ${address['pin_code']}',
+            'icon': _getAddressTypeIcon(address['type']),
+          })
               .toList();
         });
       }
@@ -555,7 +555,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA), // Light gray instead of purple
       resizeToAvoidBottomInset:
-          false, // Prevent the UI from resizing when keyboard opens
+      false, // Prevent the UI from resizing when keyboard opens
       body: SafeArea(
         child: Stack(
           children: [
@@ -692,7 +692,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
           // Add a stop button
           AnimatedPositioned(
             duration:
-                const Duration(milliseconds: 300), // Smooth position animation
+            const Duration(milliseconds: 300), // Smooth position animation
             top: _hasStop ? 210 : 186, // Move down when stop is active
             right: _hasStop
                 ? 60
@@ -1017,7 +1017,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               },
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFF167489),
                   borderRadius: BorderRadius.circular(20),
@@ -1051,7 +1051,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               Container(
                 width: double.infinity,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(25),
@@ -1079,7 +1079,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               Container(
                 width: double.infinity,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(25),
@@ -1150,7 +1150,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                     style: ResponsiveFonts.bodySmall(context).copyWith(
                       fontWeight: FontWeight.w500,
                       color:
-                          isSelected ? Colors.white : const Color(0xFFC8C8C8),
+                      isSelected ? Colors.white : const Color(0xFFC8C8C8),
                     ),
                   ),
                 ),
@@ -1202,7 +1202,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                       if (isExpanded)
                         Positioned(
                           top:
-                              65, // Position it below the main card so it's visible
+                          65, // Position it below the main card so it's visible
                           left: 0,
                           right: 0,
                           child: Container(
@@ -1223,13 +1223,13 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                 ),
                                 Row(
                                   mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Vehicle Type : ${vehicle['name']}',
                                       style:
-                                          ResponsiveFonts.headlineLarge(context)
-                                              .copyWith(
+                                      ResponsiveFonts.headlineLarge(context)
+                                          .copyWith(
                                         fontWeight: FontWeight.w400,
                                         color: const Color(0xFF3D3D3D),
                                         letterSpacing: 0.88,
@@ -1238,52 +1238,52 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                     ),
                                     Column(
                                       crossAxisAlignment:
-                                          CrossAxisAlignment.end,
+                                      CrossAxisAlignment.end,
                                       children: [
                                         Row(
                                           children: [
                                             ...(vehicle['otp']?.toString() ??
-                                                    '2354')
+                                                '2354')
                                                 .split('')
                                                 .map((digit) => Container(
-                                                      margin: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 3,
-                                                        vertical: 2,
-                                                      ),
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 4,
-                                                        vertical: 1,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color: const Color(
-                                                            0xFF167489),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(4),
-                                                      ),
-                                                      child: Text(
-                                                        digit,
-                                                        style: ResponsiveFonts
-                                                                .titleLarge(
-                                                                    context)
-                                                            .copyWith(
-                                                          color: Colors.white,
-                                                          fontSize: 16,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    )),
+                                              margin: const EdgeInsets
+                                                  .symmetric(
+                                                horizontal: 3,
+                                                vertical: 2,
+                                              ),
+                                              padding: const EdgeInsets
+                                                  .symmetric(
+                                                horizontal: 4,
+                                                vertical: 1,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(
+                                                    0xFF167489),
+                                                borderRadius:
+                                                BorderRadius
+                                                    .circular(4),
+                                              ),
+                                              child: Text(
+                                                digit,
+                                                style: ResponsiveFonts
+                                                    .titleLarge(
+                                                    context)
+                                                    .copyWith(
+                                                  color: Colors.white,
+                                                  fontSize: 16,
+                                                  fontWeight:
+                                                  FontWeight.bold,
+                                                ),
+                                              ),
+                                            )),
                                           ],
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           AppStrings.otpShareWithDriver,
                                           style:
-                                              ResponsiveFonts.bodySmall(context)
-                                                  .copyWith(
+                                          ResponsiveFonts.bodySmall(context)
+                                              .copyWith(
                                             color: const Color(0xFF165e80),
                                             fontWeight: FontWeight.w400,
                                           ),
@@ -1300,33 +1300,33 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                 const SizedBox(height: 16),
                                 Row(
                                   mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
+                                  MainAxisAlignment.spaceAround,
                                   children: [
                                     Column(
                                       children: [
                                         Text(
                                           AppStrings.ridesCompleted,
                                           style: ResponsiveFonts.bodySmall(
-                                                  context)
+                                              context)
                                               .copyWith(
-                                                  color:
-                                                      const Color(0xff676767),
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 12),
+                                              color:
+                                              const Color(0xff676767),
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 12),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           vehicle['ridesCompleted']
-                                                  ?.toString() ??
+                                              ?.toString() ??
                                               '245',
                                           style: ResponsiveFonts.bodyMedium(
-                                                  context)
+                                              context)
                                               .copyWith(
-                                                  fontWeight: FontWeight.w400,
-                                                  color:
-                                                      const Color(0xFF167489),
-                                                  fontSize: 20,
-                                                  letterSpacing: 1),
+                                              fontWeight: FontWeight.w400,
+                                              color:
+                                              const Color(0xFF167489),
+                                              fontSize: 20,
+                                              letterSpacing: 1),
                                         ),
                                       ],
                                     ),
@@ -1340,12 +1340,12 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         Text(
                                           AppStrings.ratingPrefix,
                                           style: ResponsiveFonts.bodySmall(
-                                                  context)
+                                              context)
                                               .copyWith(
-                                                  color:
-                                                      const Color(0xff676767),
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 12),
+                                              color:
+                                              const Color(0xff676767),
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 12),
                                         ),
                                         const SizedBox(height: 4),
                                         Row(
@@ -1359,14 +1359,14 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                             Text(
                                               '4.8',
                                               style: ResponsiveFonts.bodyMedium(
-                                                      context)
+                                                  context)
                                                   .copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      color: const Color(
-                                                          0xFF2d2f32),
-                                                      fontSize: 20,
-                                                      letterSpacing: 1),
+                                                  fontWeight:
+                                                  FontWeight.w400,
+                                                  color: const Color(
+                                                      0xFF2d2f32),
+                                                  fontSize: 20,
+                                                  letterSpacing: 1),
                                             ),
                                           ],
                                         ),
@@ -1382,25 +1382,25 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         Text(
                                           AppStrings.totalCost,
                                           style: ResponsiveFonts.bodySmall(
-                                                  context)
+                                              context)
                                               .copyWith(
-                                                  color:
-                                                      const Color(0xff676767),
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 12),
+                                              color:
+                                              const Color(0xff676767),
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 12),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           vehicle['totalCost']?.toString() ??
                                               '₹360.00',
                                           style: ResponsiveFonts.bodyMedium(
-                                                  context)
+                                              context)
                                               .copyWith(
-                                                  fontWeight: FontWeight.w400,
-                                                  color:
-                                                      const Color(0xFF167489),
-                                                  fontSize: 20,
-                                                  letterSpacing: 1),
+                                              fontWeight: FontWeight.w400,
+                                              color:
+                                              const Color(0xFF167489),
+                                              fontSize: 20,
+                                              letterSpacing: 1),
                                         ),
                                       ],
                                     ),
@@ -1420,20 +1420,20 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                           .defaultAutoBooking
                                           .copyWith(
                                         pickupLocation:
-                                            _currentLocationController
-                                                    .text.isNotEmpty
-                                                ? _currentLocationController
-                                                    .text
-                                                : BookingData.defaultAutoBooking
-                                                    .pickupLocation,
+                                        _currentLocationController
+                                            .text.isNotEmpty
+                                            ? _currentLocationController
+                                            .text
+                                            : BookingData.defaultAutoBooking
+                                            .pickupLocation,
                                         dropoffLocation: _destinationController
-                                                .text.isNotEmpty
+                                            .text.isNotEmpty
                                             ? _destinationController.text
                                             : BookingData.defaultAutoBooking
-                                                .dropoffLocation,
+                                            .dropoffLocation,
                                         stopLocation: _hasStop &&
-                                                _stopLocationController
-                                                    .text.isNotEmpty
+                                            _stopLocationController
+                                                .text.isNotEmpty
                                             ? _stopLocationController.text
                                             : null,
                                       );
@@ -1467,7 +1467,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                           Text(
                                             AppStrings.paymentOption,
                                             style: ResponsiveFonts.bodySmall(
-                                                    context)
+                                                context)
                                                 .copyWith(
                                               color: Colors.grey,
                                               fontWeight: FontWeight.w400,
@@ -1495,7 +1495,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         right: 0,
                         child: Container(
                           padding:
-                              const EdgeInsets.all(12), // Reduced from 8 to 6
+                          const EdgeInsets.all(12), // Reduced from 8 to 6
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? Colors.white
@@ -1503,12 +1503,12 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: isExpanded
                                 ? [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ]
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
                                 : null,
                           ),
                           child: Row(
@@ -1541,7 +1541,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                       child: Text(
                                         vehicle['name'],
                                         style: ResponsiveFonts.displaySmall(
-                                                context)
+                                            context)
                                             .copyWith(
                                           fontWeight: FontWeight.w400,
                                           fontSize: 18,
@@ -1580,8 +1580,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                       Text(
                                         vehicle['capacity'],
                                         style:
-                                            ResponsiveFonts.bodySmall(context)
-                                                .copyWith(
+                                        ResponsiveFonts.bodySmall(context)
+                                            .copyWith(
                                           color: const Color(0xFF919191),
                                         ),
                                       ),
@@ -1593,16 +1593,16 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                       Text(
                                         '★★★★★ ',
                                         style:
-                                            ResponsiveFonts.bodySmall(context)
-                                                .copyWith(
+                                        ResponsiveFonts.bodySmall(context)
+                                            .copyWith(
                                           color: Colors.amber,
                                         ),
                                       ),
                                       Text(
                                         '4.8',
                                         style:
-                                            ResponsiveFonts.bodySmall(context)
-                                                .copyWith(
+                                        ResponsiveFonts.bodySmall(context)
+                                            .copyWith(
                                           color: const Color(0xFF122243),
                                           fontSize: 10,
                                           fontWeight: FontWeight.w400,
@@ -1611,8 +1611,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                       Text(
                                         ' (12 Reviews)',
                                         style:
-                                            ResponsiveFonts.bodySmall(context)
-                                                .copyWith(
+                                        ResponsiveFonts.bodySmall(context)
+                                            .copyWith(
                                           color: const Color(0xFF58617B),
                                           fontSize: 10,
                                           fontWeight: FontWeight.w400,
@@ -1665,21 +1665,21 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                   const SizedBox(width: 8),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: _focusedField == 'current'
                           ? Colors.green
                           : _focusedField == 'stop'
-                              ? Colors.orange
-                              : Colors.red,
+                          ? Colors.orange
+                          : Colors.red,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       _focusedField == 'current'
                           ? 'Pickup'
                           : _focusedField == 'stop'
-                              ? 'Stop'
-                              : 'Destination',
+                          ? 'Stop'
+                          : 'Destination',
                       style: ResponsiveFonts.bodySmall(context).copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
@@ -1753,7 +1753,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
           )
         else
           ...savedLocations.map(
-            (location) => GestureDetector(
+                (location) => GestureDetector(
               onTap: () {
                 // Smart fill: if a field is focused, fill it directly
                 if (_focusedField == 'current') {
@@ -1815,7 +1815,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                           Text(
                             location['name'],
                             style:
-                                ResponsiveFonts.headlineSmall(context).copyWith(
+                            ResponsiveFonts.headlineSmall(context).copyWith(
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
@@ -1878,7 +1878,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
             const SizedBox(height: 8),
             // Dynamic buttons based on vehicle selection
             if (isRideBooked)
-              // Single "CANCEL RIDE" button when ride is booked
+            // Single "CANCEL RIDE" button when ride is booked
               GestureDetector(
                 onTap: () {
                   setState(() {
@@ -1905,7 +1905,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 ),
               )
             else
-              // Two buttons when ride is not booked
+            // Two buttons when ride is not booked
               Row(
                 children: [
                   Expanded(

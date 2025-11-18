@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zye/core/constants/app_strings.dart';
+
+import '../../core/constants/app_strings.dart';
 
 class Dashboard extends StatefulWidget {
   final Widget child;
@@ -61,8 +62,11 @@ class _DashboardState extends State<Dashboard> {
           showUnselectedLabels: false,
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: AppStrings.home),
+
             BottomNavigationBarItem(icon: Icon(Icons.copy), label: AppStrings.orders),
+
             BottomNavigationBarItem(icon: Icon(Icons.notes), label: AppStrings.feed),
+
             BottomNavigationBarItem(icon: Icon(Icons.person), label: AppStrings.profile),
           ],
         ),

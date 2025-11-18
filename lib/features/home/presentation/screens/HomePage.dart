@@ -6,6 +6,7 @@ import 'package:zye/core/constants/app_strings.dart';
 import '../../../../core/config/navigation/all_direction_navigator.dart';
 import '../../../../core/widgets/app_background.dart';
 import 'package:flutter/material.dart';
+import '../../../dashboard/dashboard.dart';
 import '../../../travel/presentation/travels_page.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_events.dart';
@@ -72,10 +73,13 @@ class _HomePageState extends State<HomePage> {
                 top: 0,
                 left: 0,
                 right: 0,
-                child: HomePageHeader(
-                  height: 240,
-                  userName: state.userName,
-                  userPhone: state.userPhone,
+                child: InkWell(
+                  onTap: () => context.go(Dashboard.tabs[3]),
+                  child: HomePageHeader(
+                    height: 240,
+                    userName: state.userName,
+                    userPhone: state.userPhone,
+                  ),
                 ),
               ),
               // Main content (carousel + service cards)

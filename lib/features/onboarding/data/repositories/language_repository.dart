@@ -1,4 +1,5 @@
-import '../../domain/entities/language.dart';
+
+import '../../domain/model/language.dart';
 
 abstract class LanguageRepository {
   Future<List<Language>> fetchAllLanguages();

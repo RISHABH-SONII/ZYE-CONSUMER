@@ -69,101 +69,101 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
               child: state.status == PaymentStatus.loading
                   ? const Center(child: CircularProgressIndicator())
                   : Column(
-                      children: [
-                        PaymentHeader(),
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              AppStrings.selectPaymentMethod,
-                              style: ResponsiveFonts.mutedText(
-                                context,
-                                ResponsiveFonts.bodyMedium(context),
-                              ),
-                            ),
-                          ),
+                children: [
+                  PaymentHeader(),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        AppStrings.selectPaymentMethod,
+                        style: ResponsiveFonts.mutedText(
+                          context,
+                          ResponsiveFonts.bodyMedium(context),
                         ),
-                        const SizedBox(height: 12),
-                        Expanded(
-                          child: ListView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: state.paymentMethods.length,
-                            itemBuilder: (context, index) {
-                              final method = state.paymentMethods[index];
-                              final isSelected = state.selectedIndex == index;
-                              return GestureDetector(
-                                onTap: () {
-                                  context
-                                      .read<PaymentBloc>()
-                                      .add(SelectPaymentMethod(index));
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 14),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: isSelected
-                                            ? Colors.blueGrey.withOpacity(0.10)
-                                            : Colors.grey.withOpacity(0.04),
-                                        blurRadius: isSelected ? 12 : 4,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: state.paymentMethods.length,
+                      itemBuilder: (context, index) {
+                        final method = state.paymentMethods[index];
+                        final isSelected = state.selectedIndex == index;
+                        return GestureDetector(
+                          onTap: () {
+                            context
+                                .read<PaymentBloc>()
+                                .add(SelectPaymentMethod(index));
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: isSelected
+                                      ? Colors.blueGrey.withOpacity(0.10)
+                                      : Colors.grey.withOpacity(0.04),
+                                  blurRadius: isSelected ? 12 : 4,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  method['icon'],
+                                  width: 32,
+                                  height: 32,
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
                                     children: [
-                                      Image.asset(
-                                        method['icon'],
-                                        width: 32,
-                                        height: 32,
+                                      Text(
+                                        method['title'],
+                                        style: ResponsiveFonts.titleLarge(
+                                            context),
                                       ),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              method['title'],
-                                              style: ResponsiveFonts.titleLarge(
-                                                  context),
+                                      if (method['subtitle'] != null &&
+                                          method['subtitle'] != '')
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                              top: 2.0),
+                                          child: Text(
+                                            method['subtitle'],
+                                            style:
+                                            ResponsiveFonts.bodySmall(
+                                                context)
+                                                .copyWith(
+                                              color: Colors.grey,
                                             ),
-                                            if (method['subtitle'] != null &&
-                                                method['subtitle'] != '')
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 2.0),
-                                                child: Text(
-                                                  method['subtitle'],
-                                                  style:
-                                                      ResponsiveFonts.bodySmall(
-                                                              context)
-                                                          .copyWith(
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                      CustomRadioSelector(selected: isSelected),
                                     ],
                                   ),
                                 ),
-                              );
-                            },
+                                CustomRadioSelector(selected: isSelected),
+                              ],
+                            ),
                           ),
-                        ),
-
-                        _buildBottomButtons(context, state),
-                      ],
+                        );
+                      },
                     ),
+                  ),
+
+                  _buildBottomButtons(context, state),
+                ],
+              ),
             ),
           );
         },

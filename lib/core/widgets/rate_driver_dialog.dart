@@ -299,7 +299,7 @@ class _RateDriverDialogState extends State<RateDriverDialog> {
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
-                        AppStrings.submit,
+                    AppStrings.submit,
                         style: ResponsiveFonts.titleLarge(context).copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,

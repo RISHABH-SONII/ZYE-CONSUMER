@@ -38,8 +38,12 @@ class OtpVerificationSuccess extends AuthState {
   List<Object?> get props => [isNewUser];
 }
 
-// NEW (transient success info for resend)
 class ResendOtpSuccess extends AuthState {
   final String message;
   const ResendOtpSuccess(this.message);
+}
+
+class UserProfileFetched extends AuthState {
+  final bool isNewUser;
+  const UserProfileFetched(this.isNewUser);
 }

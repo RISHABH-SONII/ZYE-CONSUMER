@@ -5,7 +5,6 @@ import 'package:zye/features/auth/presentation/screens/Otpscreen.dart';
 import 'package:zye/features/auth/presentation/screens/contact_details_screen.dart';
 import 'package:zye/features/auth/presentation/screens/contact_number_screen.dart';
 import 'package:zye/features/booking/presentation/auto_booking_screen.dart';
-import 'package:zye/features/booking/presentation/cab_booking_module/screen/cab_booking_screen.dart';
 import 'package:zye/features/dashboard/dashboard.dart';
 import 'package:zye/features/home/presentation/screens/HomePage.dart';
 import 'package:zye/features/onboarding/presentation/screens/language_selection_screen.dart';
@@ -19,26 +18,27 @@ import 'package:zye/features/notifications/presentation/screens/notification_pag
 import 'package:zye/features/booking/presentation/bookings_page.dart';
 import 'package:zye/features/profile/presentation/profile_page.dart';
 
+import '../../features/booking/presentation/cab_booking_module/screen/cab_booking_screen.dart';
+import '../../main.dart';
+
 final GoRouter router = GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/splash',
   routes: [
     GoRoute(
       path: '/splash',
-      pageBuilder: (context, state) =>
-          const NoTransitionPage(child: SplashScreen()),
+      pageBuilder: (context, state) => const NoTransitionPage(child: SplashScreen()),
     ),
     GoRoute(
       path: '/onboarding',
-      pageBuilder: (context, state) =>
-          const NoTransitionPage(child: OnboardingScreen()),
+      pageBuilder: (context, state) => const NoTransitionPage(child: OnboardingScreen()),
       routes: [
         GoRoute(
           path: '/language',
           pageBuilder: (context, state) => CustomTransitionPage<void>(
             transitionDuration: const Duration(milliseconds: 500),
             child: const LanguageSelectionScreen(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return SlideTransition(
                 position: Tween<Offset>(
                   begin: const Offset(1.0, 0.0),
@@ -99,8 +99,7 @@ final GoRouter router = GoRouter(
           pageBuilder: (context, state) => CustomTransitionPage<void>(
             transitionDuration: const Duration(milliseconds: 1000),
             child: const HomePage(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(
                 opacity: animation,
                 child: child,
@@ -110,16 +109,23 @@ final GoRouter router = GoRouter(
           routes: [
             GoRoute(
                 path: '/travels',
-                pageBuilder: (context, state) =>
-                    const CustomTransitionPage<void>(
+                pageBuilder: (context, state) => const CustomTransitionPage<void>(
                       child: TravelsPage(),
                       transitionsBuilder: _slideFromRight,
                     ),
                 routes: [
                   GoRoute(
                     path: "/cabBooking",
-                    pageBuilder: (context, state) =>
-                        const NoTransitionPage(child: CabBookingScreen()),
+                    pageBuilder: (context, state) {
+                      final extra = state.extra as Map<String, dynamic>?;
+                      return NoTransitionPage(
+                          child: CabBookingScreen(
+                        rideId: extra?['rideId'],
+                        driverId: extra?['driverId'],
+                        vehicleType: extra?['vehicleType'],
+                        otp: extra?['otp'],
+                      ));
+                    },
                     routes: [
                       GoRoute(
                         path: "/payment",
@@ -172,8 +178,7 @@ final GoRouter router = GoRouter(
         /// BOOKINGS TAB
         GoRoute(
           path: '/bookings',
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: BookingsPage()),
+          pageBuilder: (context, state) => const NoTransitionPage(child: BookingsPage()),
         ),
 
         /// FEED TAB
@@ -188,13 +193,11 @@ final GoRouter router = GoRouter(
         /// PROFILE TAB
         GoRoute(
             path: '/profile',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: ProfilePage()),
+            pageBuilder: (context, state) => const NoTransitionPage(child: ProfilePage()),
             routes: [
               GoRoute(
                   path: '/savedAddressesScreen',
-                  pageBuilder: (context, state) =>
-                      const CustomTransitionPage<void>(
+                  pageBuilder: (context, state) => const CustomTransitionPage<void>(
                         child: SavedAddressesScreen(),
                         transitionsBuilder: _slideFromRight,
                       ),

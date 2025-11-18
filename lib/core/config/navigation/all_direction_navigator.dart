@@ -37,7 +37,7 @@ class GeneralNavigator {
     Navigator.pushAndRemoveUntil(
         context,
         CupertinoPageRoute(builder: (context) => _wrapWithBloc(page!)),
-        (route) => false);
+            (route) => false);
   }
 
   Future<dynamic> fadeNavigate() {
@@ -179,12 +179,12 @@ class GeneralNavigator {
 class FadeNavigation<T> extends PageRouteBuilder<T> {
   FadeNavigation({required WidgetBuilder builder})
       : super(
-          pageBuilder: (_, __, ___) => builder(_),
-          transitionsBuilder: (_, animation, __, child) {
-            return FadeTransition(opacity: animation, child: child);
-          },
-          transitionDuration: const Duration(milliseconds: 400),
-        );
+    pageBuilder: (_, __, ___) => builder(_),
+    transitionsBuilder: (_, animation, __, child) {
+      return FadeTransition(opacity: animation, child: child);
+    },
+    transitionDuration: const Duration(milliseconds: 400),
+  );
 }
 
 class OnDifferentSide<T> extends CupertinoPageRoute<T> {

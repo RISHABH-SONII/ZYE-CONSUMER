@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/notifications/presentation/bloc/notification_events.dart';
 import 'package:zye/features/notifications/presentation/bloc/notification_state.dart';
+
+import '../../../../core/constants/app_strings.dart';
 
 class NotificationBloc extends Bloc<NotificationEvents, NotificationState> {
   final DatabaseHelper _databaseHelper = DatabaseHelper();
@@ -20,10 +21,19 @@ class NotificationBloc extends Bloc<NotificationEvents, NotificationState> {
         emit(NotificationLoaded(user['name']));
       }
       else {
+
+        emit(const NotificationError('User not found'));
+
         emit(const NotificationError(AppStrings.userNotFound));
+
       }
+
     } catch (e) {
+
+      emit(NotificationError('Failed to load user data : $e'));
+
       emit(NotificationError('${AppStrings.failedToLoadUserData} : $e'));
+
     }
   }
 }

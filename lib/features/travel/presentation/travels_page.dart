@@ -89,52 +89,52 @@ class _TravelsPageState extends State<TravelsPage>
             child: SafeArea(
               child: state.status == TravelStatus.loading
                   ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(
+                      AppStrings.loadingTravelOptions,
+                      style: ResponsiveFonts.bodySmall(context).copyWith(
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              )
+                  : Column(
+                children: [
+                  // Scrollable Content
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const CircularProgressIndicator(),
-                          const SizedBox(height: 16),
-                          Text(
-                            AppStrings.loadingTravelOptions,
-                            style: ResponsiveFonts.bodySmall(context).copyWith(
-                              color: Colors.grey[600],
+                          // Header Section - Now part of scrollable content
+                          _buildHeader(context, state),
+                          // Content
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 20, bottom: 20, left: 20, right: 20),
+                            child: Column(
+                              crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 20),
+                                _buildServiceListings(state),
+                                const SizedBox(height: 24),
+                                _buildSpecialOffersSection(),
+                                const SizedBox(height: 100),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    )
-                  : Column(
-                      children: [
-                        // Scrollable Content
-                        Expanded(
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: Column(
-                              children: [
-                                // Header Section - Now part of scrollable content
-                                _buildHeader(context, state),
-                                // Content
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      top: 20, bottom: 20, left: 20, right: 20),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const SizedBox(height: 20),
-                                      _buildServiceListings(state),
-                                      const SizedBox(height: 24),
-                                      _buildSpecialOffersSection(),
-                                      const SizedBox(height: 100),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -294,9 +294,9 @@ class _TravelsPageState extends State<TravelsPage>
         border: isSelected
             ? null
             : Border.all(
-                color: Colors.grey.shade400,
-                width: 1.5,
-              ),
+          color: Colors.grey.shade400,
+          width: 1.5,
+        ),
       ),
       child: Text(
         text,
@@ -458,9 +458,9 @@ class _TravelsPageState extends State<TravelsPage>
     required VoidCallback onTap,
   }) {
     final controller =
-        title == AppStrings.cab ? _cabAnimationController : _autoAnimationController;
+    title == AppStrings.cab ? _cabAnimationController : _autoAnimationController;
     final scaleAnimation =
-        title == AppStrings.cab ? _cabScaleAnimation : _autoScaleAnimation;
+    title == AppStrings.cab ? _cabScaleAnimation : _autoScaleAnimation;
 
     return AnimatedBuilder(
       animation: controller,
@@ -496,7 +496,7 @@ class _TravelsPageState extends State<TravelsPage>
                 rating: rating,
                 reviews: reviews,
                 isHighlighted:
-                    isHighlighted, // Highlighted when pressed or when isHighlighted is true
+                isHighlighted, // Highlighted when pressed or when isHighlighted is true
               ),
             ),
           ),
@@ -528,8 +528,8 @@ class _TravelsPageState extends State<TravelsPage>
                 title == 'Cab'
                     ? AppImages.cab
                     : title == AppStrings.auto
-                        ? AppImages.auto
-                        : AppImages.cab, // fallback for Bike
+                    ? AppImages.auto
+                    : AppImages.cab, // fallback for Bike
                 height: 110,
                 fit: BoxFit.fill,
               ),

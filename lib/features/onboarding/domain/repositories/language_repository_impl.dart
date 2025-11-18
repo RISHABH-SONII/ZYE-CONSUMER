@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/repositories/language_repository.dart';
-import '../../domain/entities/language.dart';
+import '../model/language.dart';
 
 class LocalLanguageRepository implements LanguageRepository {
   static const _kSelectedLangKey = 'selected_language';

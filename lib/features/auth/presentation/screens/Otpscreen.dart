@@ -15,8 +15,6 @@ import '../../../../core/widgets/continue_button.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_events.dart';
 import '../bloc/auth_state.dart';
-import 'contact_details_screen.dart';
-import '../../../home/presentation/screens/HomePage.dart';
 
 class OtpScreen extends StatefulWidget {
   final String phoneNumber;
@@ -161,7 +159,7 @@ class _OtpScreenState extends State<OtpScreen> {
       resizeToAvoidBottomInset: false,
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
-          if (state is OtpVerificationSuccess) {
+          if (state is UserProfileFetched) {
             if (state.isNewUser) {
               context.go(
                 '/onboarding/contact-details',

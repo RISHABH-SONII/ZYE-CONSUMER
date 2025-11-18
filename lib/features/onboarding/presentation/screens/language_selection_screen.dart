@@ -8,7 +8,6 @@ import '../../../../core/helpers/responsive_fonts.dart';
 import '../../../../core/widgets/app_background.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/continue_button.dart';
-import '../../../auth/presentation/screens/contact_number_screen.dart';
 import '../bloc/onboarding_bloc.dart';
 import '../bloc/onboarding_event.dart';
 import '../bloc/onboarding_state.dart';
@@ -17,8 +16,7 @@ class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
 
   @override
-  State<LanguageSelectionScreen> createState() =>
-      _LanguageSelectionScreenState();
+  State<LanguageSelectionScreen> createState() => _LanguageSelectionScreenState();
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
@@ -31,8 +29,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
 
     _searchController.addListener(() {
       context.read<OnboardingBloc>().add(
-        SearchLanguages(_searchController.text),
-      );
+            SearchLanguages(_searchController.text),
+          );
     });
   }
 
@@ -63,18 +61,11 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
           );
         }
         if (state.status == OnboardingStatus.error) {
-          return Scaffold(
-            body: Center(
-              child: Text(
-                '${AppStrings.errorPrefix}: ${state.errorMessage}',
-                style: const TextStyle(color: Colors.red),
-              ),
+          return Center(
+            child: Text(
+              '${AppStrings.errorPrefix}: ${state.errorMessage}',
+              style: const TextStyle(color: Colors.red),
             ),
-          );
-        }
-        if (state.filteredLanguages.isEmpty) {
-          return const Scaffold(
-            body: Center(child: Text(AppStrings.noLanguagesFound)),
           );
         }
         return Scaffold(
@@ -89,7 +80,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                 right: 0,
                 child: SimpleAppHeader(
                   height: 200,
-                  showBackButton: true,
+                  showBackButton: false,
                 ),
               ),
               // White content container
@@ -115,8 +106,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         style: ResponsiveFonts.secondaryText(
                           context,
                           ResponsiveFonts.headlineLarge(context).copyWith(
-                              color: const Color(0xFF727292),
-                              fontWeight: FontWeight.w400),
+                              color: const Color(0xFF727292), fontWeight: FontWeight.w400),
                         ),
                       ),
                       const SizedBox(height: 25),
@@ -128,83 +118,84 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       ),
 
                       const SizedBox(height: 30),
-                      // Language buttons grid
-                      Expanded(
-                        child: GridView.builder(
-                          padding: const EdgeInsets.only(top: 10),
-                          gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 16,
-                            mainAxisSpacing: 16,
-                            childAspectRatio: 2.8,
-                          ),
-                          itemCount: state.filteredLanguages.length,
-                          itemBuilder: (context, index) {
-                            final lang = state.filteredLanguages[index];
-                            final isSelected = index == state.selectedIndex;
-
-                            return GestureDetector(
-                              onTap: () {
-                                context
-                                    .read<OnboardingBloc>()
-                                    .add(SelectLanguage(index));
-                              },
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: isSelected
-                                      ? const LinearGradient(
-                                    begin: Alignment(-0.5, -1.0),
-                                    end: Alignment(1.0, 1.0),
-                                    colors: [
-                                      Color(0xFF095867),
-                                      Color(0xFF10455F),
-                                    ],
-                                  )
-                                      : null,
-                                  color: isSelected
-                                      ? null
-                                      : const Color(0xFFE8E8FF),
-                                  borderRadius: BorderRadius.circular(10),
+                      state.filteredLanguages.isEmpty
+                          ? Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Text(
+                                AppStrings.notAvailable,
+                                style: ResponsiveFonts.secondaryText(
+                                  context,
+                                  ResponsiveFonts.titleLarge(context).copyWith(
+                                      color: const Color(0xFF727292), fontWeight: FontWeight.w400),
                                 ),
-                                child: Stack(
-                                  children: [
-                                    // Text
-                                    Center(
-                                      child: Text(
-                                        lang.name,
-                                        style:
-                                        ResponsiveFonts.titleLarge(context)
-                                            .copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: isSelected
-                                              ? Colors.white
-                                              : Colors.black,
-                                        ),
+                              ))
+                          : Expanded(
+                              child: GridView.builder(
+                                padding: const EdgeInsets.only(top: 10),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 16,
+                                  mainAxisSpacing: 16,
+                                  childAspectRatio: 2.8,
+                                ),
+                                itemCount: state.filteredLanguages.length,
+                                itemBuilder: (context, index) {
+                                  final lang = state.filteredLanguages[index];
+                                  final isSelected = index == state.selectedIndex;
+
+                                  return GestureDetector(
+                                    onTap: () {
+                                      context.read<OnboardingBloc>().add(SelectLanguage(index));
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: isSelected
+                                            ? const LinearGradient(
+                                                begin: Alignment(-0.5, -1.0),
+                                                end: Alignment(1.0, 1.0),
+                                                colors: [
+                                                  Color(0xFF095867),
+                                                  Color(0xFF10455F),
+                                                ],
+                                              )
+                                            : null,
+                                        color: isSelected ? null : const Color(0xFFE8E8FF),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Stack(
+                                        children: [
+                                          // Text
+                                          Center(
+                                            child: Text(
+                                              lang.name,
+                                              style: ResponsiveFonts.titleLarge(context).copyWith(
+                                                fontWeight: FontWeight.w600,
+                                                color: isSelected ? Colors.white : Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                          // Tick mark
+                                          if (isSelected)
+                                            const Positioned(
+                                              right: 18,
+                                              top: 17.5,
+                                              child: CircleAvatar(
+                                                radius: 12.5,
+                                                backgroundColor: Colors.white,
+                                                child: Icon(
+                                                  Icons.check,
+                                                  size: 20,
+                                                  color: Color(0xE734D567),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
-                                    // Tick mark
-                                    if (isSelected)
-                                      const Positioned(
-                                        right: 18,
-                                        top: 17.5,
-                                        child: CircleAvatar(
-                                          radius: 12.5,
-                                          backgroundColor: Colors.white,
-                                          child: Icon(
-                                            Icons.check,
-                                            size: 20,
-                                            color: Color(0xE734D567),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                            ),
                     ],
                   ),
                 ),
@@ -275,10 +266,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     color: Colors.white,
                     height: _searchController.text.isNotEmpty ? 20 : 28,
                     width: 28,
-                    _searchController.text.isNotEmpty
-                        ? AppImages.delete
-                        : AppImages.searchIcon
-                ),
+                    _searchController.text.isNotEmpty ? AppImages.delete : AppImages.searchIcon),
               ),
             ),
           ),

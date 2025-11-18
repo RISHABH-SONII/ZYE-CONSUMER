@@ -47,3 +47,20 @@ class ResendOtpRequested extends AuthEvent {
     this.selectedLanguage,
   });
 }
+
+class FetchUserProfile extends AuthEvent {
+  final String phoneNumber;
+  final bool isNewUser;
+  final String token;
+  final String? selectedLanguage;
+  const FetchUserProfile({
+    required this.phoneNumber,
+    required this.token,
+    required this.isNewUser,
+    this.selectedLanguage,
+  });
+}
+
+class AuthReset extends AuthEvent {}
+
+

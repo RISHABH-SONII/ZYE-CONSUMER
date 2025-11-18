@@ -110,7 +110,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color:
-                      const Color.fromARGB(0, 255, 255, 255).withOpacity(0.4),
+                  const Color.fromARGB(0, 255, 255, 255).withOpacity(0.4),
                   borderRadius: const BorderRadius.only(
                     topRight: Radius.circular(40),
                     topLeft: Radius.circular(40),
@@ -135,8 +135,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           ),
                           if (_savedAddresses.length == 1 &&
                               _savedAddresses.first['type']
-                                      ?.toString()
-                                      .toLowerCase() ==
+                                  ?.toString()
+                                  .toLowerCase() ==
                                   'home')
                             Container(
                               margin: const EdgeInsets.only(top: 12),
@@ -151,7 +151,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color:
-                                      const Color(0xFF3CB371).withOpacity(0.3),
+                                  const Color(0xFF3CB371).withOpacity(0.3),
                                 ),
                               ),
                               child: Row(
@@ -172,7 +172,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           AppStrings.welcomeWithLogo,
@@ -207,8 +207,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                       child: _isLoading
                           ? const Center(child: CircularProgressIndicator())
                           : _savedAddresses.isEmpty
-                              ? _buildEmptyState()
-                              : _buildAddressesList(),
+                          ? _buildEmptyState()
+                          : _buildAddressesList(),
                     ),
                     // Add New Address Button
                     Padding(
@@ -348,9 +348,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         ],
         border: isHomeAddress
             ? Border.all(
-                color: const Color(0xFF3CB371).withOpacity(0.3),
-                width: 2,
-              )
+          color: const Color(0xFF3CB371).withOpacity(0.3),
+          width: 2,
+        )
             : null,
       ),
       child: ListTile(
@@ -596,7 +596,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color:
-                      const Color.fromARGB(0, 255, 255, 255).withOpacity(0.4),
+                  const Color.fromARGB(0, 255, 255, 255).withOpacity(0.4),
                   borderRadius: const BorderRadius.only(
                     topRight: Radius.circular(40),
                     topLeft: Radius.circular(40),
@@ -679,11 +679,11 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         child: _isLoading
                             ? const CircularProgressIndicator()
                             : ContinueButton(
-                                text: AppStrings.saveAddress,
-                                height: 60,
-                                enabled: _isFormValid,
-                                onPressed: _saveAddress,
-                              ),
+                          text: AppStrings.saveAddress,
+                          height: 60,
+                          enabled: _isFormValid,
+                          onPressed: _saveAddress,
+                        ),
                       ),
                     ),
                   ],

@@ -185,3 +185,8 @@ class ExchangeLocations extends CabBookingEvent {
 
 /// Reset booking form or clear temporary data
 class ResetBookingForm extends CabBookingEvent {}
+
+class ResumeRideStatusPolling extends CabBookingEvent {
+  final String rideId;
+  ResumeRideStatusPolling(this.rideId);
+}

@@ -36,6 +36,12 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
   }
 
   @override
+  void initState() {
+    context.read<AuthBloc>().add(AuthReset());
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     const inputHeight = 64.0;
 
@@ -141,8 +147,10 @@ class _ContactNumberScreenState extends State<ContactNumberScreen> {
                                       _countryCode = code.dialCode ?? '+91';
                                     });
                                   },
+                                  showFlag: false,
+                                  showFlagDialog: true,
+                                  countryFilter: const ['IN'],
                                   initialSelection: 'IN',
-                                  favorite: const ['+91', 'IN'],
                                   showCountryOnly: false,
                                   showOnlyCountryWhenClosed: false,
                                   alignLeft: false,

@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zye/core/config/navigation/all_direction_navigator.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
@@ -29,6 +28,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _navigateToLanguageScreen(BuildContext context) {
+   // context.pushReplacement('/onboarding/language');
     GeneralNavigator(
       context: context,
       page: BlocProvider(
@@ -100,7 +100,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         duration: const Duration(milliseconds: 400),
                         curve: Curves.easeInOut,
                       );
-                      bloc.add(OnboardingPageChanged(last));
+                      bloc.add
+                        (OnboardingPageChanged(last));
+                      Future.delayed(const Duration(milliseconds: 800),() =>
+                          _navigateToLanguageScreen(context));
                     } else {
                       _navigateToLanguageScreen(context);
                     }
@@ -233,7 +236,7 @@ Widget _buildOnboardingPage(BuildContext context, int pageIndex, int currentPage
                           style: ResponsiveFonts.whiteText(
                             context,
                             ResponsiveFonts.heroText(context),
-                          ),
+                          ).copyWith(fontSize: MediaQuery.of(context).size.width <300 ? 42 : 50),
                         ),
                       ),
                       Positioned(
@@ -255,7 +258,7 @@ Widget _buildOnboardingPage(BuildContext context, int pageIndex, int currentPage
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
                             3,
-                                (index) => buildPageIndicator(index == currentPage),
+                            (index) => buildPageIndicator(index == currentPage),
                           ),
                         ),
                       ),

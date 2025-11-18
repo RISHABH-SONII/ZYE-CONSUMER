@@ -5,6 +5,7 @@ import 'package:zye/core/helpers/recent_rides_model.dart';
 
 class SharedPrefHelper {
   static const String keyFcmToken = "fcm_token";
+  static const String rideId = "rideId";
   static const recentRidesKey = "recent_rides";
 
   static Future<void> saveFcmToken(String token) async {
@@ -49,4 +50,14 @@ class SharedPrefHelper {
         .toList();
   }
   // static Future<List<Map<String,dynamic>> saveAddresses()
+
+  static Future<void> saveRideId(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(rideId, id);
+  }
+
+  static Future<String?> getRideId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(rideId);
+  }
 }

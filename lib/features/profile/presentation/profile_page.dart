@@ -7,9 +7,13 @@ import 'package:zye/features/profile/presentation/bloc/profile_state.dart';
 import 'package:zye/features/profile/presentation/widgets/card_container.dart';
 import 'package:zye/features/profile/presentation/widgets/info_row.dart';
 import 'package:zye/features/profile/presentation/widgets/profile_tile.dart';
+import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
+import '../../home/presentation/screens/HomePage.dart';
+import '../../booking/presentation/bookings_page.dart';
 import 'bloc/profile_bloc.dart';
 import 'bloc/profile_event.dart';
+import 'saved_addresses_screen.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -125,7 +129,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content:
-                    Text(state.errorMessage ?? AppStrings.somethingWentWrong),
+                Text(state.errorMessage ?? AppStrings.somethingWentWrong),
                 backgroundColor: Colors.red,
               ),
             );
@@ -134,9 +138,9 @@ class _ProfilePageState extends State<ProfilePage> {
         builder: (context, state) {
           final userData = state.userData ?? {};
           String displayName =
-              (userData['name']?.toString().isNotEmpty ?? false)
-                  ? userData['name']
-                  : "User";
+          (userData['name']?.toString().isNotEmpty ?? false)
+              ? userData['name']
+              : "User";
           String phone = userData['phone_number'] ?? '+91 0000000000';
           String email = userData['email'] ?? 'email@example.com';
           String address = _formatAddress(userData);
@@ -157,304 +161,304 @@ class _ProfilePageState extends State<ProfilePage> {
               child: state.status == ProfileStatus.loading
                   ? const Center(child: CircularProgressIndicator())
                   : SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16.0, vertical: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Top Bar
-                            Row(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top Bar
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: Image.asset(
+                              AppImages.arrowCircleLeft,
+                              width: 32,
+                              height: 32,
+                            ),
+                            onPressed: () => context.go('/home'),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            AppStrings.myAccount,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF22223B),
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      // Profile Card with overlapping image - exactly matching image layout
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Main profile card
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(top: 20),
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.04),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment:
+                              CrossAxisAlignment.start,
                               children: [
-                                IconButton(
-                                  icon: Image.asset(
-                                    AppImages.arrowCircleLeft,
-                                    width: 32,
-                                    height: 32,
-                                  ),
-                                  onPressed: () => context.go('/home'),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  AppStrings.myAccount,
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w400,
-                                    color: Color(0xFF22223B),
-                                    letterSpacing: 0.2,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            // Profile Card with overlapping image - exactly matching image layout
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                // Main profile card
-                                Container(
-                                  width: double.infinity,
-                                  margin: const EdgeInsets.only(top: 20),
-                                  padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.04),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 8),
+                                Row(
+                                  children: [
+                                    const SizedBox(width: 90),
+                                    Expanded(
+                                      child: Text(
+                                        displayName,
+                                        style: ResponsiveFonts
+                                            .headlineMedium(context)
+                                            .copyWith(
+                                          color: const Color(0xFF22223B),
+                                        ),
                                       ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          const SizedBox(width: 90),
-                                          Expanded(
-                                            child: Text(
-                                              displayName,
-                                              style: ResponsiveFonts
-                                                      .headlineMedium(context)
-                                                  .copyWith(
-                                                color: const Color(0xFF22223B),
-                                              ),
-                                            ),
-                                          ),
-                                          Image.asset(
-                                            AppImages.edit,
-                                            width: 24,
-                                            height: 24,
-                                            color: const Color(0xFFB0B0C3),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        children: [
-                                          const SizedBox(width: 90),
-                                          Expanded(
-                                            child: Text(
-                                              phone,
-                                              style: ResponsiveFonts.bodyLarge(
-                                                      context)
-                                                  .copyWith(
-                                                color: const Color(0xFF6C6C80),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 24),
-                                      InfoRow(icon: Icons.email, value: email),
-                                      const SizedBox(height: 16),
-                                      InfoRow(
-                                          icon: Icons.location_on,
-                                          value: address),
-                                    ],
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 0,
-                                  top: -20,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: Image.asset(
-                                      AppImages.person,
-                                      width: 120,
-                                      height: 130,
-                                      fit: BoxFit.cover,
                                     ),
-                                  ),
+                                    Image.asset(
+                                      AppImages.edit,
+                                      width: 24,
+                                      height: 24,
+                                      color: const Color(0xFFB0B0C3),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 28),
-
-                            CardContainer(
-                              title: AppStrings.accountInfo,
-                              tiles: [
-                                const ProfileTile(
-                                  label: AppStrings.profileInfo,
-                                  trailing: Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: Color(0xFFB0B0C3),
-                                  ),
-                                ),
-                                ProfileTile(
-                                  fallbackIcon: Icons.location_on,
-                                  label: AppStrings.savedAddress,
-                                  onTap: () {
-                                    context.push("/profile/savedAddressesScreen");
-                                    // Navigator.push(
-                                    //   context,
-                                    //   MaterialPageRoute(
-                                    //     builder: (context) =>
-                                    //         const SavedAddressesScreen(),
-                                    //   ),
-                                    // );
-                                  },
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        width: 32,
-                                        height: 32,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFD7F4DD),
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                        child: const Text(
-                                          '3',
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 14,
-                                          ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const SizedBox(width: 90),
+                                    Expanded(
+                                      child: Text(
+                                        phone,
+                                        style: ResponsiveFonts.bodyLarge(
+                                            context)
+                                            .copyWith(
+                                          color: const Color(0xFF6C6C80),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      const Icon(Icons.chevron_right_rounded,
-                                          color: Color(0xFFB0B0C3)),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                                ProfileTile(
-                                  fallbackIcon: Icons.account_balance_wallet,
-                                  label: AppStrings.myWallet,
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFD7F4DD),
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                        child: const Text(
-                                          '433.00',
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      const Icon(Icons.chevron_right_rounded,
-                                          color: Color(0xFFB0B0C3)),
-                                    ],
-                                  ),
-                                ),
-                                const ProfileTile(
-                                  fallbackIcon: Icons.settings,
-                                  label: AppStrings.settings,
-                                  trailing: Icon(Icons.chevron_right_rounded,
-                                      color: Color(0xFFB0B0C3)),
-                                  showDivider: false,
-                                ),
+                                const SizedBox(height: 24),
+                                InfoRow(icon: Icons.email, value: email),
+                                const SizedBox(height: 16),
+                                InfoRow(
+                                    icon: Icons.location_on,
+                                    value: address),
                               ],
                             ),
-                            const SizedBox(height: 28),
-                            const CardContainer(
-                              title: AppStrings.helpAndSupport,
-                              tiles: [
-                                ProfileTile(
-                                  icon: AppImages.question,
-                                  label: AppStrings.support,
-                                  trailing: Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: Color(0xFFB0B0C3),
-                                  ),
-                                ),
-                                ProfileTile(
-                                  icon: AppImages.terms,
-                                  label: AppStrings.termsAndConditions,
-                                  trailing: Icon(Icons.chevron_right_rounded,
-                                      color: Color(0xFFB0B0C3)),
-                                  showDivider: false,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 32),
-                            // Logout Button
-                            Center(
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () async {
-                                    // Show confirmation dialog
-                                    final shouldLogout = await showDialog<bool>(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: const Text(AppStrings.logout),
-                                          content: const Text(
-                                              AppStrings.sureForLogout),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  context.pop(false),
-                                              // Navigator.of(context)
-                                              //     .pop(false),
-                                              child: const Text(AppStrings.cancel),
-                                            ),
-                                            TextButton(
-                                              onPressed: () =>
-                                            context.pop(true),
-                                                  // Navigator.of(context)
-                                                  //     .pop(true),
-                                              child: const Text(AppStrings.logout),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-
-                                    if (shouldLogout == true) {
-                                      context
-                                          .read<ProfileBloc>()
-                                          .add(LogoutRequested());
-                                    }
-                                  },
-                                  icon: const Icon(Icons.logout,
-                                      color: Colors.white),
-                                  label: Text(
-                                    AppStrings.logout.toUpperCase(),
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: 1.2,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFFF8F8F),
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 18),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            top: -20,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Image.asset(
+                                AppImages.person,
+                                width: 120,
+                                height: 130,
+                                fit: BoxFit.cover,
                               ),
                             ),
-                            const SizedBox(height: 16),
-                          ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 28),
+
+                      CardContainer(
+                        title: AppStrings.accountInfo,
+                        tiles: [
+                          const ProfileTile(
+                            label: AppStrings.profileInfo,
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: Color(0xFFB0B0C3),
+                            ),
+                          ),
+                          ProfileTile(
+                            fallbackIcon: Icons.location_on,
+                            label: AppStrings.savedAddress,
+                            onTap: () {
+                              context.push("/profile/savedAddressesScreen");
+                              // Navigator.push(
+                              //   context,
+                              //   MaterialPageRoute(
+                              //     builder: (context) =>
+                              //         const SavedAddressesScreen(),
+                              //   ),
+                              // );
+                            },
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFD7F4DD),
+                                    borderRadius:
+                                    BorderRadius.circular(12),
+                                  ),
+                                  child: const Text(
+                                    '3',
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.chevron_right_rounded,
+                                    color: Color(0xFFB0B0C3)),
+                              ],
+                            ),
+                          ),
+                          ProfileTile(
+                            fallbackIcon: Icons.account_balance_wallet,
+                            label: AppStrings.myWallet,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFD7F4DD),
+                                    borderRadius:
+                                    BorderRadius.circular(12),
+                                  ),
+                                  child: const Text(
+                                    '433.00',
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.chevron_right_rounded,
+                                    color: Color(0xFFB0B0C3)),
+                              ],
+                            ),
+                          ),
+                          const ProfileTile(
+                            fallbackIcon: Icons.settings,
+                            label: AppStrings.settings,
+                            trailing: Icon(Icons.chevron_right_rounded,
+                                color: Color(0xFFB0B0C3)),
+                            showDivider: false,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 28),
+                      const CardContainer(
+                        title: AppStrings.helpAndSupport,
+                        tiles: [
+                          ProfileTile(
+                            icon: AppImages.question,
+                            label: AppStrings.support,
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: Color(0xFFB0B0C3),
+                            ),
+                          ),
+                          ProfileTile(
+                            icon: AppImages.terms,
+                            label: AppStrings.termsAndConditions,
+                            trailing: Icon(Icons.chevron_right_rounded,
+                                color: Color(0xFFB0B0C3)),
+                            showDivider: false,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
+                      // Logout Button
+                      Center(
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              // Show confirmation dialog
+                              final shouldLogout = await showDialog<bool>(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: const Text(AppStrings.logout),
+                                    content: const Text(
+                                        AppStrings.sureForLogout),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            context.pop(false),
+                                        // Navigator.of(context)
+                                        //     .pop(false),
+                                        child: const Text(AppStrings.cancel),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            context.pop(true),
+                                        // Navigator.of(context)
+                                        //     .pop(true),
+                                        child: const Text(AppStrings.logout),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+
+                              if (shouldLogout == true) {
+                                context
+                                    .read<ProfileBloc>()
+                                    .add(LogoutRequested());
+                              }
+                            },
+                            icon: const Icon(Icons.logout,
+                                color: Colors.white),
+                            label: Text(
+                              AppStrings.logout.toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFF8F8F),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              elevation: 0,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+              ),
             ),
           );
         },

@@ -2,7 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:zye/core/constants/app_strings.dart';
+
+import '../constants/app_strings.dart';
 
 class ScrollableDateTimeBottomSheet extends StatefulWidget {
   final DateTime? initialDateTime;

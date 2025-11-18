@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
-import '../../domain/entities/language.dart';
 import '../../data/repositories/language_repository.dart';
+import '../../domain/model/language.dart';
 import 'onboarding_state.dart';
 import 'onboarding_event.dart';
 

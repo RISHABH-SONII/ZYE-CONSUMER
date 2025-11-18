@@ -12,12 +12,12 @@ enum CabBookingStatus {
 }
 
 enum RideFlowStatus {
-  idle, // No ride in progress, show initial bottom sheet
-  creatingRequest, // POST /cabBooking in progress
-  searchingDriver, // Booking created, polling for driver
-  noDriversFound, // Poll returned NO_DRIVERS_FOUND or timeout
-  driverAssigned, // Poll returned ASSIGNED
-  failed, // Network / server error
+  idle,
+  creatingRequest,
+  searchingDriver,
+  noDriversFound,
+  driverAssigned,
+  failed,
 }
 
 class CabBookingState extends Equatable {

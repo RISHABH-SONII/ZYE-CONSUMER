@@ -13,7 +13,7 @@ import '../../../core/widgets/rate_driver_dialog.dart';
 
 class DriverArrivingScreen extends StatefulWidget {
   final BookingData bookingData;
-  
+
   const DriverArrivingScreen({super.key, required this.bookingData});
 
   @override
@@ -22,7 +22,7 @@ class DriverArrivingScreen extends StatefulWidget {
 
 class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
   bool _showRatingSheet = false;
-  
+
   // Driver's phone number and emergency number from booking data
   late final String driverPhoneNumber;
   final String emergencyNumber = '112'; // 112 is universal emergency number, or use local emergency number
@@ -603,36 +603,36 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                       ),
                     ),
                   ),
-                    // Creative back arrow at top left
-                    Positioned(
-                      top: 40,
-                      left: 20,
-                      child: GestureDetector(
-                        onTap: () {
-                          context.pop();
-                        },
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            color: Color.fromARGB(0, 22, 116, 137),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color.fromARGB(0, 0, 0, 0),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(8),
-                          child: Image.asset(
-                            AppImages.arrowCircleLeft,
-                            width: 35,
-                            height: 35,
-                            color: Colors.white,
-                          ),
+                  // Creative back arrow at top left
+                  Positioned(
+                    top: 40,
+                    left: 20,
+                    child: GestureDetector(
+                      onTap: () {
+                        context.pop();
+                      },
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          color: Color.fromARGB(0, 22, 116, 137),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color.fromARGB(0, 0, 0, 0),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(8),
+                        child: Image.asset(
+                          AppImages.arrowCircleLeft,
+                          width: 35,
+                          height: 35,
+                          color: Colors.white,
                         ),
                       ),
                     ),
+                  ),
                   // UI content (hide when rating sheet is open)
                   AnimatedOpacity(
                     opacity: _showRatingSheet ? 0.0 : 1.0,
@@ -642,356 +642,356 @@ class _DriverArrivingScreenState extends State<DriverArrivingScreen> {
                       ignoring: _showRatingSheet,
                       child: Column(
                         children: [
-                    const SizedBox(height: 100),
-                    // Pickup and dropoff card
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(15),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            ListTile(
-                              leading: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFB6F5C9),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(Icons.my_location,
-                                    color: Colors.black),
-                              ),
-                              title: Text(
-                                widget.bookingData.pickupLocation,
-                                style: ResponsiveFonts.titleLarge(context)
-                                    .copyWith(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 10,
-                                  color: const Color(0xFF909295),
-                                ),
-                              ),
-                            ),
-                            const Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: Color(0xFFE0E0E0)),
-                            ListTile(
-                              leading: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFE3E3),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(Icons.location_on,
-                                    color: Colors.red),
-                              ),
-                              title: Text(
-                                widget.bookingData.dropoffLocation,
-                                style: ResponsiveFonts.titleLarge(context)
-                                    .copyWith(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 10,
-                                  color: const Color(0xFF909295),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    // Driver info card
-                    Stack(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(top: 32),
-                          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color.fromARGB(255, 235, 235, 251),
-                                Color.fromARGB(255, 235, 235, 251),
-                              ],
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 16,
-                                offset: Offset(0, -4),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Title row
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 12.0),
-                                child: RichText(
-                                  text: TextSpan(
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w400,
-                                      height: 1.0,
-                                      letterSpacing: 1.0,
-                                      color: Colors.black,
-                                    ),
-                                    children: [
-                                      const TextSpan(
-                                          text: AppStrings.driverArrivingIn),
-                                      TextSpan(
-                                        text: '${widget.bookingData.estimatedArrivalMinutes} mins',
-                                        style: const TextStyle(
-                                          fontFamily: 'Inter',
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.0,
-                                          letterSpacing: 1.0,
-                                          color: const Color(0xFF167489),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.asset(
-                                      widget.bookingData.driverImagePath ?? AppImages.cabDriver,
-                                      width: 76,
-                                      height: 76,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 18),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          widget.bookingData.driverName,
-                                          style: ResponsiveFonts.primaryText(
-                                            context,
-                                            ResponsiveFonts.headlineSmall(
-                                                context),
-                                          ).copyWith(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: const Color(0xFF0A94AC),
-                                            letterSpacing: 0.88
-                                          ),
-                                        ),
-                                        Text(
-                                          widget.bookingData.vehicleNumber,
-                                          style: ResponsiveFonts.primaryText(
-                                            context,
-                                            ResponsiveFonts.headlineSmall(
-                                                context),
-                                          ).copyWith(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: const Color(0xFF095867),
-                                            letterSpacing: 0.88
-                                          ),
-                                        ),
-                                        Text(
-                                          widget.bookingData.vehicleModel,
-                                          style: ResponsiveFonts.bodyMedium(
-                                                  context)
-                                              .copyWith(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w300,
-                                            color: const Color(0xFF095867),
-                                            letterSpacing: 0.88
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Row(
-                                    children: [
-                                      Material(
-                                        color: const Color(0xFFF5F5F5),
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: InkWell(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          onTap: _makeCall,
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(10),
-                                            child: Icon(Icons.phone,
-                                                color: Color(0xFF167489),
-                                                size: 26),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Material(
-                                        color: const Color(0xFFF5F5F5),
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: InkWell(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          onTap: () {
-                                            // TODO: Implement message action
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(10),
-                                            child: Image.asset(
-                                              AppImages.chat,
-                                              width: 26,
-                                              height: 26,
-                                              fit: BoxFit.contain,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                          const SizedBox(height: 100),
+                          // Pickup and dropoff card
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(15),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: 12,
+                                    offset: Offset(0, 4),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 18),
-                              Container(
-                                decoration: const BoxDecoration(
-                                  border: Border(
-                                    top: BorderSide(
-                                        color:
-                                            Color.fromARGB(255, 165, 165, 165),
-                                        width: 1),
-                                    bottom: BorderSide(
-                                        color:
-                                            Color.fromARGB(255, 165, 165, 165),
-                                        width: 1),
-                                  ),
-                                ),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        children: [
-                                          const Text(AppStrings.rides,
-                                              style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w400,
-                                                  letterSpacing: 1,
-                                                  color: const Color(0xff676767))),
-                                          const SizedBox(height: 4),
-                                          Text('${widget.bookingData.ridesCompleted}',
-                                              style: const TextStyle(
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.w400,
-                                                  color: Color(0xFF167489))),
-                                        ],
+                              child: Column(
+                                children: [
+                                  ListTile(
+                                    leading: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFB6F5C9),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Icons.my_location,
+                                          color: Colors.black),
+                                    ),
+                                    title: Text(
+                                      widget.bookingData.pickupLocation,
+                                      style: ResponsiveFonts.titleLarge(context)
+                                          .copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 10,
+                                        color: const Color(0xFF909295),
                                       ),
                                     ),
-                                    Container(
-                                      height: 36,
-                                      width: 1,
-                                      color: const Color.fromARGB(
-                                          255, 165, 165, 165),
+                                  ),
+                                  const Divider(
+                                      height: 1,
+                                      thickness: 1,
+                                      color: Color(0xFFE0E0E0)),
+                                  ListTile(
+                                    leading: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFFE3E3),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Icons.location_on,
+                                          color: Colors.red),
                                     ),
-                                    Flexible(
-                                      flex: 1,
-                                      child: Column(
-                                        
-                                        children: [
-                                          const Text(AppStrings.ratingPrefix,
-                                              style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w400,
-                                                  letterSpacing: 1,
-                                                  color: const Color(0xff676767))),
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
+                                    title: Text(
+                                      widget.bookingData.dropoffLocation,
+                                      style: ResponsiveFonts.titleLarge(context)
+                                          .copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 10,
+                                        color: const Color(0xFF909295),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          // Driver info card
+                          Stack(
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                margin: const EdgeInsets.only(top: 32),
+                                padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color.fromARGB(255, 235, 235, 251),
+                                      Color.fromARGB(255, 235, 235, 251),
+                                    ],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: 16,
+                                      offset: Offset(0, -4),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Title row
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 12.0),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          style: const TextStyle(
+                                            fontFamily: 'Inter',
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w400,
+                                            height: 1.0,
+                                            letterSpacing: 1.0,
+                                            color: Colors.black,
+                                          ),
+                                          children: [
+                                            const TextSpan(
+                                                text: AppStrings.driverArrivingIn),
+                                            TextSpan(
+                                              text: '${widget.bookingData.estimatedArrivalMinutes} mins',
+                                              style: const TextStyle(
+                                                fontFamily: 'Inter',
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.0,
+                                                letterSpacing: 1.0,
+                                                color: const Color(0xFF167489),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: Image.asset(
+                                            widget.bookingData.driverImagePath ?? AppImages.cabDriver,
+                                            width: 76,
+                                            height: 76,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 18),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                             children: [
-                                              const Icon(Icons.star,
-                                                  color: Colors.amber,
-                                                  size: 16),
-                                              const SizedBox(width: 2),
-                                              Text('${widget.bookingData.driverRating}',
-                                                  style: const TextStyle(
-                                                      fontSize: 18,
-                                                  fontWeight: FontWeight.w400,
-                                                  color: Color(0xFF167489))),
+                                              Text(
+                                                widget.bookingData.driverName,
+                                                style: ResponsiveFonts.primaryText(
+                                                  context,
+                                                  ResponsiveFonts.headlineSmall(
+                                                      context),
+                                                ).copyWith(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: const Color(0xFF0A94AC),
+                                                    letterSpacing: 0.88
+                                                ),
+                                              ),
+                                              Text(
+                                                widget.bookingData.vehicleNumber,
+                                                style: ResponsiveFonts.primaryText(
+                                                  context,
+                                                  ResponsiveFonts.headlineSmall(
+                                                      context),
+                                                ).copyWith(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: const Color(0xFF095867),
+                                                    letterSpacing: 0.88
+                                                ),
+                                              ),
+                                              Text(
+                                                widget.bookingData.vehicleModel,
+                                                style: ResponsiveFonts.bodyMedium(
+                                                    context)
+                                                    .copyWith(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w300,
+                                                    color: const Color(0xFF095867),
+                                                    letterSpacing: 0.88
+                                                ),
+                                              ),
                                             ],
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Row(
+                                          children: [
+                                            Material(
+                                              color: const Color(0xFFF5F5F5),
+                                              borderRadius: BorderRadius.circular(10),
+                                              child: InkWell(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                onTap: _makeCall,
+                                                child: const Padding(
+                                                  padding: EdgeInsets.all(10),
+                                                  child: Icon(Icons.phone,
+                                                      color: Color(0xFF167489),
+                                                      size: 26),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Material(
+                                              color: const Color(0xFFF5F5F5),
+                                              borderRadius: BorderRadius.circular(10),
+                                              child: InkWell(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                onTap: () {
+                                                  // TODO: Implement message action
+                                                },
+                                                child: Padding(
+                                                  padding: const EdgeInsets.all(10),
+                                                  child: Image.asset(
+                                                    AppImages.chat,
+                                                    width: 26,
+                                                    height: 26,
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
+                                    const SizedBox(height: 18),
                                     Container(
-                                      height: 36,
-                                      width: 1,
-                                      color: const Color.fromARGB(
-                                          255, 165, 165, 165),
-                                    ),
-                                    Expanded(
-                                      child: Column(
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          top: BorderSide(
+                                              color:
+                                              Color.fromARGB(255, 165, 165, 165),
+                                              width: 1),
+                                          bottom: BorderSide(
+                                              color:
+                                              Color.fromARGB(255, 165, 165, 165),
+                                              width: 1),
+                                        ),
+                                      ),
+                                      padding:
+                                      const EdgeInsets.symmetric(vertical: 12),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
-                                          const Text(AppStrings.totalCost,
-                                              style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w400,
-                                                  letterSpacing: 1,
-                                                  color: const Color(0xff676767))),
-                                          const SizedBox(height: 4),
-                                          Text('₹${widget.bookingData.totalCost.toStringAsFixed(2)}',
-                                              style: const TextStyle(
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.w400,
-                                                  color: Color(0xFF167489))),
+                                          Expanded(
+                                            child: Column(
+                                              children: [
+                                                const Text(AppStrings.rides,
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w400,
+                                                        letterSpacing: 1,
+                                                        color: const Color(0xff676767))),
+                                                const SizedBox(height: 4),
+                                                Text('${widget.bookingData.ridesCompleted}',
+                                                    style: const TextStyle(
+                                                        fontSize: 20,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: Color(0xFF167489))),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            height: 36,
+                                            width: 1,
+                                            color: const Color.fromARGB(
+                                                255, 165, 165, 165),
+                                          ),
+                                          Flexible(
+                                            flex: 1,
+                                            child: Column(
+
+                                              children: [
+                                                const Text(AppStrings.ratingPrefix,
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w400,
+                                                        letterSpacing: 1,
+                                                        color: const Color(0xff676767))),
+                                                const SizedBox(height: 4),
+                                                Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  children: [
+                                                    const Icon(Icons.star,
+                                                        color: Colors.amber,
+                                                        size: 16),
+                                                    const SizedBox(width: 2),
+                                                    Text('${widget.bookingData.driverRating}',
+                                                        style: const TextStyle(
+                                                            fontSize: 18,
+                                                            fontWeight: FontWeight.w400,
+                                                            color: Color(0xFF167489))),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            height: 36,
+                                            width: 1,
+                                            color: const Color.fromARGB(
+                                                255, 165, 165, 165),
+                                          ),
+                                          Expanded(
+                                            child: Column(
+                                              children: [
+                                                const Text(AppStrings.totalCost,
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w400,
+                                                        letterSpacing: 1,
+                                                        color: const Color(0xff676767))),
+                                                const SizedBox(height: 4),
+                                                Text('₹${widget.bookingData.totalCost.toStringAsFixed(2)}',
+                                                    style: const TextStyle(
+                                                        fontSize: 20,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: Color(0xFF167489))),
+                                              ],
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
+                              // SOS button
+                              Positioned(
+                                top: 0,
+                                right: 32,
+                                child: GestureDetector(
+                                  onTap: _makeEmergencyCall,
+                                  child: Image.asset(
+                                    AppImages.sosBtn,
+                                    width: 72,
+                                    height: 72,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
-                        ),
-                        // SOS button
-                        Positioned(
-                          top: 0,
-                          right: 32,
-                          child: GestureDetector(
-                            onTap: _makeEmergencyCall,
-                            child: Image.asset(
-                              AppImages.sosBtn,
-                              width: 72,
-                              height: 72,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
                   ),
                 ],
               ),

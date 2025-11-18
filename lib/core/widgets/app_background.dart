@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zye/core/constants/app_images.dart';
+
+import '../constants/app_images.dart';
 
 class AppBackground extends StatelessWidget {
   final Widget child;

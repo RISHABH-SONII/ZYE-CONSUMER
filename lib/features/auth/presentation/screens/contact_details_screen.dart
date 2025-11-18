@@ -29,9 +29,9 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
   final TextEditingController _emergencyContactNameController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController _emergencyContactNumberController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController _referralCodeController = TextEditingController();
 
   String? selectedGender;
@@ -104,22 +104,22 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         emailError = _emailController.text.trim().isEmpty
             ? AppStrings.emailRequired
             : !_isValidEmail(_emailController.text.trim())
-                ? AppStrings.validEmail
-                : null;
+            ? AppStrings.validEmail
+            : null;
         addressError = _addressController.text.trim().isEmpty
             ? AppStrings.addressRequired
             : null;
         genderError = selectedGender == null ? AppStrings.genderRequired : null;
         emergencyContactNameError =
-            _emergencyContactNameController.text.trim().isEmpty
-                ? AppStrings.emergencyNameRequired
-                : null;
+        _emergencyContactNameController.text.trim().isEmpty
+            ? AppStrings.emergencyNameRequired
+            : null;
         emergencyContactNumberError =
-            _emergencyContactNumberController.text.trim().isEmpty
-                ? AppStrings.emergencyNumberRequired
-                : null;
+        _emergencyContactNumberController.text.trim().isEmpty
+            ? AppStrings.emergencyNumberRequired
+            : null;
         termsError =
-            !acceptTermsAndConditions ? AppStrings.termsRequired : null;
+        !acceptTermsAndConditions ? AppStrings.termsRequired : null;
       });
     } else {
       // Clear errors when typing
@@ -260,14 +260,14 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                               color: Colors.grey[400], size: 20),
                           border: InputBorder.none,
                           contentPadding:
-                              const EdgeInsets.symmetric(vertical: 15),
+                          const EdgeInsets.symmetric(vertical: 15),
                         ),
                         onChanged: (value) {
                           setModalState(() {
                             searchQuery = value.toLowerCase();
                             filteredItems = items
                                 .where((item) =>
-                                    item.toLowerCase().contains(searchQuery))
+                                item.toLowerCase().contains(searchQuery))
                                 .toList();
                           });
                         },
@@ -279,103 +279,103 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                   Expanded(
                     child: filteredItems.isEmpty
                         ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.search_off,
-                                  size: 48,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  AppStrings.noResultsFound,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 16,
-                                    color: Colors.grey[600],
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  AppStrings.tryDifferentKeywords,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 14,
-                                    color: Colors.grey[500],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : ListView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            itemCount: filteredItems.length,
-                            itemBuilder: (context, index) {
-                              final item = filteredItems[index];
-                              final isSelected = item == currentValue;
-
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? const Color(0xFF7373A9).withOpacity(0.1)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? const Color(0xFF7373A9)
-                                        : Colors.grey[200]!,
-                                    width: isSelected ? 2 : 1,
-                                  ),
-                                ),
-                                child: ListTile(
-                                  onTap: () {
-                                    onSelected(item);
-                                    context.pop();
-                                  },
-                                  leading: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? const Color(0xFF7373A9)
-                                          : Colors.grey[100],
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(
-                                      icon,
-                                      size: 16,
-                                      color: isSelected
-                                          ? Colors.white
-                                          : Colors.grey[600],
-                                    ),
-                                  ),
-                                  title: Text(
-                                    item,
-                                    style: GoogleFonts.inter(
-                                      fontSize: 16,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                      color: isSelected
-                                          ? const Color(0xFF7373A9)
-                                          : const Color(0xFF2D2D2D),
-                                    ),
-                                  ),
-                                  trailing: isSelected
-                                      ? const Icon(
-                                          Icons.check_circle,
-                                          color: Color(0xFF7373A9),
-                                          size: 20,
-                                        )
-                                      : null,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 8,
-                                  ),
-                                ),
-                              );
-                            },
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 48,
+                            color: Colors.grey[400],
                           ),
+                          const SizedBox(height: 16),
+                          Text(
+                            AppStrings.noResultsFound,
+                            style: GoogleFonts.inter(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppStrings.tryDifferentKeywords,
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                        : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: filteredItems.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredItems[index];
+                        final isSelected = item == currentValue;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? const Color(0xFF7373A9).withOpacity(0.1)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected
+                                  ? const Color(0xFF7373A9)
+                                  : Colors.grey[200]!,
+                              width: isSelected ? 2 : 1,
+                            ),
+                          ),
+                          child: ListTile(
+                            onTap: () {
+                              onSelected(item);
+                              context.pop();
+                            },
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFF7373A9)
+                                    : Colors.grey[100],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                icon,
+                                size: 16,
+                                color: isSelected
+                                    ? Colors.white
+                                    : Colors.grey[600],
+                              ),
+                            ),
+                            title: Text(
+                              item,
+                              style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                                color: isSelected
+                                    ? const Color(0xFF7373A9)
+                                    : const Color(0xFF2D2D2D),
+                              ),
+                            ),
+                            trailing: isSelected
+                                ? const Icon(
+                              Icons.check_circle,
+                              color: Color(0xFF7373A9),
+                              size: 20,
+                            )
+                                : null,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: 20),
                 ],
@@ -443,7 +443,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
             'gender': userData['gender'] ?? '',
             'emergency_contact_name': userData['emergency_contact_name'] ?? '',
             'emergency_contact_number':
-                userData['emergency_contact_number'] ?? '',
+            userData['emergency_contact_number'] ?? '',
             'referral_code': userData['referral_code'] ?? '',
             'accept_terms': userData['accept_terms'] ?? 0,
             'accept_notifications': userData['accept_notifications'] ?? 0,
@@ -456,7 +456,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
           // save to local db
           final exists =
-              await _databaseHelper.userExists(userMap['phone_number']);
+          await _databaseHelper.userExists(userMap['phone_number']);
           if (exists) {
             await _databaseHelper.updateUser(userMap['phone_number'], userMap);
           } else {
@@ -494,7 +494,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         'gender': selectedGender,
         'emergency_contact_name': _emergencyContactNameController.text.trim(),
         'emergency_contact_number':
-            _emergencyContactNumberController.text.trim(),
+        _emergencyContactNumberController.text.trim(),
         'referral_code': _referralCodeController.text.trim(),
         'accept_terms': acceptTermsAndConditions ? 1 : 0,
         'accept_notifications': acceptUpdatesAndNotifications ? 1 : 0,
@@ -714,12 +714,12 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                       child: _isLoading
                           ? const CircularProgressIndicator()
                           : ContinueButton(
-                              text: AppStrings.continueText,
-                              height: 67,
-                              enabled: true,
-                              // Always enabled so user can click to see validation
-                              onPressed: _saveUserData, // Always allow click
-                            ),
+                        text: AppStrings.continueText,
+                        height: 67,
+                        enabled: true,
+                        // Always enabled so user can click to see validation
+                        onPressed: _saveUserData, // Always allow click
+                      ),
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -734,10 +734,10 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
   Widget _inputRow(
       {String? iconPath,
-      required TextEditingController controller,
-      required String hint,
-      TextInputType keyboardType = TextInputType.text,
-      Widget? trailing}) {
+        required TextEditingController controller,
+        required String hint,
+        TextInputType keyboardType = TextInputType.text,
+        Widget? trailing}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -780,7 +780,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                   ),
                   maxLines: 1,
                   textAlignVertical: TextAlignVertical.center,
@@ -796,10 +796,10 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
   Widget _inputRow1(
       {String? iconPath,
-      required TextEditingController controller,
-      required String hint,
-      TextInputType keyboardType = TextInputType.text,
-      Widget? trailing}) {
+        required TextEditingController controller,
+        required String hint,
+        TextInputType keyboardType = TextInputType.text,
+        Widget? trailing}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -842,7 +842,7 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                   ),
                   maxLines: 1,
                   textAlignVertical: TextAlignVertical.center,
@@ -921,11 +921,11 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
 
   Widget _dropdownInput(
       {String? iconPath,
-      String? value,
-      required String hint,
-      required List<String> items,
-      required ValueChanged<String?> onChanged,
-      IconData? bottomSheetIcon}) {
+        String? value,
+        required String hint,
+        required List<String> items,
+        required ValueChanged<String?> onChanged,
+        IconData? bottomSheetIcon}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
-import '../../domain/entities/language.dart';
+
+import '../../domain/model/language.dart';
 
 enum OnboardingStatus { initial, loading, loaded, error, saved }
 

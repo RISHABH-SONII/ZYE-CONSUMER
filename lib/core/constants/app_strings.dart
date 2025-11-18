@@ -17,13 +17,14 @@ class AppStrings {
   static const ok = 'OK';
 
   // Onboarding
-  static const onboardingPrice = 'in just Rs. 10';
+  static const onboardingPrice = 'In just Rs. 10';
   static const onboardingSubtitle = 'Your next ride is ready';
 
   // Language Selection
   static const selectLanguage = 'Select Language';
   static const searchHint = 'Search here';
   static const noLanguagesFound = 'No languages found';
+  static const notAvailable = 'Not Available';
 
   // Contact Number Screen
   static const enterValidMobile = 'Enter Valid Mobile Number';

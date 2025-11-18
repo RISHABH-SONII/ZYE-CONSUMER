@@ -236,8 +236,8 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                                   Text(
                                     'Sushant Singh',
                                     style:
-                                        ResponsiveFonts.headlineSmall(context)
-                                            .copyWith(
+                                    ResponsiveFonts.headlineSmall(context)
+                                        .copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: Colors.black87,
                                     ),
@@ -408,7 +408,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
               child: Container(
                 width: 320,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(32),
@@ -464,7 +464,7 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                         ),
                         child: const Text(AppStrings.ok,
                             style:
-                                TextStyle(fontSize: 16, color: Colors.white)),
+                            TextStyle(fontSize: 16, color: Colors.white)),
                       ),
                     ),
                   ],
@@ -571,37 +571,37 @@ class _TripStatusScreenState extends State<TripStatusScreen> {
                         padding: EdgeInsets.only(top: 2.0),
                         child: Text(AppStrings.plsRateDriver,
                             style:
-                                TextStyle(fontSize: 13, color: Colors.black54)),
+                            TextStyle(fontSize: 13, color: Colors.black54)),
                       ),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                           5,
-                          (i) => IconButton(
-                                icon: Icon(
-                                  i < _rating ? Icons.star : Icons.star_border,
-                                  color: Colors.amber,
-                                  size: 32,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _rating = i + 1;
-                                    if (_rating <= 3) {
-                                      _uiState =
-                                          TripStatusUI.rateDriverWithIssues;
-                                    } else {
-                                      _uiState = TripStatusUI.rateDriver;
-                                    }
-                                  });
-                                },
-                              )),
+                              (i) => IconButton(
+                            icon: Icon(
+                              i < _rating ? Icons.star : Icons.star_border,
+                              color: Colors.amber,
+                              size: 32,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _rating = i + 1;
+                                if (_rating <= 3) {
+                                  _uiState =
+                                      TripStatusUI.rateDriverWithIssues;
+                                } else {
+                                  _uiState = TripStatusUI.rateDriver;
+                                }
+                              });
+                            },
+                          )),
                     ),
                     if (_uiState == TripStatusUI.rateDriverWithIssues) ...[
                       const SizedBox(height: 8),
                       const Text(AppStrings.selectIssues,
                           style:
-                              TextStyle(fontSize: 13, color: Colors.black54)),
+                          TextStyle(fontSize: 13, color: Colors.black54)),
                       const SizedBox(height: 2),
                       const Text(AppStrings.chooseUpTo5Issues,
                           style: TextStyle(fontSize: 13, color: Colors.red)),

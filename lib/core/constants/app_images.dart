@@ -8,6 +8,7 @@ class AppImages {
   static const String icons = '$images/icons';
   static const String logo = '$images/logo';
   static const String svg = 'assets/svg';
+  static const String lottie = 'assets/lottie';
 
   static const String entertainmentHomePage = '$brandImages/entertainmenthomepage.png';
   static const String foodHomePage = '$brandImages/foodhomepage.png';
@@ -45,8 +46,10 @@ class AppImages {
   static const String visa = '$icons/visa.png';
   static const String wallet = '$icons/wallet (1).png';
   static const String delete = '$icons/delete.png';
+  static const String nothingFound = '$icons/nothing.png';
   static const String pickupLocationIcon = '$icons/pickupLocation.png';
   static const String destinationLocationIcon = '$icons/destinationLocation.png';
+
 
   static const String blackIcon = '$logo/blackIcon.jpg';
   static const String blueRing = '$logo/bluering.png';
@@ -67,14 +70,15 @@ class AppImages {
   static const String mountain = '$images/mountain.png';
   static const String paji = '$images/paji.png';
   static const String person = '$images/person.png';
-  static const String personCircular = '$images/person_circular.png';
   static const String placeholder = '$images/placeholder (2) 1.png';
   static const String sedan = '$images/sedan.png';
   static const String suv = '$images/suv.jpg';
   static const String test = '$images/test 1.png';
   static const String topBg = '$images/topbg.png';
   static const String user = '$images/user (3) 1.png';
+  static const String personCircular = '$images/person_circular.png';
   static const String notFound = '$images/notFound.png';
+
 
   static const String zyeLogoBlackSVG = '$svg/zyelogoblack.svg';
   static const String zyeLogoWhiteSVG = '$svg/zyelogowhite.svg';

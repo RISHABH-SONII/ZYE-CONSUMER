@@ -207,7 +207,7 @@ class _BookingsPageState extends State<BookingsPage> {
                   dropLocation: 'Office',
                   dropAddress: '456 Business District, WB',
                   driverImage:
-                      'assets/images/user (3) 1.png', // Ranbir Kapur with white turban and red vest
+                  'assets/images/user (3) 1.png', // Ranbir Kapur with white turban and red vest
                   isExpanded: isSecondCardExpanded,
                   onTap: () {
                     setState(() {
@@ -289,7 +289,7 @@ class _BookingsPageState extends State<BookingsPage> {
                           ResponsiveFonts.titleLarge(context),
                         ).copyWith(
                           color:
-                              const Color(0xFF165E80), // Dark teal/blue color
+                          const Color(0xFF165E80), // Dark teal/blue color
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -569,71 +569,71 @@ class _BookingsPageState extends State<BookingsPage> {
     );
   }
 
-  // Widget _buildBottomNavigationBar() {
-  //   return BottomNavigationBar(
-  //     type: BottomNavigationBarType.fixed,
-  //     backgroundColor: Colors.white,
-  //     selectedItemColor: const Color(0xFF167489),
-  //     unselectedItemColor: Colors.grey[400],
-  //     showSelectedLabels: false,
-  //     showUnselectedLabels: false,
-  //     items: [
-  //       BottomNavigationBarItem(
-  //         icon: Image.asset(
-  //           'assets/images/icons/homeicon.png',
-  //           width: 22,
-  //           height: 22,
-  //           color: Colors.grey[400],
-  //         ),
-  //         label: 'Home',
-  //       ),
-  //       BottomNavigationBarItem(
-  //         icon: Image.asset(
-  //           'assets/images/icons/copy.png',
-  //           width: 22,
-  //           height: 22,
-  //           color: const Color(0xFF167489),
-  //         ),
-  //         label: 'Orders',
-  //       ),
-  //       BottomNavigationBarItem(
-  //         icon: Image.asset(
-  //           'assets/images/icons/text.png',
-  //           width: 22,
-  //           height: 22,
-  //           color: Colors.grey[400],
-  //         ),
-  //         label: 'Feed',
-  //       ),
-  //       BottomNavigationBarItem(
-  //         icon: Image.asset(
-  //           'assets/images/icons/user.png',
-  //           width: 22,
-  //           height: 22,
-  //           color: Colors.grey[400],
-  //         ),
-  //         label: 'Profile',
-  //       ),
-  //     ],
-  //     currentIndex: 1, // Orders selected
-  //     onTap: (index) {
-  //       if (index == 0) {
-  //         Navigator.of(context).pushAndRemoveUntil(
-  //           MaterialPageRoute(builder: (context) => const HomePage()),
-  //           (route) => false,
-  //         );
-  //       } else if (index == 1) {
-  //         // Already on bookings page, do nothing
-  //       } else if (index == 3) {
-  //         Navigator.of(context).push(
-  //           MaterialPageRoute(
-  //             builder: (context) => const ProfilePage(),
-  //           ),
-  //         );
-  //       }
-  //     },
-  //   );
-  // }
+// Widget _buildBottomNavigationBar() {
+//   return BottomNavigationBar(
+//     type: BottomNavigationBarType.fixed,
+//     backgroundColor: Colors.white,
+//     selectedItemColor: const Color(0xFF167489),
+//     unselectedItemColor: Colors.grey[400],
+//     showSelectedLabels: false,
+//     showUnselectedLabels: false,
+//     items: [
+//       BottomNavigationBarItem(
+//         icon: Image.asset(
+//           'assets/images/icons/homeicon.png',
+//           width: 22,
+//           height: 22,
+//           color: Colors.grey[400],
+//         ),
+//         label: 'Home',
+//       ),
+//       BottomNavigationBarItem(
+//         icon: Image.asset(
+//           'assets/images/icons/copy.png',
+//           width: 22,
+//           height: 22,
+//           color: const Color(0xFF167489),
+//         ),
+//         label: 'Orders',
+//       ),
+//       BottomNavigationBarItem(
+//         icon: Image.asset(
+//           'assets/images/icons/text.png',
+//           width: 22,
+//           height: 22,
+//           color: Colors.grey[400],
+//         ),
+//         label: 'Feed',
+//       ),
+//       BottomNavigationBarItem(
+//         icon: Image.asset(
+//           'assets/images/icons/user.png',
+//           width: 22,
+//           height: 22,
+//           color: Colors.grey[400],
+//         ),
+//         label: 'Profile',
+//       ),
+//     ],
+//     currentIndex: 1, // Orders selected
+//     onTap: (index) {
+//       if (index == 0) {
+//         Navigator.of(context).pushAndRemoveUntil(
+//           MaterialPageRoute(builder: (context) => const HomePage()),
+//           (route) => false,
+//         );
+//       } else if (index == 1) {
+//         // Already on bookings page, do nothing
+//       } else if (index == 3) {
+//         Navigator.of(context).push(
+//           MaterialPageRoute(
+//             builder: (context) => const ProfilePage(),
+//           ),
+//         );
+//       }
+//     },
+//   );
+// }
 }
 
 // Custom painter for dashed line

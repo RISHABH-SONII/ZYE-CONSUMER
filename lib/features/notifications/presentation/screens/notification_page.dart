@@ -110,7 +110,7 @@ class _NotificationPageState extends State<NotificationPage> {
         child: SingleChildScrollView(
           child: Padding(
             padding:
-                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+            const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -242,40 +242,40 @@ class _NotificationCardGroup extends StatelessWidget {
             children: [
               Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     (item.iconAsset != null &&
-                            item.iconAsset!.contains('percent.png'))
+                        item.iconAsset!.contains('percent.png'))
                         ? Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF0EFFB),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Center(
-                              child: Image.asset(
-                                item.iconAsset!,
-                                width: 28,
-                                height: 28,
-                              ),
-                            ),
-                          )
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0EFFB),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Center(
+                        child: Image.asset(
+                          item.iconAsset!,
+                          width: 28,
+                          height: 28,
+                        ),
+                      ),
+                    )
                         : SizedBox(
-                            width: 60,
-                            height: 60,
-                            child: Center(
-                              child: item.iconAsset != null
-                                  ? Image.asset(
-                                      item.iconAsset!,
-                                      width: 50,
-                                      height: 50,
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          ),
+                      width: 60,
+                      height: 60,
+                      child: Center(
+                        child: item.iconAsset != null
+                            ? Image.asset(
+                          item.iconAsset!,
+                          width: 50,
+                          height: 50,
+                        )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
                     const SizedBox(width: 18),
                     Expanded(
                       child: Column(

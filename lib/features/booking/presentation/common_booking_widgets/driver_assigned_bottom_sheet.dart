@@ -36,260 +36,260 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
     final driverName = (widget.driver?.name ?? 'Your driver').toUpperCase();
     return widget.assignment == null || widget.driver == null
         ? Container(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Text(
+            'Driver details not available',
+            style: ResponsiveFonts.titleLarge(context),
+          ),
+          const SizedBox(height: 18),
+          Container(
             padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Text(
-                  'Driver details not available',
-                  style: ResponsiveFonts.titleLarge(context),
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF6F7F8),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF167489),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        AppImages.pickupLocationIcon,
-                        height: 20,
-                        width: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Pickup Location",
-                              style:
-                                  ResponsiveFonts.accentText(context).copyWith(
-                                fontWeight: FontWeight.w400,
-                                color: Colors.grey[600],
-                                fontSize: 14,
-                                // letterSpacing: 0.25
-                              ),
-                              // style: TextStyle(
-                              //   fontSize: 12,
-                              //   color: Colors.grey,
-                              // ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.pickupText,
-                              style: ResponsiveFonts.headlineSmall(context)
-                                  .copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF2D2F32),
-                                      fontSize: 16,
-                                      letterSpacing: 0.25),
-                              // style: const TextStyle(
-                              //   fontSize: 15,
-                              //   fontWeight: FontWeight.w600,
-                              // ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF6F7F8),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF167489),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        AppImages.destinationLocationIcon,
-                        height: 20,
-                        width: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Drop Location",
-                              style:
-                                  ResponsiveFonts.accentText(context).copyWith(
-                                fontWeight: FontWeight.w400,
-                                color: Colors.grey[600],
-                                fontSize: 14,
-                                // letterSpacing: 0.25
-                              ),
-                              // style: TextStyle(
-                              //   fontSize: 12,
-                              //   color: Colors.grey,
-                              // ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.destinationText,
-                              style: ResponsiveFonts.headlineSmall(context)
-                                  .copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF2D2F32),
-                                      fontSize: 16,
-                                      letterSpacing: 0.25),
-                              // style: const TextStyle(
-                              //   fontSize: 15,
-                              //   fontWeight: FontWeight.w600,
-                              // ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: widget.onTapCancel,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, -2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            "Cancel Ride",
-                            style: ResponsiveFonts.headlineSmall(context)
-                                .copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    letterSpacing: 0.25),
-                            // style: TextStyle(
-                            //   fontSize: 15,
-                            //   fontWeight: FontWeight.w600,
-                            //   color: Colors.white,
-                            // ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(
-                      width: 8,
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: widget.onTapRetry,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0993AC),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, -2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            "Retry",
-                            style: ResponsiveFonts.headlineSmall(context)
-                                .copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    letterSpacing: 0.25),
-                            // style: TextStyle(
-                            //   fontSize: 15,
-                            //   fontWeight: FontWeight.w600,
-                            //   color: Colors.white,
-                            // ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6F7F8),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFF167489),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
                 ),
               ],
             ),
-          )
+            child: Row(
+              children: [
+                Image.asset(
+                  AppImages.pickupLocationIcon,
+                  height: 20,
+                  width: 20,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Pickup Location",
+                        style:
+                        ResponsiveFonts.accentText(context).copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                          // letterSpacing: 0.25
+                        ),
+                        // style: TextStyle(
+                        //   fontSize: 12,
+                        //   color: Colors.grey,
+                        // ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.pickupText,
+                        style: ResponsiveFonts.headlineSmall(context)
+                            .copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF2D2F32),
+                            fontSize: 16,
+                            letterSpacing: 0.25),
+                        // style: const TextStyle(
+                        //   fontSize: 15,
+                        //   fontWeight: FontWeight.w600,
+                        // ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6F7F8),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFF167489),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Image.asset(
+                  AppImages.destinationLocationIcon,
+                  height: 20,
+                  width: 20,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Drop Location",
+                        style:
+                        ResponsiveFonts.accentText(context).copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                          // letterSpacing: 0.25
+                        ),
+                        // style: TextStyle(
+                        //   fontSize: 12,
+                        //   color: Colors.grey,
+                        // ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.destinationText,
+                        style: ResponsiveFonts.headlineSmall(context)
+                            .copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF2D2F32),
+                            fontSize: 16,
+                            letterSpacing: 0.25),
+                        // style: const TextStyle(
+                        //   fontSize: 15,
+                        //   fontWeight: FontWeight.w600,
+                        // ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: widget.onTapCancel,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    alignment: Alignment.center,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      "Cancel Ride",
+                      style: ResponsiveFonts.headlineSmall(context)
+                          .copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                          fontSize: 16,
+                          letterSpacing: 0.25),
+                      // style: TextStyle(
+                      //   fontSize: 15,
+                      //   fontWeight: FontWeight.w600,
+                      //   color: Colors.white,
+                      // ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(
+                width: 8,
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: widget.onTapRetry,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    alignment: Alignment.center,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0993AC),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      "Retry",
+                      style: ResponsiveFonts.headlineSmall(context)
+                          .copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                          fontSize: 16,
+                          letterSpacing: 0.25),
+                      // style: TextStyle(
+                      //   fontSize: 15,
+                      //   fontWeight: FontWeight.w600,
+                      //   color: Colors.white,
+                      // ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    )
         : Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Top texts: "Pick-up in 1 min" / "Leave now to meet ..."
-                Text(
-                  'Pick-up in 1 min',
-                  style: ResponsiveFonts.headlineMedium(context)
-                      .copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Leave now to meet $driverName',
-                  style: ResponsiveFonts.titleMedium(context).copyWith(
-                    color: Colors.grey,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Share PIN row
-                _buildShareOtp(
-                    context: context, otpDigits: widget.otp.split('')),
-
-                const SizedBox(height: 16),
-
-                // Trip details card
-                _tripDetailsCard(
-                    context, widget.pickupText, widget.destinationText),
-
-                const SizedBox(height: 12),
-
-                // Driver + car card
-                _driverCard(context: context, driver: widget.driver),
-              ],
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Top texts: "Pick-up in 1 min" / "Leave now to meet ..."
+          Text(
+            'Pick-up in 1 min',
+            style: ResponsiveFonts.headlineMedium(context)
+                .copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Leave now to meet $driverName',
+            style: ResponsiveFonts.titleMedium(context).copyWith(
+              color: Colors.grey,
+              fontWeight: FontWeight.w600,
             ),
-          );
+          ),
+
+          const SizedBox(height: 16),
+
+          // Share PIN row
+          _buildShareOtp(
+              context: context, otpDigits: widget.otp.split('')),
+
+          const SizedBox(height: 16),
+
+          // Trip details card
+          _tripDetailsCard(
+              context, widget.pickupText, widget.destinationText),
+
+          const SizedBox(height: 12),
+
+          // Driver + car card
+          _driverCard(context: context, driver: widget.driver),
+        ],
+      ),
+    );
   }
 
   Widget _buildShareOtp(
@@ -438,174 +438,174 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
           },
           child: _showTripDetails
               ? AnimatedSize(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  child: Column(
-                    key: const ValueKey("tripDetailsExpanded"),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            child: Column(
+              key: const ValueKey("tripDetailsExpanded"),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F7F8),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFF167489),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, -2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF6F7F8),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFF167489),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, -2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              AppImages.pickupLocationIcon,
-                              height: 20,
-                              width: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Pickup Location",
-                                    style: ResponsiveFonts
-                                        .accentText(
-                                        context)
-                                        .copyWith(
-                                      fontWeight:
-                                      FontWeight.w400,
-                                      color:
-                                      Colors.grey[600],
-                                      fontSize: 14,
-                                      // letterSpacing: 0.25
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    pickupText,
-                                    style: ResponsiveFonts
-                                        .headlineSmall(
-                                        context)
-                                        .copyWith(
-                                        fontWeight:
-                                        FontWeight
-                                            .w600,
-                                        color: const Color(
-                                            0xFF2D2F32),
-                                        fontSize: 16,
-                                        letterSpacing:
-                                        0.25),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                      Image.asset(
+                        AppImages.pickupLocationIcon,
+                        height: 20,
+                        width: 20,
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF6F7F8),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFF167489),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, -2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Image.asset(
-                              AppImages.destinationLocationIcon,
-                              height: 20,
-                              width: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Drop Location",
-                                    style: ResponsiveFonts
-                                        .accentText(
-                                        context)
-                                        .copyWith(
-                                      fontWeight:
-                                      FontWeight.w400,
-                                      color:
-                                      Colors.grey[600],
-                                      fontSize: 14,
-                                      // letterSpacing: 0.25
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    destinationText,
-                                    style: ResponsiveFonts
-                                        .headlineSmall(
-                                        context)
-                                        .copyWith(
-                                        fontWeight:
-                                        FontWeight
-                                            .w600,
-                                        color: const Color(
-                                            0xFF2D2F32),
-                                        fontSize: 16,
-                                        letterSpacing:
-                                        0.25),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: widget.onTapCancel,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, -2),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            "Cancel Ride",
-                            style: ResponsiveFonts
-                                .headlineSmall(context)
-                                .copyWith(
+                            Text(
+                              "Pickup Location",
+                              style: ResponsiveFonts
+                                  .accentText(
+                                  context)
+                                  .copyWith(
                                 fontWeight:
-                                FontWeight.w600,
-                                color: Colors.white,
-                                fontSize: 16,
-                                letterSpacing: 0.25),
-                          ),
+                                FontWeight.w400,
+                                color:
+                                Colors.grey[600],
+                                fontSize: 14,
+                                // letterSpacing: 0.25
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              pickupText,
+                              style: ResponsiveFonts
+                                  .headlineSmall(
+                                  context)
+                                  .copyWith(
+                                  fontWeight:
+                                  FontWeight
+                                      .w600,
+                                  color: const Color(
+                                      0xFF2D2F32),
+                                  fontSize: 16,
+                                  letterSpacing:
+                                  0.25),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                )
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F7F8),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFF167489),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, -2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        AppImages.destinationLocationIcon,
+                        height: 20,
+                        width: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Drop Location",
+                              style: ResponsiveFonts
+                                  .accentText(
+                                  context)
+                                  .copyWith(
+                                fontWeight:
+                                FontWeight.w400,
+                                color:
+                                Colors.grey[600],
+                                fontSize: 14,
+                                // letterSpacing: 0.25
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              destinationText,
+                              style: ResponsiveFonts
+                                  .headlineSmall(
+                                  context)
+                                  .copyWith(
+                                  fontWeight:
+                                  FontWeight
+                                      .w600,
+                                  color: const Color(
+                                      0xFF2D2F32),
+                                  fontSize: 16,
+                                  letterSpacing:
+                                  0.25),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: widget.onTapCancel,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    alignment: Alignment.center,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      "Cancel Ride",
+                      style: ResponsiveFonts
+                          .headlineSmall(context)
+                          .copyWith(
+                          fontWeight:
+                          FontWeight.w600,
+                          color: Colors.white,
+                          fontSize: 16,
+                          letterSpacing: 0.25),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
               : const SizedBox.shrink(),
         ),
       ],

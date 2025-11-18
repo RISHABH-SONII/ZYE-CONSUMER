@@ -24,8 +24,10 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
+
     print('SplashScreen: initState called');
     print('SplashScreen: Starting splash screen...');
+
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -63,7 +65,6 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
 
       if (token != null && token.isNotEmpty) {
-        print('Bearer Token ::: $token');
         context.go('/home');
         // Navigator.pushReplacement(
         //   context,
