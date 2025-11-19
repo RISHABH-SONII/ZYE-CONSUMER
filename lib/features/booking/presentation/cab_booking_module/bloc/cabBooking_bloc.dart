@@ -566,7 +566,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       }
       final token = await _databaseHelper.getAuthToken();
       final response = await http.get(
-        Uri.parse(ApiEndpoints.getRideStatus(rideId)),
+        Uri.parse(ApiEndpoints.getCabRideStatus(rideId)),
         headers: {
           'Authorization': "Bearer ${token.toString()}",
           'Accept': "application/json",
@@ -715,7 +715,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     try {
       final token = await _databaseHelper.getAuthToken();
       final response = await http
-          .post(Uri.parse(ApiEndpoints.cancelRide(event.rideId)), headers: {
+          .post(Uri.parse(ApiEndpoints.cancelCabRide(event.rideId)), headers: {
         'Authorization': "Bearer ${token.toString()}",
         'Accept': "application/json",
       });

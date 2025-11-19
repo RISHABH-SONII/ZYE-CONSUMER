@@ -129,44 +129,7 @@ class Helper {
     return null;
   }
 
-  static void showDateTimePicker({
-    required BuildContext context,
-    required bool isRental,
-    required CabBookingState state,
-  }) async {
 
-    final bloc = context.read<CabBookingBloc>();
-
-    final DateTime? selectedDateTime = await showScrollableDateTimePicker(
-      context: context,
-      initialDateTime: isRental
-          ? state.selectedRentalDateTime
-          : state.selectedDepartureDateTime,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-      title:
-          isRental ? AppStrings.selectDateAndTime : AppStrings.selectDeparture,
-      primaryColor: const Color(0xFF167489),
-    );
-
-    if (selectedDateTime != null) {
-      if(isRental){
-        bloc.add(
-            SelectedRentalDateTime(selectedRentalDateAndTime: selectedDateTime));
-      } else {
-        bloc.add(
-            SelectedDepartureDateTime(selectedDepartureDateAndTime: selectedDateTime));
-      }
-
-      // setState(() {
-      //   if (isRental) {
-      //     selectedRentalDateTime = selectedDateTime;
-      //   } else {
-      //     selectedDepartureDateTime = selectedDateTime;
-      //   }
-      // });
-    }
-  }
 
   static String formatLocationText(String fullAddress) {
     // Extract just the city name from the full address

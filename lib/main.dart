@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/core/constants/app_strings.dart';
+import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_bloc.dart';
+import 'package:zye/features/booking/presentation/auto_booking_module/screen/auto_booking_screen.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
 import 'core/helpers/database_helper.dart';
 import 'core/helpers/shared_preference_helper.dart';
@@ -88,6 +90,10 @@ Future<void> main() async {
           BlocProvider(
             create: (_) => CabBookingBloc(),
             child: const CabBookingScreen(),
+          ),
+          BlocProvider(
+            create: (_) => AutoBookingBloc(),
+            child: const AutoBookingScreen(),
           ),
           BlocProvider(
             create: (_) => ProfileBloc(),

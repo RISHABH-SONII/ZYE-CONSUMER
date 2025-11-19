@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zye/features/auth/presentation/screens/Otpscreen.dart';
 import 'package:zye/features/auth/presentation/screens/contact_details_screen.dart';
 import 'package:zye/features/auth/presentation/screens/contact_number_screen.dart';
-import 'package:zye/features/booking/presentation/auto_booking_screen.dart';
+import 'package:zye/features/booking/presentation/auto_booking_module/screen/auto_booking_screen.dart';
 import 'package:zye/features/dashboard/dashboard.dart';
 import 'package:zye/features/home/presentation/screens/HomePage.dart';
 import 'package:zye/features/onboarding/presentation/screens/language_selection_screen.dart';
@@ -154,8 +154,20 @@ final GoRouter router = GoRouter(
                   ),
                   GoRoute(
                     path: "/autoBooking",
-                    pageBuilder: (context, state) =>
-                        const NoTransitionPage(child: AutoBookingScreen()),
+                    pageBuilder: (context, state) {
+                      final extra = state.extra as Map<String, dynamic>?;
+                      return NoTransitionPage(
+                          child: AutoBookingScreen(
+                            rideId: extra?['rideId'],
+                            driverId: extra?['driverId'],
+                            vehicleType: extra?['vehicleType'],
+                            otp: extra?['otp'],
+                            pickupLocation: extra?['pickupLocation'],
+                            pickupAddress: extra?['pickupAddress'],
+                            dropLocation: extra?['dropLocation'],
+                            dropAddress: extra?['dropAddress'],
+                          ));
+                    },
                     routes: [
                       GoRoute(
                         path: "/payment",
@@ -172,7 +184,28 @@ final GoRouter router = GoRouter(
                         },
                       )
                     ],
-                  )
+                  ),
+                  // GoRoute(
+                  //   path: "/autoBooking",
+                  //   pageBuilder: (context, state) =>
+                  //       const NoTransitionPage(child: AutoBookingScreen()),
+                  //   routes: [
+                  //     GoRoute(
+                  //       path: "/payment",
+                  //       pageBuilder: (context, state) {
+                  //         final data = state.extra as Map<String, dynamic>?;
+                  //         return NoTransitionPage(
+                  //           child: BlocProvider(
+                  //             create: (_) => PaymentBloc(),
+                  //             child: PaymentMethodScreen(
+                  //               bookingData: data!["bookingData"],
+                  //             ),
+                  //           ),
+                  //         );
+                  //       },
+                  //     )
+                  //   ],
+                  // )
                 ]),
             GoRoute(
               path: '/notifications',

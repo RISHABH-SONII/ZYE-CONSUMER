@@ -12,8 +12,9 @@ import 'package:zye/core/core_data/booking_data.dart';
 import 'package:zye/core/helpers/recent_rides_model.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
-import 'package:zye/features/booking/presentation/common_booking_widgets/driver_assigned_bottom_sheet.dart';
-import 'package:zye/features/booking/presentation/common_booking_widgets/timed_progress_bar.dart';
+import 'package:zye/core/widgets/scrollable_datetime_picker.dart';
+import 'package:zye/features/booking/presentation/cab_booking_module/widgets/driver_assigned_bottom_sheet.dart';
+import 'package:zye/features/booking/presentation/helper/timed_progress_bar.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_bloc.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_state.dart';
@@ -369,6 +370,37 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
         );
       },
     );
+  }
+
+  static void showDateTimePicker({
+    required BuildContext context,
+    required bool isRental,
+    required CabBookingState state,
+  }) async {
+
+    final bloc = context.read<CabBookingBloc>();
+
+    final DateTime? selectedDateTime = await showScrollableDateTimePicker(
+      context: context,
+      initialDateTime: isRental
+          ? state.selectedRentalDateTime
+          : state.selectedDepartureDateTime,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      title:
+      isRental ? AppStrings.selectDateAndTime : AppStrings.selectDeparture,
+      primaryColor: const Color(0xFF167489),
+    );
+
+    if (selectedDateTime != null) {
+      if(isRental){
+        bloc.add(
+            SelectedRentalDateTime(selectedRentalDateAndTime: selectedDateTime));
+      } else {
+        bloc.add(
+            SelectedDepartureDateTime(selectedDepartureDateAndTime: selectedDateTime));
+      }
+    }
   }
 
   @override
@@ -1907,7 +1939,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           const SizedBox(height: 12),
           // Compact Date & Time Selection for Rental
           GestureDetector(
-            onTap: () => Helper.showDateTimePicker(
+            onTap: () => showDateTimePicker(
                 context: context, isRental: true, state: state),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -2008,7 +2040,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
           const SizedBox(height: 12),
           // Compact Departure Date & Time Selection for Outstation
           GestureDetector(
-            onTap: () => Helper.showDateTimePicker(
+            onTap: () => showDateTimePicker(
                 context: context, isRental: false, state: state),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -2053,7 +2085,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   }
 
   Widget _buildVehicleSelectionSection(
-      BuildContext context, CabBookingState state) {
+      BuildContext context, CabBookingState state)
+  {
     // Show only first 3 vehicles initially, or all if expanded
     List<Map<String, dynamic>> displayedVehicles = state.showAllVehicles
         ? state.fetchedVehicles
