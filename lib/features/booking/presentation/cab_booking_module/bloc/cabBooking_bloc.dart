@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zye/core/constants/api_endpoints.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
@@ -193,10 +194,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       ClearSuggestions event, Emitter<CabBookingState> emit) {
     emit(state.copyWith(suggestions: []));
   }
-
-  // Set<Marker> _removeCurrentLocation(Set<Marker> markers) {
-  //   return markers.where((m) => m.markerId.value != 'current_location').toSet();
-  // }
 
   Set<Marker> _removeCurrentLocation(Set<Marker> markers) {
     const idsToRemove = {
@@ -445,6 +442,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final pickupAddress = event.pickupAddress ?? '';
     final dropoffAddress = event.dropoffAddress ?? '';
 
+    print("Pickup drop location :: ${pickupAddress} ${dropoffAddress}");
     if (event.pickupLatLng == null &&
         event.dropoffLatLng == null &&
         pickupAddress.isEmpty &&
@@ -468,6 +466,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     try {
       final user = await _databaseHelper.getCurrentUser();
       final token = await _databaseHelper.getAuthToken();
+
+      final typeVehicle = event.selectedVehicleDetails['vehicleType'].toString()
+          .toUpperCase();
+      print("Case of vehicle type text :: $typeVehicle");
 
       final requestBody = jsonEncode(
         {
@@ -508,6 +510,13 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         final rideId = decoded['rideId'] as String;
         if (rideId.isNotEmpty) {
           await SharedPrefHelper.saveRideId(rideId);
+          final now = DateTime.now().millisecondsSinceEpoch; // EPOCH VALUE
+          await SharedPrefHelper.saveBookingTime(now);
+          print("In state format :- ${state.pickupLocation}");
+          await SharedPrefHelper.savePickupLatLng(event.pickupLatLng!);
+          await SharedPrefHelper.savePickupAddress(event.pickupAddress!);
+          await SharedPrefHelper.saveDropLatLng(event.dropoffLatLng!);
+          await SharedPrefHelper.saveDropAddress(event.dropoffAddress!);
         }
         // final initialStatus = (decoded['status'] as String?) ?? '';
 
@@ -816,6 +825,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     emit(
       state.copyWith(
         rideId: event.rideId,
+        pickupLocation: event.pickupLocation,
+        pickupText: event.pickupAddress,
+        dropLocation: event.dropLocation,
+        destinationText: event.dropAddress,
         rideFlowStatus: RideFlowStatus.searchingDriver,
         isRideBooked: true,
       ),

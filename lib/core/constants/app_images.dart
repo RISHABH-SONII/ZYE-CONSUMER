@@ -50,7 +50,6 @@ class AppImages {
   static const String pickupLocationIcon = '$icons/pickupLocation.png';
   static const String destinationLocationIcon = '$icons/destinationLocation.png';
 
-
   static const String blackIcon = '$logo/blackIcon.jpg';
   static const String blueRing = '$logo/bluering.png';
   static const String zyeLogoWhite = '$logo/zyelogowhite.png';
@@ -73,6 +72,7 @@ class AppImages {
   static const String placeholder = '$images/placeholder (2) 1.png';
   static const String sedan = '$images/sedan.png';
   static const String suv = '$images/suv.jpg';
+  static const String suv1 = '$images/suv.png';
   static const String test = '$images/test 1.png';
   static const String topBg = '$images/topbg.png';
   static const String user = '$images/user (3) 1.png';

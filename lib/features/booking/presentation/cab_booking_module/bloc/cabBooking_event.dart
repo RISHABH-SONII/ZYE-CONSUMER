@@ -188,5 +188,9 @@ class ResetBookingForm extends CabBookingEvent {}
 
 class ResumeRideStatusPolling extends CabBookingEvent {
   final String rideId;
-  ResumeRideStatusPolling(this.rideId);
+  final LatLng pickupLocation;
+  final String pickupAddress;
+  final LatLng dropLocation;
+  final String dropAddress;
+  ResumeRideStatusPolling(this.rideId,this.pickupLocation,this.pickupAddress,this.dropLocation,this.dropAddress);
 }

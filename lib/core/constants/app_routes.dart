@@ -27,18 +27,21 @@ final GoRouter router = GoRouter(
   routes: [
     GoRoute(
       path: '/splash',
-      pageBuilder: (context, state) => const NoTransitionPage(child: SplashScreen()),
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: SplashScreen()),
     ),
     GoRoute(
       path: '/onboarding',
-      pageBuilder: (context, state) => const NoTransitionPage(child: OnboardingScreen()),
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: OnboardingScreen()),
       routes: [
         GoRoute(
           path: '/language',
           pageBuilder: (context, state) => CustomTransitionPage<void>(
             transitionDuration: const Duration(milliseconds: 500),
             child: const LanguageSelectionScreen(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
               return SlideTransition(
                 position: Tween<Offset>(
                   begin: const Offset(1.0, 0.0),
@@ -99,7 +102,8 @@ final GoRouter router = GoRouter(
           pageBuilder: (context, state) => CustomTransitionPage<void>(
             transitionDuration: const Duration(milliseconds: 1000),
             child: const HomePage(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
               return FadeTransition(
                 opacity: animation,
                 child: child,
@@ -109,7 +113,8 @@ final GoRouter router = GoRouter(
           routes: [
             GoRoute(
                 path: '/travels',
-                pageBuilder: (context, state) => const CustomTransitionPage<void>(
+                pageBuilder: (context, state) =>
+                    const CustomTransitionPage<void>(
                       child: TravelsPage(),
                       transitionsBuilder: _slideFromRight,
                     ),
@@ -124,6 +129,10 @@ final GoRouter router = GoRouter(
                         driverId: extra?['driverId'],
                         vehicleType: extra?['vehicleType'],
                         otp: extra?['otp'],
+                        pickupLocation: extra?['pickupLocation'],
+                        pickupAddress: extra?['pickupAddress'],
+                        dropLocation: extra?['dropLocation'],
+                        dropAddress: extra?['dropAddress'],
                       ));
                     },
                     routes: [
@@ -178,7 +187,8 @@ final GoRouter router = GoRouter(
         /// BOOKINGS TAB
         GoRoute(
           path: '/bookings',
-          pageBuilder: (context, state) => const NoTransitionPage(child: BookingsPage()),
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: BookingsPage()),
         ),
 
         /// FEED TAB
@@ -193,11 +203,13 @@ final GoRouter router = GoRouter(
         /// PROFILE TAB
         GoRoute(
             path: '/profile',
-            pageBuilder: (context, state) => const NoTransitionPage(child: ProfilePage()),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ProfilePage()),
             routes: [
               GoRoute(
                   path: '/savedAddressesScreen',
-                  pageBuilder: (context, state) => const CustomTransitionPage<void>(
+                  pageBuilder: (context, state) =>
+                      const CustomTransitionPage<void>(
                         child: SavedAddressesScreen(),
                         transitionsBuilder: _slideFromRight,
                       ),
