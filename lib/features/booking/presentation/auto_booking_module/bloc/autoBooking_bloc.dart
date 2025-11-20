@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zye/core/constants/api_endpoints.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_event.dart';
@@ -13,7 +12,7 @@ import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoB
 import 'package:zye/features/booking/presentation/auto_booking_module/model/assignment_model_auto.dart';
 import 'package:zye/features/booking/presentation/helper/helper.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:flutter/services.dart';
 import '../../../../../core/helpers/shared_preference_helper.dart';
 
 class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
@@ -419,6 +418,7 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
   void _onSelectedVehicle(
       SelectedVehicle event, Emitter<AutoBookingState> emit) {
     emit(state.copyWith(selectedVehicle: event.selectedVehicle));
+    HapticFeedback.vibrate();
   }
 
   void _onSetShowAllVehicleFlag(
@@ -439,7 +439,8 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
     final pickupAddress = event.pickupAddress ?? '';
     final dropoffAddress = event.dropoffAddress ?? '';
 
-    print("Pickup drop location :: ${pickupAddress} ${dropoffAddress}");
+    print("Pickup Drop Address : ${pickupAddress} _ ${dropoffAddress}");
+
     if (event.pickupLatLng == null &&
         event.dropoffLatLng == null &&
         pickupAddress.isEmpty &&
@@ -505,6 +506,8 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         final rideId = decoded['rideId'] as String;
         if (rideId.isNotEmpty) {
+          await SharedPrefHelper.clearAutoBookingTime();
+          await SharedPrefHelper.clearAutoRideId();
           await SharedPrefHelper.saveAutoRideId(rideId);
           final now = DateTime.now().millisecondsSinceEpoch; // EPOCH VALUE
           await SharedPrefHelper.saveAutoBookingTime(now);
@@ -722,6 +725,8 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
       if (response.statusCode == 200 &&
           decodedResponse['status'] == 'Ride cancelled successfully') {
         print('${decodedResponse['status']}');
+        await SharedPrefHelper.clearAutoBookingTime();
+        await SharedPrefHelper.clearAutoRideId();
         emit(
           state.copyWith(
             rideFlowStatus: RideFlowStatus.idle,

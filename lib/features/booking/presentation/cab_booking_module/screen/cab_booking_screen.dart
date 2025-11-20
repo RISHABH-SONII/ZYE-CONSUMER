@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/constants/app_strings.dart';
-import 'package:zye/core/core_data/booking_data.dart';
 import 'package:zye/core/helpers/recent_rides_model.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
@@ -74,25 +73,136 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
   bool _showTripDetails = true;
   List<RecentRide> _recentRides = [];
 
+  int? _elapsedBookingTime;
+
   @override
   void initState() {
     super.initState();
     bloc = context.read<CabBookingBloc>();
-    if (widget.rideId != null && widget.pickupLocation != null && widget.pickupAddress != null && widget.dropLocation != null && widget.dropAddress != null) {
-      debugPrint("📱 Opening cab booking with ride ID: ${widget.rideId}");
-      bloc.add(LoadInitialBookingData());
-      bloc.add(ResumeRideStatusPolling(widget.rideId!,widget.pickupLocation!,widget.pickupAddress!,widget.dropLocation!,widget.dropAddress!));
-    } else {
-      bloc.add(LoadInitialBookingData());
-      _resumeRideStatusIfNeeded();
-    }
-    // bloc.add(LoadInitialBookingData());
+    _loadElapsedBookingTime();
+
+    // if (widget.rideId != null && widget.pickupLocation != null && widget.pickupAddress != null && widget.dropLocation != null && widget.dropAddress != null) {
+    //   debugPrint("📱 Opening cab booking with ride ID: ${widget.rideId}");
+    //   bloc.add(LoadInitialBookingData());
+    //   bloc.add(ResumeRideStatusPolling(widget.rideId!,widget.pickupLocation!,widget.pickupAddress!,widget.dropLocation!,widget.dropAddress!));
+    // } else {
+    //   bloc.add(LoadInitialBookingData());
+    //   _resumeRideStatusIfNeeded();
+    // }
     _pickupLocationFocus.addListener(_onFocusChange);
     _destinationFocus.addListener(_onFocusChange);
     _stopLocationFocus.addListener(_onFocusChange);
     _draggableScrollableController = DraggableScrollableController();
     loadRecentRides();
-    //_resumeRideStatusIfNeeded();
+    _initializeBookingState();
+  }
+
+  Future<void> _initializeBookingState() async {
+    // 1️⃣ CASE: Opened from notification
+    if (widget.rideId != null &&
+        widget.pickupLocation != null &&
+        widget.pickupAddress != null &&
+        widget.dropLocation != null &&
+        widget.dropAddress != null) {
+      debugPrint("📱 Opening from notification rideId=${widget.rideId}");
+
+      bloc.add(
+        ResumeRideStatusPolling(
+          widget.rideId!,
+          widget.pickupLocation!,
+          widget.pickupAddress!,
+          widget.dropLocation!,
+          widget.dropAddress!,
+        ),
+      );
+
+      final routeResult = await Helper.buildRoutePolyline(
+        widget.pickupLocation!,
+        widget.dropLocation!,
+      );
+
+      final bounds = Helper.createBoundsFromLatLng(
+        widget.pickupLocation!,
+        widget.dropLocation!,
+      );
+
+      final controller = bloc.state.mapController;
+
+      if (controller != null) {
+        await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+        controller.animateCamera(
+          CameraUpdate.newLatLngBounds(bounds, 90), // padding around edges
+        );
+      }
+
+      bloc.emit(
+        bloc.state.copyWith(
+          markers: routeResult.markers,
+          polylines: routeResult.polylines,
+        ),
+      );
+
+      return;
+    }
+
+    // 2️⃣ CASE: Restore from saved preferences
+    final rideId = await SharedPrefHelper.getRideId();
+    final pickupLocation = await SharedPrefHelper.getPickupLatLng();
+    final pickupAddress = await SharedPrefHelper.getPickupAddress();
+    final dropLocation = await SharedPrefHelper.getDropLatLng();
+    final dropAddress = await SharedPrefHelper.getDropAddress();
+
+    if (rideId != null &&
+        rideId.isNotEmpty &&
+        pickupLocation != null &&
+        dropLocation != null &&
+        (pickupAddress?.isNotEmpty ?? false) &&
+        (dropAddress?.isNotEmpty ?? false)) {
+      debugPrint("🚕 Resuming ride from preferences: $rideId");
+
+      bloc.add(
+        ResumeRideStatusPolling(
+          rideId,
+          pickupLocation,
+          pickupAddress!,
+          dropLocation,
+          dropAddress!,
+        ),
+      );
+
+      // Draw route
+      final routeResult = await Helper.buildRoutePolyline(
+        pickupLocation,
+        dropLocation,
+      );
+
+      final bounds = Helper.createBoundsFromLatLng(
+        pickupLocation,
+        dropLocation,
+      );
+
+      final controller = bloc.state.mapController;
+
+      if (controller != null) {
+        await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+        controller.animateCamera(
+          CameraUpdate.newLatLngBounds(bounds, 90), // padding around edges
+        );
+      }
+
+      bloc.emit(
+        bloc.state.copyWith(
+          markers: routeResult.markers,
+          polylines: routeResult.polylines,
+        ),
+      );
+
+      return;
+    }
+
+    // 3️⃣ CASE: Fresh session — load GPS location
+    debugPrint("🧭 Fresh booking screen — loading current location...");
+    bloc.add(LoadInitialBookingData());
   }
 
   Future<void> _resumeRideStatusIfNeeded() async {
@@ -104,6 +214,16 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     print("Ride Id : $rideId");
     if (rideId != null && rideId.isNotEmpty && pickupLocation != null && dropLocation != null && pickupAddress!.isNotEmpty && dropAddress!.isNotEmpty) {
       bloc.add(ResumeRideStatusPolling(rideId,pickupLocation,pickupAddress,dropLocation,dropAddress));
+    }
+  }
+
+  Future<void> _loadElapsedBookingTime() async {
+    final bookingStart = await SharedPrefHelper.getBookingTimeEpoch();
+    if (bookingStart != null) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      setState(() {
+        _elapsedBookingTime = now - bookingStart;
+      });
     }
   }
 
@@ -413,6 +533,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     _pickupLocationFocus.dispose();
     _destinationFocus.dispose();
     _stopLocationFocus.dispose();
+    _elapsedBookingTime = 0;
     super.dispose();
   }
 
@@ -804,31 +925,72 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: GestureDetector(
-                                    onTap: () {
+                                    onTap: () async {
                                       if (_showTripDetails == true) {
                                         setState(() {
                                           _showTripDetails = !_showTripDetails;
                                         });
                                       }
-                                      context.read<CabBookingBloc>().add(
-                                            AttemptBooking(
-                                              isRideBooked: false,
-                                              selectedVehicleDetails: {
-                                                "vehicleType":
-                                                    state.selectedVehicle,
-                                                "ac": true,
-                                                // or read from fetchedVehicles
-                                              },
-                                              pickupLatLng:
-                                                  state.pickupLocation,
-                                              pickupAddress: state.pickupText,
-                                              stopLatLng: state.stopLocation,
-                                              stopAddress: state.stopText,
-                                              dropoffLatLng: state.dropLocation,
-                                              dropoffAddress:
-                                                  state.destinationText,
-                                            ),
-                                          );
+                                      if(state.pickupLocation == null || state.dropLocation == null) {
+                                        final drop = await SharedPrefHelper.getDropLatLng();
+                                        final pickup = await SharedPrefHelper.getPickupLatLng();
+                                        final dropAddress = await SharedPrefHelper.getDropAddress();
+                                        final pickupAddress =
+                                            await SharedPrefHelper.getPickupAddress();
+                                        context.read<CabBookingBloc>().add(
+                                          AttemptBooking(
+                                            isRideBooked: false,
+                                            selectedVehicleDetails: {
+                                              "vehicleType": state.selectedVehicle,
+                                              "ac": true,
+                                              // or read from fetchedVehicles
+                                            },
+                                            pickupLatLng: pickup,
+                                            pickupAddress: pickupAddress,
+                                            stopLatLng: state.stopLocation,
+                                            stopAddress: state.stopText,
+                                            dropoffLatLng: drop,
+                                            dropoffAddress: dropAddress,
+                                          ),
+                                        );
+                                      } else {
+                                        context.read<CabBookingBloc>().add(
+                                          AttemptBooking(
+                                            isRideBooked: false,
+                                            selectedVehicleDetails: {
+                                              "vehicleType": state.selectedVehicle,
+                                              "ac": true,
+                                              // or read from fetchedVehicles
+                                            },
+                                            pickupLatLng: state.pickupLocation,
+                                            pickupAddress: state.pickupText,
+                                            stopLatLng: state.stopLocation,
+                                            stopAddress: state.stopText,
+                                            dropoffLatLng: state.dropLocation,
+                                            dropoffAddress: state.destinationText,
+                                          ),
+                                        );
+                                      }
+
+                                      // context.read<CabBookingBloc>().add(
+                                      //   AttemptBooking(
+                                      //     isRideBooked: false,
+                                      //     selectedVehicleDetails: {
+                                      //       "vehicleType":
+                                      //       state.selectedVehicle,
+                                      //       "ac": true,
+                                      //       // or read from fetchedVehicles
+                                      //     },
+                                      //     pickupLatLng:
+                                      //     state.pickupLocation,
+                                      //     pickupAddress: state.pickupText,
+                                      //     stopLatLng: state.stopLocation,
+                                      //     stopAddress: state.stopText,
+                                      //     dropoffLatLng: state.dropLocation,
+                                      //     dropoffAddress:
+                                      //     state.destinationText,
+                                      //   ),
+                                      // );
                                     },
                                     child: Container(
                                       alignment: Alignment.center,
@@ -2784,6 +2946,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                               );
 
                               await SharedPrefHelper.saveRide(ride);
+                              _loadElapsedBookingTime();
                               bloc.add(
                                 AttemptBooking(
                                   isRideBooked: true,
@@ -2834,6 +2997,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
 
   Widget _buildProgressBarBottomSheet(
       BuildContext context, CabBookingState state) {
+    _loadElapsedBookingTime();
     return DraggableScrollableSheet(
       snap: true,
       initialChildSize: 0.28,
@@ -2902,6 +3066,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
 
                             TimedProgressBar(
                               duration: const Duration(seconds: 180),
+                              startOffset: _elapsedBookingTime != null
+                                  ? Duration(milliseconds: _elapsedBookingTime!)
+                                  : Duration.zero,
                               color: const Color(0xFF167489),
                               backgroundColor: Colors.grey[300]!,
                               height: 5,

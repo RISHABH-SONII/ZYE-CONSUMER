@@ -5,6 +5,7 @@ class TimedProgressBar extends StatefulWidget {
   final Color color;
   final Color backgroundColor;
   final double height;
+  final Duration? startOffset;
 
   const TimedProgressBar({
     super.key,
@@ -12,6 +13,7 @@ class TimedProgressBar extends StatefulWidget {
     this.color = const Color(0xFF167489),
     this.backgroundColor = const Color(0xFFE0E0E0),
     this.height = 5,
+    this.startOffset,
   });
 
   @override
@@ -28,7 +30,14 @@ class _TimedProgressBarState extends State<TimedProgressBar>
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
-    )..forward(); // auto-start
+    );
+
+    if (widget.startOffset != null) {
+      final elapsedFraction = widget.startOffset!.inMilliseconds / widget.duration.inMilliseconds;
+      _controller.value = elapsedFraction.clamp(0.0, 1.0);
+    }
+
+    _controller.forward(from: _controller.value);
   }
 
   @override

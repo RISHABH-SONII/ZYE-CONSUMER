@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zye/core/constants/api_endpoints.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
@@ -422,6 +422,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   void _onSelectedVehicle(
       SelectedVehicle event, Emitter<CabBookingState> emit) {
     emit(state.copyWith(selectedVehicle: event.selectedVehicle));
+    HapticFeedback.vibrate();
   }
 
   void _onSetShowAllVehicleFlag(
@@ -442,7 +443,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final pickupAddress = event.pickupAddress ?? '';
     final dropoffAddress = event.dropoffAddress ?? '';
 
-    print("Pickup drop location :: ${pickupAddress} ${dropoffAddress}");
+    print("Pickup Drop Address :: ${pickupAddress} _ ${dropoffAddress}");
+
     if (event.pickupLatLng == null &&
         event.dropoffLatLng == null &&
         pickupAddress.isEmpty &&
@@ -509,6 +511,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         final rideId = decoded['rideId'] as String;
         if (rideId.isNotEmpty) {
+          await SharedPrefHelper.clearBookingTime();
+          await SharedPrefHelper.clearRideId();
           await SharedPrefHelper.saveRideId(rideId);
           final now = DateTime.now().millisecondsSinceEpoch; // EPOCH VALUE
           await SharedPrefHelper.saveBookingTime(now);
@@ -725,6 +729,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       if (response.statusCode == 200 &&
           decodedResponse['status'] == 'Ride cancelled successfully') {
         print('${decodedResponse['status']}');
+        await SharedPrefHelper.clearBookingTime();
+        await SharedPrefHelper.clearRideId();
         emit(
           state.copyWith(
             rideFlowStatus: RideFlowStatus.idle,

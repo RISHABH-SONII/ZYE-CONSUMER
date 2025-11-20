@@ -230,4 +230,36 @@ class SharedPrefHelper {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(autoDropAddress);
   }
+
+  static Future<void> clearBookingTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(cabBookTimeStamp);
+  }
+
+  static Future<void> clearRideId() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(cabRideId);
+    await prefs.remove(cabPickupLat);
+    await prefs.remove(cabPickupLng);
+    await prefs.remove(cabDropLat);
+    await prefs.remove(cabDropLng);
+    await prefs.remove(cabPickupAddress);
+    await prefs.remove(cabDropAddress);
+  }
+
+  static Future<void> clearAutoBookingTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(autoBookTimeStamp);
+  }
+
+  static Future<void> clearAutoRideId() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(autoRideId);
+    await prefs.remove(autoPickupLat);
+    await prefs.remove(autoPickupLng);
+    await prefs.remove(autoDropLat);
+    await prefs.remove(autoDropLng);
+    await prefs.remove(autoPickupAddress);
+    await prefs.remove(autoDropAddress);
+  }
 }
