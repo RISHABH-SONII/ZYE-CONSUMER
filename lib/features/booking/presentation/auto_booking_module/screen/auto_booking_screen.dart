@@ -107,7 +107,9 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
         widget.pickupLocation != null &&
         widget.pickupAddress != null &&
         widget.dropLocation != null &&
-        widget.dropAddress != null) {
+        widget.dropAddress != null &&
+        widget.vehicleType != null
+    ) {
       debugPrint("📱 Opening from notification rideId=${widget.rideId}");
 
       bloc.add(
@@ -117,6 +119,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
           widget.pickupAddress!,
           widget.dropLocation!,
           widget.dropAddress!,
+          widget.vehicleType!,
         ),
       );
 
@@ -155,11 +158,13 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     final pickupAddress = await SharedPrefHelper.getAutoPickupAddress();
     final dropLocation = await SharedPrefHelper.getAutoDropLatLng();
     final dropAddress = await SharedPrefHelper.getAutoDropAddress();
+    final selectedVehicle = await SharedPrefHelper.getSelectedAutoVehicle();
 
     if (rideId != null &&
         rideId.isNotEmpty &&
         pickupLocation != null &&
         dropLocation != null &&
+        selectedVehicle != null &&
         (pickupAddress?.isNotEmpty ?? false) &&
         (dropAddress?.isNotEmpty ?? false)) {
       debugPrint("🚕 Resuming ride from preferences: $rideId");
@@ -171,6 +176,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
           pickupAddress!,
           dropLocation,
           dropAddress!,
+          selectedVehicle,
         ),
       );
 
@@ -209,23 +215,23 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     bloc.add(LoadInitialBookingData());
   }
 
-  Future<void> _resumeRideStatusIfNeeded() async {
-    final rideId = await SharedPrefHelper.getAutoRideId();
-    final pickupLocation = await SharedPrefHelper.getAutoPickupLatLng();
-    final pickupAddress = await SharedPrefHelper.getAutoPickupAddress();
-    final dropLocation = await SharedPrefHelper.getAutoDropLatLng();
-    final dropAddress = await SharedPrefHelper.getAutoDropAddress();
-    print("Ride Id : $rideId");
-    if (rideId != null &&
-        rideId.isNotEmpty &&
-        pickupLocation != null &&
-        dropLocation != null &&
-        pickupAddress!.isNotEmpty &&
-        dropAddress!.isNotEmpty) {
-      bloc.add(ResumeRideStatusPolling(
-          rideId, pickupLocation, pickupAddress, dropLocation, dropAddress));
-    }
-  }
+  // Future<void> _resumeRideStatusIfNeeded() async {
+  //   final rideId = await SharedPrefHelper.getAutoRideId();
+  //   final pickupLocation = await SharedPrefHelper.getAutoPickupLatLng();
+  //   final pickupAddress = await SharedPrefHelper.getAutoPickupAddress();
+  //   final dropLocation = await SharedPrefHelper.getAutoDropLatLng();
+  //   final dropAddress = await SharedPrefHelper.getAutoDropAddress();
+  //   print("Ride Id : $rideId");
+  //   if (rideId != null &&
+  //       rideId.isNotEmpty &&
+  //       pickupLocation != null &&
+  //       dropLocation != null &&
+  //       pickupAddress!.isNotEmpty &&
+  //       dropAddress!.isNotEmpty) {
+  //     bloc.add(ResumeRideStatusPolling(
+  //         rideId, pickupLocation, pickupAddress, dropLocation, dropAddress));
+  //   }
+  // }
 
   Future<void> _loadElapsedBookingTime() async {
     final bookingStart = await SharedPrefHelper.getAutoBookingTimeEpoch();
@@ -553,28 +559,28 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       resizeToAvoidBottomInset: false,
       body: BlocConsumer<AutoBookingBloc, AutoBookingState>(
         listener: (context, state) {
-          if (state.rideFlowStatus == RideFlowStatus.driverAssigned) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Ride Booked Successfully")),
-            );
-          }
-          if (state.rideFlowStatus == RideFlowStatus.noDriversFound) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("No Drivers Found, Try Again")),
-            );
-          }
-
-          if (state.rideFlowStatus == RideFlowStatus.failed) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage.toString())),
-            );
-          }
-
-          if (state.status == AutoBookingStatus.error) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage ?? 'Unknown error')),
-            );
-          }
+          // if (state.rideFlowStatus == RideFlowStatus.driverAssigned) {
+          //   ScaffoldMessenger.of(context).showSnackBar(
+          //     const SnackBar(content: Text("Ride Booked Successfully")),
+          //   );
+          // }
+          // if (state.rideFlowStatus == RideFlowStatus.noDriversFound) {
+          //   ScaffoldMessenger.of(context).showSnackBar(
+          //     const SnackBar(content: Text("No Drivers Found, Try Again")),
+          //   );
+          // }
+          //
+          // if (state.rideFlowStatus == RideFlowStatus.failed) {
+          //   ScaffoldMessenger.of(context).showSnackBar(
+          //     SnackBar(content: Text(state.errorMessage.toString())),
+          //   );
+          // }
+          //
+          // if (state.status == AutoBookingStatus.error) {
+          //   ScaffoldMessenger.of(context).showSnackBar(
+          //     SnackBar(content: Text(state.errorMessage ?? 'Unknown error')),
+          //   );
+          // }
 
           // if (state.isRideCancelled == true) {
           //   ScaffoldMessenger.of(context).showSnackBar(
@@ -588,6 +594,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               TextPosition(offset: _pickupController.text.length),
             );
           }
+
 
           if (_destinationController.text != state.destinationText) {
             _destinationController.text = state.destinationText;
@@ -940,60 +947,20 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                           _showTripDetails = !_showTripDetails;
                                         });
                                       }
-
-                                      if(state.pickupLocation == null || state.dropLocation == null) {
-                                        final drop = await SharedPrefHelper.getAutoDropLatLng();
-                                        final pickup = await SharedPrefHelper.getAutoPickupLatLng();
-                                        final dropAddress = await SharedPrefHelper.getAutoDropAddress();
-                                        final pickupAddress = await SharedPrefHelper.getAutoPickupAddress();
-
-                                        context.read<AutoBookingBloc>().add(
-                                          AttemptBooking(
-                                            isRideBooked: false,
-                                            selectedVehicleDetails: {
-                                              "vehicleType": state.selectedVehicle,
-                                            },
-                                            pickupLatLng: pickup,
-                                            pickupAddress: pickupAddress,
-                                            stopLatLng: state.stopLocation,
-                                            stopAddress: state.stopText,
-                                            dropoffLatLng: drop,
-                                            dropoffAddress: dropAddress,
-                                          ),
-                                        );
-                                      } else {
-                                        context.read<AutoBookingBloc>().add(
-                                          AttemptBooking(
-                                            isRideBooked: false,
-                                            selectedVehicleDetails: {
-                                              "vehicleType": state.selectedVehicle,
-                                            },
-                                            pickupLatLng: state.pickupLocation,
-                                            pickupAddress: state.pickupText,
-                                            stopLatLng: state.stopLocation,
-                                            stopAddress: state.stopText,
-                                            dropoffLatLng: state.dropLocation,
-                                            dropoffAddress: state.destinationText,
-                                          ),
-                                        );
-                                      }
-                                      // context.read<AutoBookingBloc>().add(
-                                      //       AttemptBooking(
-                                      //         isRideBooked: false,
-                                      //         selectedVehicleDetails: {
-                                      //           "vehicleType":
-                                      //               state.selectedVehicle,
-                                      //         },
-                                      //         pickupLatLng:
-                                      //             state.pickupLocation,
-                                      //         pickupAddress: state.pickupText,
-                                      //         stopLatLng: state.stopLocation,
-                                      //         stopAddress: state.stopText,
-                                      //         dropoffLatLng: state.dropLocation,
-                                      //         dropoffAddress:
-                                      //             state.destinationText,
-                                      //       ),
-                                      //     );
+                                      context.read<AutoBookingBloc>().add(
+                                        AttemptBooking(
+                                          isRideBooked: false,
+                                          selectedVehicleDetails: {
+                                            "vehicleType": state.selectedVehicle,
+                                          },
+                                          pickupLatLng: state.pickupLocation,
+                                          pickupAddress: state.pickupText,
+                                          stopLatLng: state.stopLocation,
+                                          stopAddress: state.stopText,
+                                          dropoffLatLng: state.dropLocation,
+                                          dropoffAddress: state.destinationText,
+                                        ),
+                                      );
                                     },
                                     child: Container(
                                       alignment: Alignment.center,

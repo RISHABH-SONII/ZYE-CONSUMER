@@ -516,6 +516,7 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
           await SharedPrefHelper.saveAutoPickupAddress(event.pickupAddress!);
           await SharedPrefHelper.saveAutoDropLatLng(event.dropoffLatLng!);
           await SharedPrefHelper.saveAutoDropAddress(event.dropoffAddress!);
+          await SharedPrefHelper.saveSelectedAutoVehicle(event.selectedVehicleDetails["vehicleType"]!.toString());
         }
         // final initialStatus = (decoded['status'] as String?) ?? '';
 
@@ -727,17 +728,8 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
         print('${decodedResponse['status']}');
         await SharedPrefHelper.clearAutoBookingTime();
         await SharedPrefHelper.clearAutoRideId();
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.idle,
-            rideId: '',
-            rideStatusPollAttempts: 0,
-            isRideBooked: false,
-            errorMessage: null,
-            selectedVehicle: '',
-            isRideCancelled: true,
-          ),
-        );
+        emit(AutoBookingState.initial());
+        add(LoadInitialBookingData());
       }
     } catch (e) {
       print("Failed to cancel auto ride request, Error: ${e.toString()}");
@@ -828,6 +820,7 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
         destinationText: event.dropAddress,
         rideFlowStatus: RideFlowStatus.searchingDriver,
         isRideBooked: true,
+        selectedVehicle: event.selectedVehicle,
       ),
     );
 

@@ -192,5 +192,6 @@ class ResumeRideStatusPolling extends CabBookingEvent {
   final String pickupAddress;
   final LatLng dropLocation;
   final String dropAddress;
-  ResumeRideStatusPolling(this.rideId,this.pickupLocation,this.pickupAddress,this.dropLocation,this.dropAddress);
+  final String selectedVehicle;
+  ResumeRideStatusPolling(this.rideId,this.pickupLocation,this.pickupAddress,this.dropLocation,this.dropAddress,this.selectedVehicle);
 }

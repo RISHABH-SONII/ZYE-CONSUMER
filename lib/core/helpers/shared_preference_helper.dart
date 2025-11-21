@@ -20,6 +20,9 @@ class SharedPrefHelper {
   static const cabPickupAddress = "cabPickupAddress";
   static const cabDropAddress = "cabDropAddress";
 
+  static const selectedCab = "selectedCab";
+  static const selectedAuto = "selectedAuto";
+
   static const autoPickupLat = "autoPickupLat";
   static const autoPickupLng = "autoPickupLng";
   static const autoDropLat = "autoDropLat";
@@ -206,6 +209,26 @@ class SharedPrefHelper {
   static Future<String?> getAutoPickupAddress() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(autoPickupAddress);
+  }
+
+  static Future<void> saveSelectedVehicle(String vehicleType) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(selectedCab, vehicleType);
+  }
+
+  static Future<String?> getSelectedVehicle() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(selectedCab);
+  }
+
+  static Future<void> saveSelectedAutoVehicle(String vehicleType) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(selectedAuto, vehicleType);
+  }
+
+  static Future<String?> getSelectedAutoVehicle() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(selectedAuto);
   }
 
   // -----------------------------

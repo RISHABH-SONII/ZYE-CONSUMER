@@ -22,8 +22,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   CabBookingBloc() : super(CabBookingState.initial()) {
     on<LoadInitialBookingData>(_onLoadInitialBookingData);
     on<ToggleStop>(_onToggleStop);
-    // on<PickupLocationSelected>(_onPickupLocationSelected);
-    // on<DestinationLocationSelected>(_onDestinationLocationSelected);
     on<UpdateMapController>(_onUpdateMapController);
     on<PickupTextChanged>(_onPickupTextChanged);
     on<StopTextChanged>(_onStopTextChanged);
@@ -48,7 +46,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     on<ExchangeLocations>(_onExchangeLocations);
     on<RideSearchCancelled>(_onRideSearchCancelled);
     on<ResumeRideStatusPolling>(_onResumeRideStatusPolling);
-
   }
 
   Future<void> _onLoadInitialBookingData(
@@ -172,6 +169,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       DestinationTextChanged event, Emitter<CabBookingState> emit) {
     emit(state.copyWith(destinationText: event.value));
   }
+
   Completer<List<Map<String, dynamic>>>? suggestionsCompleter;
 
   void _onFetchLocationSuggestions(
@@ -202,7 +200,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       'route_end',
     };
 
-    return markers.where((m) => !idsToRemove.contains(m.markerId.value)).toSet();
+    return markers
+        .where((m) => !idsToRemove.contains(m.markerId.value))
+        .toSet();
   }
 
   void _onLocationSuggestionSelected(
@@ -469,8 +469,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       final user = await _databaseHelper.getCurrentUser();
       final token = await _databaseHelper.getAuthToken();
 
-      final typeVehicle = event.selectedVehicleDetails['vehicleType'].toString()
-          .toUpperCase();
+      final typeVehicle =
+          event.selectedVehicleDetails['vehicleType'].toString().toUpperCase();
       print("Case of vehicle type text :: $typeVehicle");
 
       final requestBody = jsonEncode(
@@ -521,6 +521,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           await SharedPrefHelper.savePickupAddress(event.pickupAddress!);
           await SharedPrefHelper.saveDropLatLng(event.dropoffLatLng!);
           await SharedPrefHelper.saveDropAddress(event.dropoffAddress!);
+          await SharedPrefHelper.saveSelectedVehicle(
+              event.selectedVehicleDetails["vehicleType"]!.toString());
         }
         // final initialStatus = (decoded['status'] as String?) ?? '';
 
@@ -609,8 +611,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           );
           await Future.delayed(interval);
           continue;
-        }
-        else if (status == 'EXPIRED') {
+        } else if (status == 'EXPIRED') {
           print("Ride status expired (string response)");
           emit(
             state.copyWith(
@@ -620,8 +621,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
             ),
           );
           return; // stop polling
-        }
-        else {
+        } else {
           // Unknown string, treat as failure for now
           emit(
             state.copyWith(
@@ -731,23 +731,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         print('${decodedResponse['status']}');
         await SharedPrefHelper.clearBookingTime();
         await SharedPrefHelper.clearRideId();
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.idle,
-            rideId: '',
-            rideStatusPollAttempts: 0,
-            isRideBooked: false,
-            errorMessage: null,
-            selectedVehicle: '',
-            isRideCancelled: true,
-            // pickupLocation: null,
-            // pickupText: '',
-            // dropLocation: null,
-            // destinationText: '',
-            // marker ,
-            // polylines:
-          ),
-        );
+        emit(CabBookingState.initial());
+        add(LoadInitialBookingData());
       }
     } catch (e) {
       print("Failed to cancel ride request, Error: ${e.toString()}");
@@ -778,11 +763,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
   void _onExchangeLocations(
       ExchangeLocations event, Emitter<CabBookingState> emit) async {
-
     // Generate new polyline for the swapped locations
     final routeResult = await Helper.buildRoutePolyline(
       event.dropoffLatLng, // New pickup becomes old dropoff
-      event.pickupLatLng,  // New dropoff becomes old pickup
+      event.pickupLatLng, // New dropoff becomes old pickup
     );
 
     // Zoom camera to fit the new polyline
@@ -794,7 +778,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final controller = state.mapController;
 
     if (controller != null) {
-      await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+      await Future.delayed(
+          const Duration(milliseconds: 200)); // Wait for map to render polyline
       controller.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, 70), // padding around edges
       );
@@ -809,7 +794,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           ..._removeCurrentLocation(state.markers),
           ...routeResult.markers, // add start + end markers from new route
         },
-        polylines: routeResult.polylines, // update with new polyline
+        polylines: routeResult.polylines,
+        // update with new polyline
         isSwapped: !event.isSwapped));
   }
 
@@ -819,9 +805,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   Future<void> _onResumeRideStatusPolling(
-      ResumeRideStatusPolling event,
-      Emitter<CabBookingState> emit,
-      ) async {
+    ResumeRideStatusPolling event,
+    Emitter<CabBookingState> emit,
+  ) async {
     if (event.rideId.isEmpty) {
       print("⚠️ No rideId found, skipping polling");
       return;
@@ -837,10 +823,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         destinationText: event.dropAddress,
         rideFlowStatus: RideFlowStatus.searchingDriver,
         isRideBooked: true,
+        selectedVehicle: event.selectedVehicle,
       ),
     );
 
     await pollRideStatus(event.rideId, emit);
   }
-
 }
