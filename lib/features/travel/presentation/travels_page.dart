@@ -216,8 +216,8 @@ class _TravelsPageState extends State<TravelsPage>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildNavButton(AppStrings.bestDeals, true),
-                    _buildNavButton(AppStrings.offers, false),
+                    _buildNavButton(AppStrings.bestDeals, true,),
+                    _buildNavButton(AppStrings.offers, false,),
                     _buildNavButton(AppStrings.support, false),
                     _buildNavButton(AppStrings.rewards, false),
                   ],
@@ -298,11 +298,16 @@ class _TravelsPageState extends State<TravelsPage>
           width: 1.5,
         ),
       ),
-      child: Text(
-        text,
-        style: ResponsiveFonts.bodySmall(context).copyWith(
-          color: isSelected ? const Color(0xFF056460) : Colors.grey[800],
-          fontWeight: FontWeight.w600,
+      child: InkWell(
+        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Coming Soon')),
+        ),
+        child: Text(
+          text,
+          style: ResponsiveFonts.bodySmall(context).copyWith(
+            color: isSelected ? const Color(0xFF056460) : Colors.grey[800],
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -322,11 +327,16 @@ class _TravelsPageState extends State<TravelsPage>
                 color: Colors.black87,
               ),
             ),
-            Text(
-              AppStrings.allServices,
-              style: ResponsiveFonts.titleLarge(context).copyWith(
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF6B46C1),
+            InkWell(
+              onTap: () =>  ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Coming Soon')),
+            ),
+              child: Text(
+                AppStrings.allServices,
+                style: ResponsiveFonts.titleLarge(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF6B46C1),
+                ),
               ),
             ),
           ],

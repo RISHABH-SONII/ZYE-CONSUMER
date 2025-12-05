@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:39730944783:android:d2e26fa0c10c615fb2fc7a",
+        "android_client_info": {
+          "package_name": "com.consumer.zye"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkI978GQG5GW0Sn7DukqQRS1DZHKjivdg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:39730944783:android:02a3989e4dc77522b2fc7a",
         "android_client_info": {
           "package_name": "com.example.zye"

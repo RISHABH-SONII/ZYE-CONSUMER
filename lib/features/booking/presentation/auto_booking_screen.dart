@@ -4,9 +4,7 @@ import 'package:zye/core/widgets/leftPartHeader.dart';
 
 import '../../../core/config/api_config.dart';
 
-// Added import
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
@@ -15,11 +13,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../core/helpers/database_helper.dart';
 import '../../../core/helpers/responsive_fonts.dart';
-import 'trip_status_screen.dart';
-import '../../payment/presentation/payment_method_screen.dart';
-import '../../profile/presentation/saved_addresses_screen.dart';
 import '../../../core/core_data/booking_data.dart';
-
 class AutoBookingScreen extends StatefulWidget {
   const AutoBookingScreen({super.key});
 

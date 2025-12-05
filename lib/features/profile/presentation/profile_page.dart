@@ -283,12 +283,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       CardContainer(
                         title: AppStrings.accountInfo,
                         tiles: [
-                          const ProfileTile(
+                           ProfileTile(
                             label: AppStrings.profileInfo,
                             trailing: Icon(
                               Icons.chevron_right_rounded,
                               color: Color(0xFFB0B0C3),
-                            ),
+                            ),onTap: () =>      ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Coming Soon')),
+                          ),
                           ),
                           ProfileTile(
                             fallbackIcon: Icons.location_on,
@@ -360,17 +362,20 @@ class _ProfilePageState extends State<ProfilePage> {
                               ],
                             ),
                           ),
-                          const ProfileTile(
+                           ProfileTile(
                             fallbackIcon: Icons.settings,
                             label: AppStrings.settings,
                             trailing: Icon(Icons.chevron_right_rounded,
                                 color: Color(0xFFB0B0C3)),
                             showDivider: false,
+                            onTap: () =>  ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Coming Soon')),
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 28),
-                      const CardContainer(
+                       CardContainer(
                         title: AppStrings.helpAndSupport,
                         tiles: [
                           ProfileTile(
@@ -380,6 +385,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               Icons.chevron_right_rounded,
                               color: Color(0xFFB0B0C3),
                             ),
+                            onTap: () =>  ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Coming Soon')),
+                            ),
                           ),
                           ProfileTile(
                             icon: AppImages.terms,
@@ -387,6 +395,9 @@ class _ProfilePageState extends State<ProfilePage> {
                             trailing: Icon(Icons.chevron_right_rounded,
                                 color: Color(0xFFB0B0C3)),
                             showDivider: false,
+                            onTap: () =>  ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Coming Soon')),
+                            ),
                           ),
                         ],
                       ),

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:path/path.dart';
 import 'package:zye/core/constants/api_endpoints.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBooking_event.dart';
@@ -13,7 +13,7 @@ import 'package:zye/features/booking/presentation/cab_booking_module/bloc/cabBoo
 import 'package:zye/features/booking/presentation/cab_booking_module/model/assignment_model.dart';
 import 'package:zye/features/booking/presentation/helper/helper.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:flutter/services.dart';
 import '../../../../../core/helpers/shared_preference_helper.dart';
 
 class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
@@ -46,6 +46,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     on<ExchangeLocations>(_onExchangeLocations);
     on<RideSearchCancelled>(_onRideSearchCancelled);
     on<ResumeRideStatusPolling>(_onResumeRideStatusPolling);
+
   }
 
   Future<void> _onLoadInitialBookingData(
@@ -169,7 +170,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       DestinationTextChanged event, Emitter<CabBookingState> emit) {
     emit(state.copyWith(destinationText: event.value));
   }
-
   Completer<List<Map<String, dynamic>>>? suggestionsCompleter;
 
   void _onFetchLocationSuggestions(
@@ -193,6 +193,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     emit(state.copyWith(suggestions: []));
   }
 
+  // Set<Marker> _removeCurrentLocation(Set<Marker> markers) {
+  //   return markers.where((m) => m.markerId.value != 'current_location').toSet();
+  // }
+
   Set<Marker> _removeCurrentLocation(Set<Marker> markers) {
     const idsToRemove = {
       'current_location',
@@ -200,9 +204,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       'route_end',
     };
 
-    return markers
-        .where((m) => !idsToRemove.contains(m.markerId.value))
-        .toSet();
+    return markers.where((m) => !idsToRemove.contains(m.markerId.value)).toSet();
   }
 
   void _onLocationSuggestionSelected(
@@ -443,7 +445,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final pickupAddress = event.pickupAddress ?? '';
     final dropoffAddress = event.dropoffAddress ?? '';
 
-    print("Pickup Drop Address :: ${pickupAddress} _ ${dropoffAddress}");
+    print("Pickup Drop Address : ${pickupAddress} _ ${dropoffAddress}");
 
     if (event.pickupLatLng == null &&
         event.dropoffLatLng == null &&
@@ -468,10 +470,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     try {
       final user = await _databaseHelper.getCurrentUser();
       final token = await _databaseHelper.getAuthToken();
-
-      final typeVehicle =
-          event.selectedVehicleDetails['vehicleType'].toString().toUpperCase();
-      print("Case of vehicle type text :: $typeVehicle");
 
       final requestBody = jsonEncode(
         {
@@ -514,15 +512,15 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           await SharedPrefHelper.clearBookingTime();
           await SharedPrefHelper.clearRideId();
           await SharedPrefHelper.saveRideId(rideId);
-          final now = DateTime.now().millisecondsSinceEpoch; // EPOCH VALUE
+          final now = DateTime.now().millisecondsSinceEpoch;
           await SharedPrefHelper.saveBookingTime(now);
           print("In state format :- ${state.pickupLocation}");
           await SharedPrefHelper.savePickupLatLng(event.pickupLatLng!);
           await SharedPrefHelper.savePickupAddress(event.pickupAddress!);
           await SharedPrefHelper.saveDropLatLng(event.dropoffLatLng!);
           await SharedPrefHelper.saveDropAddress(event.dropoffAddress!);
-          await SharedPrefHelper.saveSelectedVehicle(
-              event.selectedVehicleDetails["vehicleType"]!.toString());
+          await SharedPrefHelper.saveSelectedVehicle(event.selectedVehicleDetails["vehicleType"]!
+              .toString());
         }
         // final initialStatus = (decoded['status'] as String?) ?? '';
 
@@ -611,7 +609,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           );
           await Future.delayed(interval);
           continue;
-        } else if (status == 'EXPIRED') {
+        }
+        else if (status == 'EXPIRED') {
           print("Ride status expired (string response)");
           emit(
             state.copyWith(
@@ -621,7 +620,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
             ),
           );
           return; // stop polling
-        } else {
+        }
+        else {
           // Unknown string, treat as failure for now
           emit(
             state.copyWith(
@@ -763,10 +763,11 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
   void _onExchangeLocations(
       ExchangeLocations event, Emitter<CabBookingState> emit) async {
+
     // Generate new polyline for the swapped locations
     final routeResult = await Helper.buildRoutePolyline(
       event.dropoffLatLng, // New pickup becomes old dropoff
-      event.pickupLatLng, // New dropoff becomes old pickup
+      event.pickupLatLng,  // New dropoff becomes old pickup
     );
 
     // Zoom camera to fit the new polyline
@@ -778,8 +779,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final controller = state.mapController;
 
     if (controller != null) {
-      await Future.delayed(
-          const Duration(milliseconds: 200)); // Wait for map to render polyline
+      await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
       controller.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, 70), // padding around edges
       );
@@ -794,8 +794,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           ..._removeCurrentLocation(state.markers),
           ...routeResult.markers, // add start + end markers from new route
         },
-        polylines: routeResult.polylines,
-        // update with new polyline
+        polylines: routeResult.polylines, // update with new polyline
         isSwapped: !event.isSwapped));
   }
 
@@ -805,9 +804,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   Future<void> _onResumeRideStatusPolling(
-    ResumeRideStatusPolling event,
-    Emitter<CabBookingState> emit,
-  ) async {
+      ResumeRideStatusPolling event,
+      Emitter<CabBookingState> emit,
+      ) async {
     if (event.rideId.isEmpty) {
       print("⚠️ No rideId found, skipping polling");
       return;
@@ -823,10 +822,11 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         destinationText: event.dropAddress,
         rideFlowStatus: RideFlowStatus.searchingDriver,
         isRideBooked: true,
-        selectedVehicle: event.selectedVehicle,
+        selectedVehicle: event.selectedVehicle
       ),
     );
 
     await pollRideStatus(event.rideId, emit);
   }
+
 }

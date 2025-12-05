@@ -5,14 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/core/constants/app_strings.dart';
-import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_bloc.dart';
-import 'package:zye/features/booking/presentation/auto_booking_module/screen/auto_booking_screen.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
 import 'core/helpers/database_helper.dart';
 import 'core/helpers/shared_preference_helper.dart';
 import 'core/services/local_notification_service.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/screens/contact_number_screen.dart';
+import 'features/booking/presentation/auto_booking_module/bloc/autoBooking_bloc.dart';
+import 'features/booking/presentation/auto_booking_module/screen/auto_booking_screen.dart';
 import 'features/booking/presentation/cab_booking_module/bloc/cabBooking_bloc.dart';
 import 'features/booking/presentation/cab_booking_module/screen/cab_booking_screen.dart';
 import 'features/home/presentation/bloc/home_events.dart';
@@ -94,6 +94,7 @@ Future<void> main() async {
           BlocProvider(
             create: (_) => AutoBookingBloc(),
             child: const AutoBookingScreen(),
+
           ),
           BlocProvider(
             create: (_) => ProfileBloc(),
@@ -127,7 +128,7 @@ class _MyAppState extends State<MyApp> {
     print('User granted permission: ${settings.authorizationStatus}');
 
     final fcmToken = await FirebaseMessaging.instance.getToken();
-    print("FCM Token: $fcmToken");
+    print("FCM Token: ///$fcmToken///");
 
     if (fcmToken != null) {
       await SharedPrefHelper.saveFcmToken(fcmToken);
@@ -148,7 +149,9 @@ class _MyAppState extends State<MyApp> {
       print('Title: ${message.notification?.title}');
       print('Body: ${message.notification?.body}');
       print('Data payload: ${message.data}');    });
-    _handleNotificationNavigation(message!.data);
+    if(message?.data != null){
+      _handleNotificationNavigation(message!.data);
+    }
   }
 
   void _handleNotificationNavigation(Map<String, dynamic> data) {
@@ -156,9 +159,6 @@ class _MyAppState extends State<MyApp> {
     final driverId = data['driver_id'];
     final vehicleType = data['vehicle_type'];
     final otp = data['otp'];
-    final pickupLocation = data['pickupLocation'];
-    final dropLocation = data['dropLocation'];
-    final searchStartedAt = data['searchStartedAt'];
 
     if (rideId != null) {
       debugPrint("➡️ Launching directly to Cab Booking for ride $rideId");
@@ -171,9 +171,6 @@ class _MyAppState extends State<MyApp> {
             "driverId": driverId,
             "vehicleType": vehicleType,
             "otp": otp,
-            "pickupLocation": pickupLocation,
-            "dropLocation": dropLocation,
-            "searchStartedAt": searchStartedAt,
           },
         );
       });

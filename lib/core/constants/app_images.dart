@@ -16,7 +16,7 @@ class AppImages {
 
   static const String arrow = '$icons/arrow.png';
   static const String arrowCircleLeft = '$icons/Arrow circle left.png';
-  static const String auto = '$icons/auto.png';
+  static const String auto = '$images/auto.png';
   static const String booked = '$icons/booked.png';
   static const String cab = '$icons/cab.png';
   static const String copy = '$icons/copy.png';
@@ -49,6 +49,7 @@ class AppImages {
   static const String nothingFound = '$icons/nothing.png';
   static const String pickupLocationIcon = '$icons/pickupLocation.png';
   static const String destinationLocationIcon = '$icons/destinationLocation.png';
+
 
   static const String blackIcon = '$logo/blackIcon.jpg';
   static const String blueRing = '$logo/bluering.png';

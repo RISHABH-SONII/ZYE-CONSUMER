@@ -102,7 +102,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ));
     },);
 
-
     // try {
     //   final response = await http.post(
     //     Uri.parse(ApiEndpoints.validateOtp),
