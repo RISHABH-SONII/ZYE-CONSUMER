@@ -123,8 +123,14 @@ class LocalNotificationService {
     const AndroidInitializationSettings androidSettings =
     AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const InitializationSettings settings =
-    InitializationSettings(android: androidSettings);
+    const ios = DarwinInitializationSettings(
+      requestSoundPermission: true,
+      requestBadgePermission: true,
+      requestAlertPermission: true,
+    );
+
+     InitializationSettings settings =
+    const InitializationSettings(android: androidSettings,iOS: ios);
 
     await _notificationsPlugin.initialize(
       settings,

@@ -141,7 +141,8 @@ class Helper {
   static Future<RouteResult> buildRoutePolyline(
       LatLng start,
       LatLng end,
-      ) async {
+      ) async
+  {
 
     const apiKey = ApiConfig.googleMapsApiKey;
 
@@ -227,17 +228,6 @@ class Helper {
       polylines: {routePolyline},
       markers: {startMarker, endMarker},
     );
-    // return {
-    //   Polyline(
-    //     polylineId: const PolylineId("route_polyline"),
-    //     points: decodedPoints,
-    //     color: const Color(0xFF0A5172),
-    //     width: 6,
-    //     geodesic: true,
-    //     startCap: Cap.roundCap,
-    //     endCap: Cap.roundCap,
-    //   )
-    // };
   }
 
 

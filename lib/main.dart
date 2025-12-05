@@ -174,14 +174,6 @@ class _MyAppState extends State<MyApp> {
             "pickupLocation": pickupLocation,
             "dropLocation": dropLocation,
             "searchStartedAt": searchStartedAt,
-
-        // Data payload: {
-        //       searchStartedAt: 2025-11-18T15:26:59.916970156Z,
-        // dropLocation: Location(latitude=22.7195687,longitude=75.8577258),
-        // pickupLocation: Location(latitude=22.7195687, longitude=75.8577258),
-        // rideId: 743ff6f4-9e84-4b72-896a-55d11eab9462,
-        // type: RIDE_SEARCH_STARTED,
-        // }
           },
         );
       });
