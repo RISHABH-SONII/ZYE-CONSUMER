@@ -121,7 +121,7 @@ class _HomePageState extends State<HomePage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         state.carouselImages.length,
-                        (index) => Container(
+                            (index) => Container(
                           width: 8,
                           height: 8,
                           margin: const EdgeInsets.symmetric(horizontal: 4),

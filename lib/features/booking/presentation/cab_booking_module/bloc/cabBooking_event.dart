@@ -153,6 +153,32 @@ class AttemptBooking extends CabBookingEvent {
       this.dropoffAddress});
 }
 
+class AddDriverMarker extends CabBookingEvent {
+  final double latitude;
+  final double longitude;
+
+  AddDriverMarker(this.latitude, this.longitude);
+}
+
+class FetchStatusNotification extends CabBookingEvent {
+  final Map<String, dynamic> data;
+
+  FetchStatusNotification({required this.data});
+}
+
+class TrackDriver extends CabBookingEvent {
+  final String rideId;
+
+  TrackDriver({required this.rideId});
+}
+
+class SmoothDriverFrame extends CabBookingEvent {
+  final LatLng position;
+  final double bearing;
+
+  SmoothDriverFrame(this.position, this.bearing);
+}
+
 class RideSearchCancelled extends CabBookingEvent {
   final String rideId;
 

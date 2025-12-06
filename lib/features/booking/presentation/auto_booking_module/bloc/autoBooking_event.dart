@@ -125,6 +125,12 @@ class AttemptBooking extends AutoBookingEvent {
         this.dropoffAddress});
 }
 
+class FetchStatusNotification extends AutoBookingEvent {
+  final Map<String, dynamic> data;
+
+  FetchStatusNotification({required this.data});
+}
+
 class RideSearchCancelled extends AutoBookingEvent {
   final String rideId;
 

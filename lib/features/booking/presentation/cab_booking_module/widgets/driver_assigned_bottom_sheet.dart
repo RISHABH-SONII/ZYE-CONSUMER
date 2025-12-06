@@ -614,6 +614,9 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
 
   Widget _driverCard({required BuildContext context, DriverDetails? driver}) {
     final name = driver?.name ?? 'Your driver';
+    final vehicle = driver?.vehicles != null && driver!.vehicles!.isNotEmpty
+        ? driver.vehicles!.first
+        : null;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -684,14 +687,18 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'KA04AC6368', // TODO: bind from API when available
+                      vehicle != null
+                          ? vehicle.registrationNumber ?? 'N/A'
+                          : 'N/A',
                       style: ResponsiveFonts.titleLarge(context).copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'White Maruti Suzuki Swift Dzire',
+                        vehicle != null
+                            ? vehicle.model ?? 'Unknown Vehicle'
+                            : 'Unknown Vehicle',
                       style: ResponsiveFonts.bodySmall(context).copyWith(
                         color: Colors.grey,
                       ),

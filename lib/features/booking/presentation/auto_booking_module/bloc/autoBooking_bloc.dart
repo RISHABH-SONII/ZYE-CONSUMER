@@ -46,6 +46,7 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
     on<ExchangeLocations>(_onExchangeLocations);
     on<RideSearchCancelled>(_onRideSearchCancelled);
     on<ResumeRideStatusPolling>(_onResumeRideStatusPolling);
+    on<FetchStatusNotification>(_onFetchRideStatusOneTime);
   }
 
   Future<void> _onLoadInitialBookingData(
@@ -703,6 +704,143 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
         rideFlowStatus: RideFlowStatus.noDriversFound,
         isRideBooked: false,
         errorMessage: 'No drivers found within 3 minutes.',
+      ),
+    );
+  }
+
+  Future<void> _onFetchRideStatusOneTime(
+      FetchStatusNotification event,
+      Emitter<AutoBookingState> emit,
+      ) async
+  {
+    final payloadData = event.data;
+    final rideId = payloadData["rideId"] ?? '';
+
+    if (state.rideId != rideId ||
+        state.rideFlowStatus != RideFlowStatus.searchingDriver) {
+      return;
+    }
+
+    final token = await _databaseHelper.getAuthToken();
+
+    final response = await http.get(
+      Uri.parse(ApiEndpoints.getAutoRideStatus(rideId)),
+      headers: {
+        'Authorization': "Bearer $token",
+        'Accept': "application/json",
+        'X-Request-Id': "trace-12345",
+      },
+    );
+
+    print("getAutoRideStatus code: ${response.statusCode}");
+    print("getAutoRideStatus body: ${response.body}");
+
+    if (response.statusCode != 200) {
+      emit(
+        state.copyWith(
+          rideFlowStatus: RideFlowStatus.failed,
+          isRideBooked: false,
+          status: AutoBookingStatus.error,
+          errorMessage: 'Failed to get ride status. Code: ${response.statusCode}',
+        ),
+      );
+      return;
+    }
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final statusField = decoded['status'];
+
+    // ----------- CASE 1: status is a STRING -----------
+    if (statusField is String) {
+      final status = statusField.toUpperCase();
+
+      if (status == 'SEARCHING') {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.searchingDriver,
+          ),
+        );
+        return;
+      }
+
+      if (status == 'EXPIRED') {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.idle,
+            isRideBooked: false,
+            errorMessage: 'Ride request expired. Please try again.',
+          ),
+        );
+        return;
+      }
+
+      // Unknown string status
+      emit(
+        state.copyWith(
+          rideFlowStatus: RideFlowStatus.failed,
+          isRideBooked: false,
+          errorMessage: 'Unexpected ride status: $statusField',
+        ),
+      );
+      return;
+    }
+
+    // ----------- CASE 2: status is an OBJECT -----------
+    if (statusField is Map<String, dynamic>) {
+      final assignmentStatus = AssignmentStatus.fromJson(statusField);
+      final nestedStatus = (assignmentStatus.status ?? '').toUpperCase();
+
+      print("Nested status: $nestedStatus | assignedTo: ${assignmentStatus.assignedTo}");
+
+      if (nestedStatus == 'PENDING') {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.searchingDriver,
+          ),
+        );
+        return;
+      }
+
+      if (nestedStatus == 'NO_DRIVERS_FOUND') {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.noDriversFound,
+            isRideBooked: false,
+            assignmentStatus: assignmentStatus,
+          ),
+        );
+        return;
+      }
+
+      if (nestedStatus == 'ASSIGNED') {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.driverAssigned,
+            isRideBooked: true,
+            assignmentStatus: assignmentStatus,
+          ),
+        );
+        return;
+      }
+
+      // fallback for unhandled statuses
+      emit(
+        state.copyWith(
+          rideFlowStatus: RideFlowStatus.failed,
+          isRideBooked: false,
+          errorMessage: 'Unhandled nested status: $nestedStatus',
+          assignmentStatus: assignmentStatus,
+        ),
+      );
+      return;
+    }
+
+    // ----------- Catch-all fallback -----------
+    emit(
+      state.copyWith(
+        rideFlowStatus: RideFlowStatus.failed,
+        isRideBooked: false,
+        errorMessage: 'Invalid status format from server.',
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -11,6 +13,7 @@ import 'package:zye/core/constants/app_strings.dart';
 import 'package:zye/core/core_data/booking_data.dart';
 import 'package:zye/core/helpers/recent_rides_model.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
+import 'package:zye/core/services/stream_service.dart';
 import 'package:zye/core/widgets/leftPartHeader.dart';
 import 'package:zye/core/widgets/scrollable_datetime_picker.dart';
 import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_bloc.dart';
@@ -57,6 +60,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
   final FocusNode _destinationFocus = FocusNode();
   final FocusNode _stopLocationFocus = FocusNode();
 
+  StreamSubscription? _rideSub;
+
   // Add the GlobalKey here
   // final GlobalKey<DraggableScrollableSheetState> _sheetKey = GlobalKey();
 
@@ -99,6 +104,10 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     _draggableScrollableController = DraggableScrollableController();
     loadRecentRides();
     _initializeBookingState();
+
+    _rideSub = RideRequestProvider.rideStream.listen((data) {
+      context.read<AutoBookingBloc>().add(FetchStatusNotification(data: data));
+    });
   }
 
   Future<void> _initializeBookingState() async {
@@ -108,8 +117,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
         widget.pickupAddress != null &&
         widget.dropLocation != null &&
         widget.dropAddress != null &&
-        widget.vehicleType != null
-    ) {
+        widget.vehicleType != null) {
       debugPrint("📱 Opening from notification rideId=${widget.rideId}");
 
       bloc.add(
@@ -136,7 +144,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       final controller = bloc.state.mapController;
 
       if (controller != null) {
-        await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+        await Future.delayed(const Duration(
+            milliseconds: 200)); // Wait for map to render polyline
         controller.animateCamera(
           CameraUpdate.newLatLngBounds(bounds, 90), // padding around edges
         );
@@ -194,7 +203,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       final controller = bloc.state.mapController;
 
       if (controller != null) {
-        await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+        await Future.delayed(const Duration(
+            milliseconds: 200)); // Wait for map to render polyline
         controller.animateCamera(
           CameraUpdate.newLatLngBounds(bounds, 90), // padding around edges
         );
@@ -595,7 +605,6 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
             );
           }
 
-
           if (_destinationController.text != state.destinationText) {
             _destinationController.text = state.destinationText;
             _destinationController.selection = TextSelection.fromPosition(
@@ -948,19 +957,22 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         });
                                       }
                                       context.read<AutoBookingBloc>().add(
-                                        AttemptBooking(
-                                          isRideBooked: false,
-                                          selectedVehicleDetails: {
-                                            "vehicleType": state.selectedVehicle,
-                                          },
-                                          pickupLatLng: state.pickupLocation,
-                                          pickupAddress: state.pickupText,
-                                          stopLatLng: state.stopLocation,
-                                          stopAddress: state.stopText,
-                                          dropoffLatLng: state.dropLocation,
-                                          dropoffAddress: state.destinationText,
-                                        ),
-                                      );
+                                            AttemptBooking(
+                                              isRideBooked: false,
+                                              selectedVehicleDetails: {
+                                                "vehicleType":
+                                                    state.selectedVehicle,
+                                              },
+                                              pickupLatLng:
+                                                  state.pickupLocation,
+                                              pickupAddress: state.pickupText,
+                                              stopLatLng: state.stopLocation,
+                                              stopAddress: state.stopText,
+                                              dropoffLatLng: state.dropLocation,
+                                              dropoffAddress:
+                                                  state.destinationText,
+                                            ),
+                                          );
                                     },
                                     child: Container(
                                       alignment: Alignment.center,
@@ -1018,7 +1030,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     }
 
     final assignment = state.assignmentStatus;
-    final driver = assignment?.driver;
+    final driver = assignment?.driverDetails;
     final otp = (assignment?.otp ?? '').padLeft(4, '0');
 
     return DraggableScrollableSheet(
@@ -1057,35 +1069,50 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                           ),
                         ),
                       ),
-                      DriverAssignedBottomSheet(
-                        onTapCancel: () {
-                          loadRecentRides();
-                          context.read<AutoBookingBloc>().add(
-                              RideSearchCancelled(
-                                  rideId: state.rideId.toString()));
-                        },
-                        onTapRetry: () {
-                          context.read<AutoBookingBloc>().add(
-                                AttemptBooking(
-                                  isRideBooked: false,
-                                  selectedVehicleDetails: {
-                                    "vehicleType": state.selectedVehicle,
-                                  },
-                                  pickupLatLng: state.pickupLocation,
-                                  pickupAddress: state.pickupText,
-                                  stopLatLng: state.stopLocation,
-                                  stopAddress: state.stopText,
-                                  dropoffLatLng: state.dropLocation,
-                                  dropoffAddress: state.destinationText,
+                      state.assignmentStatus == null
+                          ? const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  height: 200,
                                 ),
-                              );
-                        },
-                        otp: otp,
-                        driver: driver,
-                        assignment: assignment,
-                        pickupText: state.pickupText,
-                        destinationText: state.destinationText,
-                      ),
+                                Center(
+                                  child: SizedBox(
+                                      height: 24,
+                                      width: 24,
+                                      child: CircularProgressIndicator()),
+                                ),
+                              ],
+                            )
+                          : DriverAssignedBottomSheet(
+                              onTapCancel: () {
+                                loadRecentRides();
+                                context.read<AutoBookingBloc>().add(
+                                    RideSearchCancelled(
+                                        rideId: state.rideId.toString()));
+                              },
+                              onTapRetry: () {
+                                context.read<AutoBookingBloc>().add(
+                                      AttemptBooking(
+                                        isRideBooked: false,
+                                        selectedVehicleDetails: {
+                                          "vehicleType": state.selectedVehicle,
+                                        },
+                                        pickupLatLng: state.pickupLocation,
+                                        pickupAddress: state.pickupText,
+                                        stopLatLng: state.stopLocation,
+                                        stopAddress: state.stopText,
+                                        dropoffLatLng: state.dropLocation,
+                                        dropoffAddress: state.destinationText,
+                                      ),
+                                    );
+                              },
+                              otp: otp,
+                              driver: driver,
+                              assignment: assignment,
+                              pickupText: state.pickupText,
+                              destinationText: state.destinationText,
+                            ),
                     ],
                   ),
                 ),
@@ -2348,9 +2375,11 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                             ),
                             const SizedBox(height: 10),
                             Padding(
-                              padding: const EdgeInsets.only(left: 16.0, right: 32.0),
+                              padding: const EdgeInsets.only(
+                                  left: 16.0, right: 32.0),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
                                     children: [
@@ -2362,19 +2391,18 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                       const SizedBox(width: 2),
                                       Text(
                                         "Arrival In: ",
-                                        style:
-                                        ResponsiveFonts.displaySmall(context)
+                                        style: ResponsiveFonts.displaySmall(
+                                                context)
                                             .copyWith(
                                           fontWeight: FontWeight.w400,
                                           fontSize: 10,
                                           color: isSelected
-                                             ? const Color(0xFF167489)
-                                             : Colors.black87,
+                                              ? const Color(0xFF167489)
+                                              : Colors.black87,
                                           letterSpacing: 1,
                                           height: 1.0,
                                         ),
                                       ),
-
                                       Text(
                                         "${(vehicle['estimatedArrivalTime'] / 60).toStringAsFixed(0)}-min",
                                         style: ResponsiveFonts.displaySmall(
@@ -2407,7 +2435,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                       Text(
                                         "₹${vehicle['estimatedFare'].round()}",
                                         style: ResponsiveFonts.displaySmall(
-                                            context)
+                                                context)
                                             .copyWith(
                                           fontWeight: FontWeight.w400,
                                           fontSize: 18,

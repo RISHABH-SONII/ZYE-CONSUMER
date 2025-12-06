@@ -49,6 +49,7 @@ class AppImages {
   static const String nothingFound = '$icons/nothing.png';
   static const String pickupLocationIcon = '$icons/pickupLocation.png';
   static const String destinationLocationIcon = '$icons/destinationLocation.png';
+  static const String cabMarker = '$images/cabMarker.png';
 
 
   static const String blackIcon = '$logo/blackIcon.jpg';

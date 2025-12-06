@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zye/core/constants/app_strings.dart';
+import 'package:zye/core/services/stream_service.dart';
 import 'package:zye/features/home/presentation/bloc/home_bloc.dart';
 import 'core/helpers/database_helper.dart';
 import 'core/helpers/shared_preference_helper.dart';
@@ -142,6 +143,10 @@ class _MyAppState extends State<MyApp> {
       print('Notification image: ${message.notification?.android?.imageUrl}');
       print('Data payload: ${message.data}');
       LocalNotificationService.showNotification(message);
+      if (message.notification?.title == "Driver Assigned" || message.data["type"] == "RIDE_SEARCH_STOPPED") {
+        print("Adding data to provider ::: ${message.data}");
+        RideRequestProvider.addRide(message.data);
+      }
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
