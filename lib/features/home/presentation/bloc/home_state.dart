@@ -6,7 +6,7 @@ class HomeState extends Equatable {
   final bool isLoading;
   final int currentPage;
   final List<String> carouselImages;
-
+  final bool isUserScrolling;
 
   const HomeState({
     this.userName,
@@ -14,6 +14,7 @@ class HomeState extends Equatable {
     this.isLoading = true,
     this.currentPage = 0,
     this.carouselImages = const [],
+    this.isUserScrolling = false,
   });
 
   HomeState copyWith({
@@ -22,7 +23,7 @@ class HomeState extends Equatable {
     bool? isLoading,
     int? currentPage,
     List<String>? carouselImages,
-
+    bool? isUserScrolling,
   }) {
     return HomeState(
       userName: userName ?? this.userName,
@@ -30,10 +31,10 @@ class HomeState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       currentPage: currentPage ?? this.currentPage,
       carouselImages: carouselImages ?? this.carouselImages,
-
+      isUserScrolling: isUserScrolling ?? this.isUserScrolling,
     );
   }
 
   @override
-  List<Object?> get props => [userName, userPhone, isLoading, currentPage,carouselImages];
+  List<Object?> get props => [userName, userPhone, isLoading, currentPage,carouselImages,isUserScrolling];
 }

@@ -50,6 +50,17 @@ class AppImages {
   static const String pickupLocationIcon = '$icons/pickupLocation.png';
   static const String destinationLocationIcon = '$icons/destinationLocation.png';
   static const String cabMarker = '$images/cabMarker.png';
+  static const String splashImage = '$images/splashImage.png';
+
+  static const String onBoarding1 = '$images/onBoarding1.png';
+  static const String onBoarding2 = '$images/onBoarding2.png';
+  static const String onBoarding3 = '$images/onBoarding3.png';
+  static const String homeCarousel1 = '$images/homeCarousel1.png';
+  static const String homeCarousel2 = '$images/homeCarousel2.png';
+
+  static const String homeService = '$images/homeService.png';
+  static const String travelImage = '$images/travelImage.png';
+  static const String entertainmentImage = '$images/entertainmentImage.png';
 
 
   static const String blackIcon = '$logo/blackIcon.jpg';

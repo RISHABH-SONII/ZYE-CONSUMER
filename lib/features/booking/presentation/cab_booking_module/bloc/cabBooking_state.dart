@@ -17,6 +17,7 @@ enum RideFlowStatus {
   searchingDriver,
   noDriversFound,
   driverAssigned,
+  notificationOverride,
   failed,
 }
 

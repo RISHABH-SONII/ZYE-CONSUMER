@@ -18,3 +18,6 @@ class HomePageChanged extends HomeEvent {
 }
 
 class HomeAutoScrollTriggered extends HomeEvent {}
+
+class CarouselUserScrollStart extends HomeEvent {}
+class CarouselUserScrollEnd extends HomeEvent {}

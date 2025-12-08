@@ -60,7 +60,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     on<AddDriverMarker>(_onAddDriverMarker);
     on<TrackDriver>(_onTrackDriver);
     on<SmoothDriverFrame>(_onDriverFrame);
-
   }
 
   LatLng _interpolatePosition(LatLng from, LatLng to, double t) {
@@ -81,7 +80,6 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
     return (brng * 180 / 3.14159 + 360) % 360;
   }
-
 
   Future<void> _onLoadInitialBookingData(
       LoadInitialBookingData event, Emitter<CabBookingState> emit) async {
@@ -204,6 +202,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       DestinationTextChanged event, Emitter<CabBookingState> emit) {
     emit(state.copyWith(destinationText: event.value));
   }
+
   Completer<List<Map<String, dynamic>>>? suggestionsCompleter;
 
   void _onFetchLocationSuggestions(
@@ -234,7 +233,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       'route_end',
     };
 
-    return markers.where((m) => !idsToRemove.contains(m.markerId.value)).toSet();
+    return markers
+        .where((m) => !idsToRemove.contains(m.markerId.value))
+        .toSet();
   }
 
   void _onLocationSuggestionSelected(
@@ -549,8 +550,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           await SharedPrefHelper.savePickupAddress(event.pickupAddress!);
           await SharedPrefHelper.saveDropLatLng(event.dropoffLatLng!);
           await SharedPrefHelper.saveDropAddress(event.dropoffAddress!);
-          await SharedPrefHelper.saveSelectedVehicle(event.selectedVehicleDetails["vehicleType"]!
-              .toString());
+          await SharedPrefHelper.saveSelectedVehicle(
+              event.selectedVehicleDetails["vehicleType"]!.toString());
         }
         // final initialStatus = (decoded['status'] as String?) ?? '';
 
@@ -594,10 +595,15 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     const maxAttempts = 18;
 
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      if (state.rideId != rideId ||
-          state.rideFlowStatus != RideFlowStatus.searchingDriver) {
+      if (state.rideId != rideId || state.rideFlowStatus != RideFlowStatus.searchingDriver) {
         return;
       }
+
+      if (state.rideFlowStatus == RideFlowStatus.notificationOverride) {
+        print("⛔ Polling force-stopped by notification handler");
+        return;
+      }
+
       final token = await _databaseHelper.getAuthToken();
       final response = await http.get(
         Uri.parse(ApiEndpoints.getCabRideStatus(rideId)),
@@ -608,7 +614,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
         },
       );
 
-      print("Status (${attempt + 1}/18): ${response.body}, code ${response.statusCode}");
+      print(
+          "Status (${attempt + 1}/18): ${response.body}, code ${response.statusCode}");
 
       if (response.statusCode != 200) {
         emit(
@@ -625,6 +632,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
       final decoded = jsonDecode(response.body);
       final assignment = AssignmentStatus.fromJson(decoded);
+
+      final live = assignment.driverLiveLocation;
+      final driverLatLng = LatLng(live?.latitude ?? 0.0, live?.longitude ?? 0.0);
 
       switch (assignment.status?.toUpperCase()) {
         case "PENDING":
@@ -644,32 +654,38 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           return;
 
         case "ASSIGNED":
-          print("===== ASSIGNED STATUS RECEIVED =====");
-          print("RAW STATUS JSON: ${jsonEncode(assignment.status)}");
-          print("Parsed driverDetails: ${assignment.driverDetails}");
-          print("Parsed driverLiveLocation: ${assignment.driverLiveLocation}");
-          print("driverLiveLocation.lat: ${assignment.driverLiveLocation?.latitude}");
-          print("driverLiveLocation.lng: ${assignment.driverLiveLocation?.longitude}");
+          // Build polyline based on flow
+          final routeResult = await Helper.buildRoutePolyline(driverLatLng, state.pickupLocation!);
+
+          // Zoom camera to fit polyline
+          final bounds = Helper.createBoundsFromLatLng(
+            driverLatLng,
+            state.pickupLocation!,
+          );
+
+          final controller = state.mapController;
+          if (controller != null) {
+            await Future.delayed(const Duration(milliseconds: 200));
+            controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 90));
+          }
+
 
           emit(state.copyWith(
             rideFlowStatus: RideFlowStatus.driverAssigned,
             isRideBooked: true,
             assignmentStatus: assignment,
+            polylines: routeResult.polylines,
+            markers: {
+              ..._removeCurrentLocation(state.markers),
+              ...routeResult.markers, // add start + end markers
+            },
           ));
-
-          // final live = assignment.driverLiveLocation;
-          // if (live == null) {
-          //   print("❌ driverLiveLocation is NULL");
-          // } else if (live.latitude == null || live.longitude == null) {
-          //   print("❌ driverLiveLocation exists but lat/lng is NULL");
-          // } else {
-          //   print("✅ Driver live location found: ${live.latitude}, ${live.longitude}");
-          //   add(AddDriverMarker(live.latitude!, live.longitude!));
-          // }
-
+          // Add driver marker if available
+          if (live != null) {
+            add(AddDriverMarker(live.latitude!, live.longitude!));
+          }
           // NOW START CONTINUOUS DRIVER TRACKING LOOP
           add(TrackDriver(rideId: rideId));
-
           return;
 
         default:
@@ -690,8 +706,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   Future<void> _onTrackDriver(
-      TrackDriver event, Emitter<CabBookingState> emit) async {
-
+      TrackDriver event, Emitter<CabBookingState> emit) async
+  {
     const interval = Duration(milliseconds: 10000);
 
     var active = true;
@@ -713,23 +729,13 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       final assignment = AssignmentStatus.fromJson(decoded);
 
       final live = assignment.driverLiveLocation;
-      final driverLatLng = LatLng(assignment.driverLiveLocation?.latitude ?? 0.0, assignment.driverLiveLocation?.longitude ?? 0.0);
-      if (live != null &&
-          live.latitude != null &&
-          live.longitude != null) {
+      final driverLatLng = LatLng(
+          assignment.driverLiveLocation?.latitude ?? 0.0,
+          assignment.driverLiveLocation?.longitude ?? 0.0);
 
-        final routeResult = await Helper.buildRoutePolyline(
-          driverLatLng,
-          state.pickupLocation!,
-        );
-
+      if (live != null && live.latitude != null && live.longitude != null) {
         emit(state.copyWith(
           assignmentStatus: assignment,
-          polylines: routeResult.polylines,
-          markers: {
-            ..._removeCurrentLocation(state.markers),
-            ...routeResult.markers, // add start + end markers
-          },
         ));
         add(AddDriverMarker(live.latitude!, live.longitude!));
 
@@ -742,14 +748,14 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
             CameraUpdate.newLatLng(driverLatLng), // padding around edges
           );
         }
-
       }
       await Future.delayed(interval);
     }
   }
 
-
-  void _onAddDriverMarker(AddDriverMarker event, Emitter<CabBookingState> emit) {
+  void _onAddDriverMarker(
+      AddDriverMarker event, Emitter<CabBookingState> emit)
+  {
     final newPos = LatLng(event.latitude, event.longitude);
 
     // first fix
@@ -769,9 +775,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   void _onDriverFrame(
-      SmoothDriverFrame event,
-      Emitter<CabBookingState> emit,
-      ) {
+    SmoothDriverFrame event,
+    Emitter<CabBookingState> emit,
+  )
+  {
     final updatedMarkers = Set<Marker>.from(state.markers);
 
     updatedMarkers.removeWhere((m) => m.markerId.value == 'driver_marker');
@@ -790,8 +797,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     emit(state.copyWith(markers: updatedMarkers));
   }
 
-
-  void _startDriverTween(LatLng from, LatLng to, double bearing) {
+  void _startDriverTween(LatLng from, LatLng to, double bearing)
+  {
     _driverAnimationTimer?.cancel();
 
     const fps = 60;
@@ -802,77 +809,41 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
     _driverAnimationTimer =
         Timer.periodic(Duration(milliseconds: step.round()), (timer) {
-          t += 1 / fps;
+      t += 1 / fps;
 
-          if (t >= 1) {
-            timer.cancel();
-            add(SmoothDriverFrame(to, bearing));
-            return;
-          }
+      if (t >= 1) {
+        timer.cancel();
+        add(SmoothDriverFrame(to, bearing));
+        return;
+      }
 
-          final pos = _interpolatePosition(from, to, t);
-          add(SmoothDriverFrame(pos, bearing));
-        });
+      final pos = _interpolatePosition(from, to, t);
+      add(SmoothDriverFrame(pos, bearing));
+    });
   }
 
-
-
-
-  // void _onAddDriverMarker(
-  //     AddDriverMarker event,
-  //     Emitter<CabBookingState> emit,
-  //     )
-  // {
-  //   if (state.mapController == null) return;
-  //
-  //   final updatedMarkers = Set<Marker>.from(state.markers);
-  //
-  //   updatedMarkers
-  //     ..removeWhere((m) => m.markerId.value == 'driver_marker')
-  //     ..removeWhere((m) => m.markerId.value == 'route_start')
-  //     ..add(
-  //       Marker(
-  //         markerId: const MarkerId('driver_marker'),
-  //         position: LatLng(event.latitude, event.longitude),
-  //         icon: _driverCustomMarker ?? BitmapDescriptor.defaultMarker,
-  //         anchor: const Offset(0.5, 0.5),
-  //         rotation: 0,
-  //         infoWindow: const InfoWindow(
-  //           title: 'Driver Location',
-  //         ),
-  //       ),
-  //     );
-  //
-  //   emit(state.copyWith(markers: updatedMarkers));
-  //
-  //   // Move camera to driver
-  //   if (state.mapController != null) {
-  //     state.mapController!.animateCamera(
-  //       CameraUpdate.newLatLngZoom(LatLng(event.latitude, event.longitude),15),
-  //     );
-  //   }
-  // }
-
-
   Future<void> _onFetchRideStatusOneTime(
-      FetchStatusNotification event,
-      Emitter<CabBookingState> emit,
-      ) async
-  {
-    final payloadData = event.data;
-    final rideId = payloadData["rideId"] ?? '';
+    FetchStatusNotification event,
+    Emitter<CabBookingState> emit,
+  ) async {
 
-    if (state.rideId != rideId ||
-        state.rideFlowStatus != RideFlowStatus.searchingDriver) {
-      return;
-    }
+    // Pause polling because notification came immediately
+    emit(state.copyWith(
+        rideFlowStatus: RideFlowStatus.notificationOverride
+    ));
+
+    final payloadData = event.data;
+
+    final rideId = payloadData["rideId"] ?? '';
+    final notificationTitle = payloadData["notificationTitle"];
+    final notificationBody = payloadData["notificationBody"];
 
     final token = await _databaseHelper.getAuthToken();
 
     final response = await http.get(
       Uri.parse(ApiEndpoints.getCabRideStatus(rideId)),
       headers: {
-        'Authorization': "Bearer $token",
+        'Authorization': "Bearer ${token.toString()}",
         'Accept': "application/json",
         'X-Request-Id': "trace-12345",
       },
@@ -887,7 +858,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           rideFlowStatus: RideFlowStatus.failed,
           isRideBooked: false,
           status: CabBookingStatus.error,
-          errorMessage: 'Failed to get ride status. Code: ${response.statusCode}',
+          errorMessage:
+              'Failed to get ride status. Code: ${response.statusCode}',
         ),
       );
       return;
@@ -895,86 +867,69 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
     final decoded = jsonDecode(response.body);
     final assignment = AssignmentStatus.fromJson(decoded);
+    // Decide flow based on notification
+    LatLng from;
+    LatLng to;
 
-    switch (assignment.status?.toUpperCase()) {
-      case "PENDING":
-        emit(state.copyWith(
-          rideFlowStatus: RideFlowStatus.searchingDriver,
-        ));
-        return;
+    final live = assignment.driverLiveLocation;
+    final driverLatLng = LatLng(live?.latitude ?? 0.0, live?.longitude ?? 0.0);
 
-      case "NO_DRIVERS_FOUND":
-        emit(state.copyWith(
-          rideFlowStatus: RideFlowStatus.noDriversFound,
-          isRideBooked: false,
-        ));
-        return;
+    if (notificationTitle == "Driver Assigned") {
+      print(
+          "🚗 Notification: DRIVER ASSIGNED → Build driver → pickup polyline");
 
-      case "ASSIGNED":
-        print("===== PUSH NOTIFICATION ASSIGNED =====");
-        print("RAW STATUS JSON: ${jsonEncode(assignment.status)}");
-        print("Parsed driverLiveLocation: ${assignment.driverLiveLocation}");
+      from = driverLatLng;
+      to = state.pickupLocation!;
+    } else if (notificationBody == "Trip Verified!!! Ride Started") {
+      print("🟢 Notification: RIDE STARTED → Build pickup → drop polyline");
 
-        final live = assignment.driverLiveLocation;
-        final driverLatLng = LatLng(assignment.driverLiveLocation?.latitude ?? 0.0, assignment.driverLiveLocation?.longitude ?? 0.0);
+      from = state.pickupLocation!;
+      to = state.dropLocation!;
+    } else {
+      print("ℹ️ Default route: pickup → drop");
 
-        final routeResult = await Helper.buildRoutePolyline(
-          driverLatLng,
-          state.pickupLocation!,
-        );
-
-        // Zoom camera to fit polyline
-        final bounds = Helper.createBoundsFromLatLng(
-          driverLatLng,
-          state.pickupLocation!,
-        );
-
-        final controller = state.mapController;
-
-        if (controller != null) {
-          await Future.delayed(const Duration(
-              milliseconds: 200)); // Wait for map to render polyline
-          controller.animateCamera(
-            CameraUpdate.newLatLngBounds(bounds, 90), // padding around edges
-          );
-        }
-
-        emit(state.copyWith(
-          rideFlowStatus: RideFlowStatus.driverAssigned,
-          isRideBooked: true,
-          assignmentStatus: assignment,
-          polylines: routeResult.polylines,
-          markers: {
-            ..._removeCurrentLocation(state.markers),
-            ...routeResult.markers, // add start + end markers
-          },
-        ));
-
-        if (live == null) {
-          print("❌ driverLiveLocation is NULL (push)");
-        } else {
-          print("✅ Driver live location from push: ${live.latitude}, ${live.longitude}");
-          add(AddDriverMarker(live.latitude!, live.longitude!));
-        }
-        add(TrackDriver(rideId: rideId));
-        return;
-
-      default:
-        emit(state.copyWith(
-          rideFlowStatus: RideFlowStatus.failed,
-          isRideBooked: false,
-          errorMessage: 'Invalid or unknown ride status.',
-        ));
-        return;
+      from = state.pickupLocation!;
+      to = state.dropLocation!;
     }
-  }
 
+    // Build polyline based on flow
+    final routeResult = await Helper.buildRoutePolyline(from, to);
+
+    // Zoom camera to fit polyline
+    final bounds = Helper.createBoundsFromLatLng(
+      from,
+      to,
+    );
+
+    final controller = state.mapController;
+    if (controller != null) {
+      await Future.delayed(const Duration(milliseconds: 200));
+      controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 90));
+    }
+
+    emit(state.copyWith(
+      rideFlowStatus: RideFlowStatus.driverAssigned,
+      isRideBooked: true,
+      assignmentStatus: assignment,
+      polylines: routeResult.polylines,
+      markers: {
+        ..._removeCurrentLocation(state.markers),
+        ...routeResult.markers, // add start + end markers
+      },
+    ));
+
+    // Add driver marker if available
+    if (live != null) {
+      add(AddDriverMarker(live.latitude!, live.longitude!));
+    }
+    // Start continuous tracking after assigned
+    add(TrackDriver(rideId: rideId));
+  }
 
   void _onRideSearchCancelled(
     RideSearchCancelled event,
     Emitter<CabBookingState> emit,
-  ) async
-  {
+  ) async {
     try {
       final token = await _databaseHelper.getAuthToken();
       final response = await http
@@ -1007,8 +962,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   void _onClearLocationInputs(
-      ClearLocationInputs event, Emitter<CabBookingState> emit)
-  {
+      ClearLocationInputs event, Emitter<CabBookingState> emit) {
     if (event.fieldType == 'pickup') {
       emit(state.copyWith(
           pickupLocation: event.clearLatLng, pickupText: event.clearText));
@@ -1022,13 +976,11 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   void _onExchangeLocations(
-      ExchangeLocations event, Emitter<CabBookingState> emit) async
-  {
-
+      ExchangeLocations event, Emitter<CabBookingState> emit) async {
     // Generate new polyline for the swapped locations
     final routeResult = await Helper.buildRoutePolyline(
       event.dropoffLatLng, // New pickup becomes old dropoff
-      event.pickupLatLng,  // New dropoff becomes old pickup
+      event.pickupLatLng, // New dropoff becomes old pickup
     );
 
     // Zoom camera to fit the new polyline
@@ -1040,7 +992,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final controller = state.mapController;
 
     if (controller != null) {
-      await Future.delayed(const Duration(milliseconds: 200)); // Wait for map to render polyline
+      await Future.delayed(
+          const Duration(milliseconds: 200)); // Wait for map to render polyline
       controller.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, 70), // padding around edges
       );
@@ -1055,7 +1008,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           ..._removeCurrentLocation(state.markers),
           ...routeResult.markers, // add start + end markers from new route
         },
-        polylines: routeResult.polylines, // update with new polyline
+        polylines: routeResult.polylines,
+        // update with new polyline
         isSwapped: !event.isSwapped));
   }
 
@@ -1065,10 +1019,9 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   }
 
   Future<void> _onResumeRideStatusPolling(
-      ResumeRideStatusPolling event,
-      Emitter<CabBookingState> emit,
-      ) async
-  {
+    ResumeRideStatusPolling event,
+    Emitter<CabBookingState> emit,
+  ) async {
     if (event.rideId.isEmpty) {
       print("⚠️ No rideId found, skipping polling");
       return;
@@ -1077,15 +1030,14 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     // Restore searching state
     emit(
       state.copyWith(
-        rideId: event.rideId,
-        pickupLocation: event.pickupLocation,
-        pickupText: event.pickupAddress,
-        dropLocation: event.dropLocation,
-        destinationText: event.dropAddress,
-        rideFlowStatus: RideFlowStatus.searchingDriver,
-        isRideBooked: true,
-        selectedVehicle: event.selectedVehicle
-      ),
+          rideId: event.rideId,
+          pickupLocation: event.pickupLocation,
+          pickupText: event.pickupAddress,
+          dropLocation: event.dropLocation,
+          destinationText: event.dropAddress,
+          rideFlowStatus: RideFlowStatus.searchingDriver,
+          isRideBooked: true,
+          selectedVehicle: event.selectedVehicle),
     );
 
     await pollRideStatus(event.rideId, emit);
@@ -1101,13 +1053,11 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     );
     final ui.FrameInfo fi = await codec.getNextFrame();
     final Uint8List markerBytes =
-    (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
+        (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+            .buffer
+            .asUint8List();
 
     _driverCustomMarker = BitmapDescriptor.fromBytes(markerBytes);
     _markerLoaded = true;
   }
-
-
 }

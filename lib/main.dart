@@ -143,9 +143,25 @@ class _MyAppState extends State<MyApp> {
       print('Notification image: ${message.notification?.android?.imageUrl}');
       print('Data payload: ${message.data}');
       LocalNotificationService.showNotification(message);
-      if (message.notification?.title == "Driver Assigned" || message.data["type"] == "RIDE_SEARCH_STOPPED") {
-        print("Adding data to provider ::: ${message.data}");
-        RideRequestProvider.addRide(message.data);
+      if (message.notification?.title == "Driver Assigned") {
+        final data = {
+          ...message.data,
+          "notificationTitle": "Driver Assigned",
+          "rideId": message.data["ride_id"]
+        };
+
+        RideRequestProvider.addRide(data);
+      }
+
+      if (message.notification?.body == "Trip Verified!!! Ride Started") {
+        final data = {
+          ...message.data,
+          "notificationTitle": "",
+          "notificationBody": "Trip Verified!!! Ride Started",
+          "rideId": message.data["rideId"]
+        };
+
+        RideRequestProvider.addRide(data);
       }
     });
 

@@ -28,6 +28,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     context.read<HomeBloc>().add(HomeStarted());
+    context.read<HomeBloc>().add(HomeAutoScrollTriggered());
     _pageController = PageController(); // initialPage is optional
   }
 
@@ -39,24 +40,36 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeBloc, HomeState>(
+    return BlocConsumer<HomeBloc, HomeState>(
+     listenWhen: (prev, curr) => prev.currentPage != curr.currentPage,
+      listener: (context, state) {
+        if (!_pageController.hasClients) return;
+
+        final next = state.currentPage;
+
+        _pageController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+        );
+      },
       builder: (context, state) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!_pageController.hasClients) return;
-
-          final nextPage = state.currentPage;
-
-          if (nextPage == 0 && _pageController.page != 0) {
-            _pageController.jumpToPage(0);
-          } else {
-            // Animate normally
-            _pageController.animateToPage(
-              nextPage,
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeInOut,
-            );
-          }
-        });
+        // WidgetsBinding.instance.addPostFrameCallback((_) {
+        //   if (!_pageController.hasClients) return;
+        //
+        //   final nextPage = state.currentPage;
+        //
+        //   if (nextPage == 0 && _pageController.page != 0) {
+        //     _pageController.jumpToPage(0);
+        //   } else {
+        //     // Animate normally
+        //     _pageController.animateToPage(
+        //       nextPage,
+        //       duration: const Duration(milliseconds: 500),
+        //       curve: Curves.easeInOut,
+        //     );
+        //   }
+        // });
 
         if (state.isLoading) {
           return const Scaffold(
@@ -96,22 +109,32 @@ class _HomePageState extends State<HomePage> {
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: SizedBox(
                         height: 200,
-                        child: PageView.builder(
-                          controller: _pageController,
-                          onPageChanged: (value) => context
-                              .read<HomeBloc>()
-                              .add(HomePageChanged(value)),
-                          itemCount: state.carouselImages.length,
-                          itemBuilder: (context, index) {
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(32),
-                              child: Image.asset(
-                                state.carouselImages[index],
-                                height: 200,
-                                fit: BoxFit.fitWidth,
-                              ),
-                            );
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: (scroll) {
+                            if (scroll is ScrollStartNotification) {
+                              context.read<HomeBloc>().add(CarouselUserScrollStart());
+                            } else if (scroll is ScrollEndNotification) {
+                              context.read<HomeBloc>().add(CarouselUserScrollEnd());
+                            }
+                            return false;
                           },
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(32),
+                            child: PageView.builder(
+                              controller: _pageController,
+                              onPageChanged: (value) => context
+                                  .read<HomeBloc>()
+                                  .add(HomePageChanged(value)),
+                              itemCount: state.carouselImages.length,
+                              itemBuilder: (context, index) {
+                                return Image.asset(
+                                  state.carouselImages[index],
+                                  height: 200,
+                                  fit: BoxFit.fitWidth,
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -152,7 +175,7 @@ class _HomePageState extends State<HomePage> {
                               subtitle: AppStrings.homeTravelSubtitle,
                               isHighlighted: true,
                               bookmarkColor: Color(0xFF167489),
-                              imagePath: AppImages.travelHomePage,
+                              imagePath: AppImages.travelImage,
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -162,7 +185,7 @@ class _HomePageState extends State<HomePage> {
                             reviews: 1287,
                             title: AppStrings.homeFoodTitle,
                             subtitle: AppStrings.homeFoodSubtitle,
-                            imagePath: AppImages.foodHomePage,
+                            imagePath: AppImages.homeService,
                             showBookmark: false,
                             isComingSoon: true,
                           ),
@@ -173,7 +196,7 @@ class _HomePageState extends State<HomePage> {
                             reviews: 3284,
                             title: AppStrings.homeEntertainmentTitle,
                             subtitle: AppStrings.homeEntertainmentSubtitle,
-                            imagePath: AppImages.entertainmentHomePage,
+                            imagePath: AppImages.entertainmentImage,
                             showBookmark: false,
                             isComingSoon: true,
                           ),

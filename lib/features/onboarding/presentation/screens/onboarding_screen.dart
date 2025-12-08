@@ -28,7 +28,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _navigateToLanguageScreen(BuildContext context) {
-   // context.pushReplacement('/onboarding/language');
+    // context.pushReplacement('/onboarding/language');
     GeneralNavigator(
       context: context,
       page: BlocProvider(
@@ -45,9 +45,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: BlocConsumer<OnboardingBloc, OnboardingState>(
-        listenWhen: (previous, current) => previous.currentPage != current.currentPage,
+        listenWhen: (previous, current) =>
+            previous.currentPage != current.currentPage,
         listener: (context, state) {
-          if (_pageController.hasClients && _pageController.page?.round() != state.currentPage) {
+          if (_pageController.hasClients &&
+              _pageController.page?.round() != state.currentPage) {
             _pageController.animateToPage(
               state.currentPage,
               duration: const Duration(milliseconds: 300),
@@ -74,7 +76,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       double value = 1.0;
                       if (_pageController.hasClients &&
                           _pageController.position.hasContentDimensions) {
-                        final page = _pageController.page ?? _pageController.initialPage.toDouble();
+                        final page = _pageController.page ??
+                            _pageController.initialPage.toDouble();
                         value = (page - index).clamp(-1.0, 1.0);
                         value = (1 - (value.abs() * 0.5)).clamp(0.0, 1.0);
                       }
@@ -83,7 +86,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         child: Opacity(opacity: value, child: child),
                       );
                     },
-                    child: _buildOnboardingPage(context, index, state.currentPage),
+                    child:
+                        _buildOnboardingPage(context, index, state.currentPage),
                   );
                 },
               ),
@@ -100,10 +104,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         duration: const Duration(milliseconds: 400),
                         curve: Curves.easeInOut,
                       );
-                      bloc.add
-                        (OnboardingPageChanged(last));
-                      Future.delayed(const Duration(milliseconds: 800),() =>
-                          _navigateToLanguageScreen(context));
+                      bloc.add(OnboardingPageChanged(last));
+                      Future.delayed(const Duration(milliseconds: 800),
+                          () => _navigateToLanguageScreen(context));
                     } else {
                       _navigateToLanguageScreen(context);
                     }
@@ -111,7 +114,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFFFC359),
                     foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -121,10 +125,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     state.currentPage < state.totalPages - 1
                         ? Icons.skip_next_rounded
                         : Icons.arrow_forward_ios_rounded,
-                    size: 16,color: Colors.black,
+                    size: 16,
+                    color: Colors.black,
                   ),
                   label: Text(
-                    state.currentPage < state.totalPages - 1 ? AppStrings.skip : AppStrings.next,
+                    state.currentPage < state.totalPages - 1
+                        ? AppStrings.skip
+                        : AppStrings.next,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
@@ -140,137 +147,52 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-Widget _buildOnboardingPage(BuildContext context, int pageIndex, int currentPage) {
-  return Stack(
-    children: [
-      Column(
-        children: [
-          SizedBox(
+Widget _buildOnboardingPage(
+    BuildContext context, int pageIndex, int currentPage) {
+  List<String> onBoardingImages = [
+    AppImages.onBoarding1,
+    AppImages.onBoarding2,
+    AppImages.onBoarding3,
+  ];
+
+  return SafeArea(
+    child: Stack(
+      children: [
+        Positioned(
+          child: SizedBox(
+            height: double.infinity,
             width: double.infinity,
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Image.asset(
-                    AppImages.car,
-                    fit: BoxFit.cover,
+            child: Image.asset(
+              onBoardingImages[pageIndex],
+              fit: BoxFit.fill,
+              errorBuilder: (context, error, stackTrace) {
+                print('SplashScreen: Image failed to load: $error');
+                return Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                ),
-                Positioned(
-                  top: 60,
-                  left: 40,
-                  child: Image.asset(
-                    AppImages.blackIcon,
-                    width: 40,
-                    height: 30,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                Positioned(
-                  top: 69,
-                  left: 75,
-                  child: Text(
-                    AppStrings.appName,
-                    style: ResponsiveFonts.titleMedium(context).copyWith(
-                      color: Colors.black,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
           ),
-          Container(
-            width: double.infinity,
-            height: MediaQuery.of(context).size.height * 0.4,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color.fromARGB(255, 255, 195, 89),
-                  Color.fromARGB(255, 255, 195, 89),
-                ],
-              ),
-              borderRadius: BorderRadius.only(
-                bottomRight: Radius.circular(40),
-              ),
-            ),
-            child: Stack(
-              children: [
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Image.asset(
-                    AppImages.curveBg,
-                    fit: BoxFit.fill,
-                    width: double.infinity,
-                  ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Image.asset(
-                    AppImages.blueRing,
-                    fit: BoxFit.fitWidth,
-                    width: double.infinity,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(40.0),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: 40,
-                        left: 10,
-                        child: Image.asset(
-                          AppImages.zyeLogoWhite,
-                          width: 50,
-                          height: 40,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      Positioned(
-                        top: 100,
-                        left: 20,
-                        child: Text(
-                          AppStrings.onboardingPrice,
-                          style: ResponsiveFonts.whiteText(
-                            context,
-                            ResponsiveFonts.heroText(context),
-                          ).copyWith(fontSize: MediaQuery.of(context).size.width <300 ? 42 : 50),
-                        ),
-                      ),
-                      Positioned(
-                        top: 164,
-                        left: 20,
-                        child: Text(
-                          AppStrings.onboardingSubtitle,
-                          style: ResponsiveFonts.whiteText(
-                            context,
-                            ResponsiveFonts.accentText(context),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 40,
-                        left: 0,
-                        right: 0,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(
-                            3,
-                            (index) => buildPageIndicator(index == currentPage),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        ),
+        Positioned(
+          bottom: 40,
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              3,
+              (index) => buildPageIndicator(index == currentPage),
             ),
           ),
-        ],
-      ),
-    ],
+        ),
+      ],
+    ),
   );
 }
 
@@ -281,7 +203,9 @@ Widget buildPageIndicator(bool isActive) {
     width: isActive ? 40 : 16,
     height: 8,
     decoration: BoxDecoration(
-      color: isActive ? Colors.white : const Color.fromARGB(255, 15, 64, 87).withOpacity(0.5),
+      color: isActive
+          ? Colors.white
+          : const Color.fromARGB(255, 15, 64, 87).withOpacity(0.5),
       borderRadius: BorderRadius.circular(4),
     ),
   );

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zye/core/constants/app_images.dart';
 import '../../../../core/helpers/database_helper.dart';
 import 'home_events.dart';
 import 'home_state.dart';
@@ -8,19 +9,25 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final DatabaseHelper _dbHelper;
   Timer? _timer;
 
+
   HomeBloc(this._dbHelper) : super(const HomeState()) {
     on<HomeStarted>(onStarted);
     on<HomePageChanged>(_onPageChanged);
     on<HomeAutoScrollTriggered>(_onAutoScroll);
+    on<CarouselUserScrollStart>((event, emit) {
+      emit(state.copyWith(isUserScrolling: true));
+    });
+
+    on<CarouselUserScrollEnd>((event, emit) {
+      emit(state.copyWith(isUserScrolling: false));
+    });
 
   }
 
   Future<void> onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     final images = [
-      'assets/images/home.png',
-      'assets/images/home.png',
-      'assets/images/home.png',
-      'assets/images/home.png',
+      AppImages.homeCarousel1,
+      AppImages.homeCarousel2
     ];
 
     emit(state.copyWith(carouselImages: images, isLoading: true));
@@ -45,6 +52,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   void _onAutoScroll(HomeAutoScrollTriggered event, Emitter<HomeState> emit) {
     if (state.carouselImages.isEmpty) return;
+
+    // Don't auto-scroll while user is swiping
+    if (state.isUserScrolling) return;
+
     final next = (state.currentPage + 1) % state.carouselImages.length;
     emit(state.copyWith(currentPage: next));
   }

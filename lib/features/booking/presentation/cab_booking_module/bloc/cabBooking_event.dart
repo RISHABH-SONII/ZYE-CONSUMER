@@ -162,7 +162,6 @@ class AddDriverMarker extends CabBookingEvent {
 
 class FetchStatusNotification extends CabBookingEvent {
   final Map<String, dynamic> data;
-
   FetchStatusNotification({required this.data});
 }
 
