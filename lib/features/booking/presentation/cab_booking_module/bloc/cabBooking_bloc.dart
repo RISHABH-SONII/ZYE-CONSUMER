@@ -685,7 +685,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
             add(AddDriverMarker(live.latitude!, live.longitude!));
           }
           // NOW START CONTINUOUS DRIVER TRACKING LOOP
-          add(TrackDriver(rideId: rideId));
+          add(TrackDriver(rideId: rideId, trackDriver: true));
           return;
 
         default:
@@ -708,10 +708,10 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   Future<void> _onTrackDriver(
       TrackDriver event, Emitter<CabBookingState> emit) async
   {
+    print("TracDriver value In Track Function ::: ${event.trackDriver}");
     const interval = Duration(milliseconds: 10000);
 
-    var active = true;
-    while (active) {
+    while (event.trackDriver == true) {
       final token = await _databaseHelper.getAuthToken();
       final response = await http.get(
         Uri.parse(ApiEndpoints.getCabRideStatus(event.rideId)),
@@ -727,7 +727,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       print("After break");
       final decoded = jsonDecode(response.body);
       final assignment = AssignmentStatus.fromJson(decoded);
-
+      print("TRACKED RESPONSE: ${jsonEncode(assignment.toJson())}");
       final live = assignment.driverLiveLocation;
       final driverLatLng = LatLng(
           assignment.driverLiveLocation?.latitude ?? 0.0,
@@ -825,7 +825,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
   Future<void> _onFetchRideStatusOneTime(
     FetchStatusNotification event,
     Emitter<CabBookingState> emit,
-  ) async {
+  ) async
+  {
 
     // Pause polling because notification came immediately
     emit(state.copyWith(
@@ -837,93 +838,99 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
     final rideId = payloadData["rideId"] ?? '';
     final notificationTitle = payloadData["notificationTitle"];
     final notificationBody = payloadData["notificationBody"];
-
-    final token = await _databaseHelper.getAuthToken();
-
-    final response = await http.get(
-      Uri.parse(ApiEndpoints.getCabRideStatus(rideId)),
-      headers: {
-        'Authorization': "Bearer ${token.toString()}",
-        'Accept': "application/json",
-        'X-Request-Id': "trace-12345",
-      },
-    );
-
-    print("getRideStatus code: ${response.statusCode}");
-    print("getRideStatus body: ${response.body}");
-
-    if (response.statusCode != 200) {
-      emit(
-        state.copyWith(
-          rideFlowStatus: RideFlowStatus.failed,
-          isRideBooked: false,
-          status: CabBookingStatus.error,
-          errorMessage:
-              'Failed to get ride status. Code: ${response.statusCode}',
-        ),
+    final trackDriver = notificationBody != "Your Trip has ended!!!";
+    print("TracDriver value ::: $trackDriver");
+    if(trackDriver) {
+      final token = await _databaseHelper.getAuthToken();
+      final response = await http.get(
+        Uri.parse(ApiEndpoints.getCabRideStatus(rideId)),
+        headers: {
+          'Authorization': "Bearer ${token.toString()}",
+          'Accept': "application/json",
+          'X-Request-Id': "trace-12345",
+        },
       );
-      return;
-    }
+      print("getRideStatus code: ${response.statusCode}");
+      print("getRideStatus body: ${response.body}");
+      if (response.statusCode != 200) {
+        emit(
+          state.copyWith(
+            rideFlowStatus: RideFlowStatus.failed,
+            isRideBooked: false,
+            status: CabBookingStatus.error,
+            errorMessage:
+            'Failed to get ride status. Code: ${response.statusCode}',
+          ),
+        );
+        return;
+      }
 
-    final decoded = jsonDecode(response.body);
-    final assignment = AssignmentStatus.fromJson(decoded);
-    // Decide flow based on notification
-    LatLng from;
-    LatLng to;
+      final decoded = jsonDecode(response.body);
+      final assignment = AssignmentStatus.fromJson(decoded);
+      // Decide flow based on notification
+      LatLng from;
+      LatLng to;
 
-    final live = assignment.driverLiveLocation;
-    final driverLatLng = LatLng(live?.latitude ?? 0.0, live?.longitude ?? 0.0);
+      final live = assignment.driverLiveLocation;
+      final driverLatLng = LatLng(live?.latitude ?? 0.0, live?.longitude ?? 0.0);
 
-    if (notificationTitle == "Driver Assigned") {
-      print(
-          "🚗 Notification: DRIVER ASSIGNED → Build driver → pickup polyline");
+      if (notificationTitle == "Driver Assigned") {
+        print(
+            "🚗 Notification: DRIVER ASSIGNED → Build driver → pickup polyline");
 
-      from = driverLatLng;
-      to = state.pickupLocation!;
-    } else if (notificationBody == "Trip Verified!!! Ride Started") {
-      print("🟢 Notification: RIDE STARTED → Build pickup → drop polyline");
+        from = driverLatLng;
+        to = state.pickupLocation!;
+      } else if (notificationBody == "Trip Verified!!! Ride Started") {
+        print("🟢 Notification: RIDE STARTED → Build pickup → drop polyline");
 
-      from = state.pickupLocation!;
-      to = state.dropLocation!;
+        from = state.pickupLocation!;
+        to = state.dropLocation!;
+      } else {
+        print("ℹ️ Default route: pickup → drop");
+
+        from = state.pickupLocation!;
+        to = state.dropLocation!;
+      }
+
+      // Build polyline based on flow
+      final routeResult = await Helper.buildRoutePolyline(from, to);
+
+      // Zoom camera to fit polyline
+      final bounds = Helper.createBoundsFromLatLng(
+        from,
+        to,
+      );
+
+      final controller = state.mapController;
+      if (controller != null) {
+        await Future.delayed(const Duration(milliseconds: 200));
+        controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 90));
+      }
+
+      emit(state.copyWith(
+        rideFlowStatus: RideFlowStatus.driverAssigned,
+        isRideBooked: true,
+        assignmentStatus: assignment,
+        polylines: routeResult.polylines,
+        markers: {
+          ..._removeCurrentLocation(state.markers),
+          ...routeResult.markers, // add start + end markers
+        },
+      ));
+
+      // Add driver marker if available
+      if (live != null) {
+        add(AddDriverMarker(live.latitude!, live.longitude!));
+      }
+      add(TrackDriver(rideId: rideId, trackDriver: trackDriver));
     } else {
-      print("ℹ️ Default route: pickup → drop");
-
-      from = state.pickupLocation!;
-      to = state.dropLocation!;
+      // Start continuous tracking after assigned
+      add(TrackDriver(rideId: rideId, trackDriver: trackDriver));
+      await SharedPrefHelper.clearBookingTime();
+      await SharedPrefHelper.clearRideId();
+      emit(CabBookingState.initial());
+      add(LoadInitialBookingData());
     }
-
-    // Build polyline based on flow
-    final routeResult = await Helper.buildRoutePolyline(from, to);
-
-    // Zoom camera to fit polyline
-    final bounds = Helper.createBoundsFromLatLng(
-      from,
-      to,
-    );
-
-    final controller = state.mapController;
-    if (controller != null) {
-      await Future.delayed(const Duration(milliseconds: 200));
-      controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 90));
-    }
-
-    emit(state.copyWith(
-      rideFlowStatus: RideFlowStatus.driverAssigned,
-      isRideBooked: true,
-      assignmentStatus: assignment,
-      polylines: routeResult.polylines,
-      markers: {
-        ..._removeCurrentLocation(state.markers),
-        ...routeResult.markers, // add start + end markers
-      },
-    ));
-
-    // Add driver marker if available
-    if (live != null) {
-      add(AddDriverMarker(live.latitude!, live.longitude!));
-    }
-    // Start continuous tracking after assigned
-    add(TrackDriver(rideId: rideId));
   }
 
   void _onRideSearchCancelled(

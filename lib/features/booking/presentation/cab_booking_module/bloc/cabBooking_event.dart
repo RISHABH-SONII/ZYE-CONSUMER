@@ -167,8 +167,9 @@ class FetchStatusNotification extends CabBookingEvent {
 
 class TrackDriver extends CabBookingEvent {
   final String rideId;
+  final bool trackDriver;
 
-  TrackDriver({required this.rideId});
+  TrackDriver({required this.rideId, required this.trackDriver});
 }
 
 class SmoothDriverFrame extends CabBookingEvent {

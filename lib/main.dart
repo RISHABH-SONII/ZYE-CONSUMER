@@ -163,6 +163,17 @@ class _MyAppState extends State<MyApp> {
 
         RideRequestProvider.addRide(data);
       }
+
+      if (message.notification?.body == "Your Trip has ended!!!") {
+        final data = {
+          ...message.data,
+          "notificationTitle": "",
+          "notificationBody": "Your Trip has ended!!!",
+          "rideId": message.data["rideId"]
+        };
+
+        RideRequestProvider.addRide(data);
+      }
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {

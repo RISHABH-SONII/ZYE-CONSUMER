@@ -222,6 +222,20 @@ class AssignmentStatus {
           : null,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "status": status,
+      "otp": otp,
+      "assignedTo": assignedTo,
+      "timestamp": timestamp?.toIso8601String(),
+      "attempts": attempts,
+      "lastChecked": lastChecked?.toIso8601String(),
+      "driverDetails": driverDetails?.toJson(),
+      "consumerDetails": consumerDetails?.toJson(),
+      "driverLiveLocation": driverLiveLocation?.toJson(),
+    };
+  }
 }
 
 class DriverDetails {
@@ -272,6 +286,23 @@ class DriverDetails {
           .toList(),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "name": name,
+      "phoneNumber": phoneNumber,
+      "email": email,
+      "phoneVerified": phoneVerified,
+      "detailedAddress": detailedAddress,
+      "city": city,
+      "roles": roles,
+      "status": status,
+      "kycStatus": kycStatus,
+      "documentUrls": documentUrls,
+      "vehicles": vehicles?.map((v) => v.toJson()).toList(),
+    };
+  }
 }
 
 class VehicleInfo {
@@ -285,6 +316,13 @@ class VehicleInfo {
       model: json['model'],
       registrationNumber: json['registrationNumber'],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "model": model,
+      "registrationNumber": registrationNumber,
+    };
   }
 }
 
@@ -305,6 +343,14 @@ class ConsumerDetails {
       phoneNumber: json['phoneNumber'],
       email: json['email'],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "name": name,
+      "phoneNumber": phoneNumber,
+      "email": email,
+    };
   }
 }
 
@@ -334,6 +380,17 @@ class DriverLiveLocation {
       timestamp: json['timestamp'],
       rideId: json['rideId'],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "driverId": driverId,
+      "vehicleId": vehicleId,
+      "latitude": latitude,
+      "longitude": longitude,
+      "timestamp": timestamp,
+      "rideId": rideId,
+    };
   }
 }
 

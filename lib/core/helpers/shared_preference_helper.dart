@@ -5,31 +5,34 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zye/core/helpers/recent_rides_model.dart';
 
 class SharedPrefHelper {
-  static const String keyFcmToken = "fcm_token";
-  static const String cabRideId = "cabRideId";
-  static const String autoRideId = "autoRideId";
-  static const String cabBookTimeStamp = "cabBookTimeStamp";
-  static const String autoBookTimeStamp = "autoBookTimeStamp";
-  static const recentRidesKey = "recent_rides";
 
+  // clearable keys
+  //---> For Cab
+  static const String cabRideId = "cabRideId";
+  static const String cabBookTimeStamp = "cabBookTimeStamp";
+  static const selectedCab = "selectedCab";
   static const cabPickupLat = "cabPickupLat";
   static const cabPickupLng = "cabPickupLng";
   static const cabDropLat = "cabDropLat";
   static const cabDropLng = "cabDropLng";
-
   static const cabPickupAddress = "cabPickupAddress";
   static const cabDropAddress = "cabDropAddress";
 
-  static const selectedCab = "selectedCab";
-  static const selectedAuto = "selectedAuto";
 
+  //---> For Auto
+  static const String autoRideId = "autoRideId";
+  static const String autoBookTimeStamp = "autoBookTimeStamp";
+  static const selectedAuto = "selectedAuto";
   static const autoPickupLat = "autoPickupLat";
   static const autoPickupLng = "autoPickupLng";
   static const autoDropLat = "autoDropLat";
   static const autoDropLng = "autoDropLng";
-
   static const autoPickupAddress = "autoPickupAddress";
   static const autoDropAddress = "autoDropAddress";
+
+
+  static const String keyFcmToken = "fcm_token";
+  static const recentRidesKey = "recent_rides";
 
   static Future<void> saveFcmToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
@@ -84,16 +87,6 @@ class SharedPrefHelper {
     return prefs.getString(cabRideId);
   }
 
-  static Future<void> saveAutoRideId(String id) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(autoRideId, id);
-  }
-
-  static Future<String?> getAutoRideId() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(autoRideId);
-  }
-
   static Future<void> saveBookingTime(int epoch) async {
     final prefs = await SharedPreferences.getInstance();
     prefs.setInt(cabBookTimeStamp, epoch);
@@ -103,17 +96,6 @@ class SharedPrefHelper {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getInt(cabBookTimeStamp);
   }
-
-  static Future<void> saveAutoBookingTime(int epoch) async {
-    final prefs = await SharedPreferences.getInstance();
-    prefs.setInt(autoBookTimeStamp, epoch);
-  }
-
-  static Future<int?> getAutoBookingTimeEpoch() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(autoBookTimeStamp);
-  }
-
 
   static Future<void> savePickupLatLng(LatLng latLng) async {
     final prefs = await SharedPreferences.getInstance();
@@ -127,24 +109,6 @@ class SharedPrefHelper {
     final prefs = await SharedPreferences.getInstance();
     final lat = prefs.getDouble(cabPickupLat);
     final lng = prefs.getDouble(cabPickupLng);
-
-    if (lat == null || lng == null) return null;
-
-    return LatLng(lat, lng);
-  }
-
-  static Future<void> saveAutoPickupLatLng(LatLng latLng) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(autoPickupLat, latLng.latitude);
-    await prefs.setDouble(autoPickupLng, latLng.longitude);
-    print("Saved pickup LatLng ::: $latLng");
-
-  }
-
-  static Future<LatLng?> getAutoPickupLatLng() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble(autoPickupLat);
-    final lng = prefs.getDouble(autoPickupLng);
 
     if (lat == null || lng == null) return null;
 
@@ -171,6 +135,99 @@ class SharedPrefHelper {
     return LatLng(lat, lng);
   }
 
+  // -----------------------------
+  // PICKUP ADDRESS
+  // -----------------------------
+  static Future<void> savePickupAddress(String address) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(cabPickupAddress, address);
+  }
+
+  static Future<String?> getPickupAddress() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(cabPickupAddress);
+  }
+
+  // -----------------------------
+  // DROP ADDRESS
+  // -----------------------------
+  static Future<void> saveDropAddress(String address) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(cabDropAddress, address);
+  }
+
+  static Future<String?> getDropAddress() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(cabDropAddress);
+  }
+
+  static Future<void> saveSelectedVehicle(String vehicleType) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(selectedCab, vehicleType);
+  }
+
+  static Future<String?> getSelectedVehicle() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(selectedCab);
+  }
+
+  static Future<void> clearBookingTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(cabBookTimeStamp);
+  }
+
+  static Future<void> clearRideId() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(cabRideId);
+    await prefs.remove(cabPickupLat);
+    await prefs.remove(cabPickupLng);
+    await prefs.remove(cabDropLat);
+    await prefs.remove(cabDropLng);
+    await prefs.remove(cabPickupAddress);
+    await prefs.remove(cabDropAddress);
+    await prefs.remove(selectedCab);
+  }
+
+
+
+  static Future<void> saveAutoRideId(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(autoRideId, id);
+  }
+
+  static Future<String?> getAutoRideId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(autoRideId);
+  }
+
+  static Future<void> saveAutoBookingTime(int epoch) async {
+    final prefs = await SharedPreferences.getInstance();
+    prefs.setInt(autoBookTimeStamp, epoch);
+  }
+
+  static Future<int?> getAutoBookingTimeEpoch() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(autoBookTimeStamp);
+  }
+
+  static Future<void> saveAutoPickupLatLng(LatLng latLng) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(autoPickupLat, latLng.latitude);
+    await prefs.setDouble(autoPickupLng, latLng.longitude);
+    print("Saved pickup LatLng ::: $latLng");
+
+  }
+
+  static Future<LatLng?> getAutoPickupLatLng() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lat = prefs.getDouble(autoPickupLat);
+    final lng = prefs.getDouble(autoPickupLng);
+
+    if (lat == null || lng == null) return null;
+
+    return LatLng(lat, lng);
+  }
+
   static Future<void> saveAutoDropLatLng(LatLng latLng) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(autoDropLat, latLng.latitude);
@@ -188,19 +245,6 @@ class SharedPrefHelper {
     return LatLng(lat, lng);
   }
 
-  // -----------------------------
-  // PICKUP ADDRESS
-  // -----------------------------
-  static Future<void> savePickupAddress(String address) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(cabPickupAddress, address);
-  }
-
-  static Future<String?> getPickupAddress() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(cabPickupAddress);
-  }
-
   static Future<void> saveAutoPickupAddress(String address) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(autoPickupAddress, address);
@@ -209,39 +253,6 @@ class SharedPrefHelper {
   static Future<String?> getAutoPickupAddress() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(autoPickupAddress);
-  }
-
-  static Future<void> saveSelectedVehicle(String vehicleType) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(selectedCab, vehicleType);
-  }
-
-  static Future<String?> getSelectedVehicle() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(selectedCab);
-  }
-
-  static Future<void> saveSelectedAutoVehicle(String vehicleType) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(selectedAuto, vehicleType);
-  }
-
-  static Future<String?> getSelectedAutoVehicle() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(selectedAuto);
-  }
-
-  // -----------------------------
-  // DROP ADDRESS
-  // -----------------------------
-  static Future<void> saveDropAddress(String address) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(cabDropAddress, address);
-  }
-
-  static Future<String?> getDropAddress() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(cabDropAddress);
   }
 
   static Future<void> saveAutoDropAddress(String address) async {
@@ -254,20 +265,14 @@ class SharedPrefHelper {
     return prefs.getString(autoDropAddress);
   }
 
-  static Future<void> clearBookingTime() async {
+  static Future<void> saveSelectedAutoVehicle(String vehicleType) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(cabBookTimeStamp);
+    await prefs.setString(selectedAuto, vehicleType);
   }
 
-  static Future<void> clearRideId() async {
+  static Future<String?> getSelectedAutoVehicle() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(cabRideId);
-    await prefs.remove(cabPickupLat);
-    await prefs.remove(cabPickupLng);
-    await prefs.remove(cabDropLat);
-    await prefs.remove(cabDropLng);
-    await prefs.remove(cabPickupAddress);
-    await prefs.remove(cabDropAddress);
+    return prefs.getString(selectedAuto);
   }
 
   static Future<void> clearAutoBookingTime() async {
@@ -284,5 +289,6 @@ class SharedPrefHelper {
     await prefs.remove(autoDropLng);
     await prefs.remove(autoPickupAddress);
     await prefs.remove(autoDropAddress);
+    await prefs.remove(selectedAuto);
   }
 }
