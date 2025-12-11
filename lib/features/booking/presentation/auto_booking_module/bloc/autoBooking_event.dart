@@ -125,10 +125,31 @@ class AttemptBooking extends AutoBookingEvent {
         this.dropoffAddress});
 }
 
+class AddDriverMarker extends AutoBookingEvent {
+  final double latitude;
+  final double longitude;
+
+  AddDriverMarker(this.latitude, this.longitude);
+}
+
 class FetchStatusNotification extends AutoBookingEvent {
   final Map<String, dynamic> data;
 
   FetchStatusNotification({required this.data});
+}
+
+class TrackDriver extends AutoBookingEvent {
+  final String rideId;
+  final bool trackDriver;
+
+  TrackDriver({required this.rideId, required this.trackDriver});
+}
+
+class SmoothDriverFrame extends AutoBookingEvent {
+  final LatLng position;
+  final double bearing;
+
+  SmoothDriverFrame(this.position, this.bearing);
 }
 
 class RideSearchCancelled extends AutoBookingEvent {

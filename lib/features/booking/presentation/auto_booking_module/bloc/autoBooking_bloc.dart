@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
-
+import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:zye/core/constants/api_endpoints.dart';
+import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/helpers/database_helper.dart';
 import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_event.dart';
 import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_state.dart';
@@ -17,12 +19,18 @@ import '../../../../../core/helpers/shared_preference_helper.dart';
 
 class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
   final DatabaseHelper _databaseHelper = DatabaseHelper();
+  BitmapDescriptor? _driverCustomMarker;
+  bool _markerLoaded = false;
+  LatLng? _lastDriverLatLng;
+  LatLng? _nextDriverLatLng;
+
+  Timer? _driverAnimationTimer;
+  double _driverBearing = 0.0; // for car rotation
 
   AutoBookingBloc() : super(AutoBookingState.initial()) {
+    _loadDriverMarker();
     on<LoadInitialBookingData>(_onLoadInitialBookingData);
     on<ToggleStop>(_onToggleStop);
-    // on<PickupLocationSelected>(_onPickupLocationSelected);
-    // on<DestinationLocationSelected>(_onDestinationLocationSelected);
     on<UpdateMapController>(_onUpdateMapController);
     on<PickupTextChanged>(_onPickupTextChanged);
     on<StopTextChanged>(_onStopTextChanged);
@@ -47,6 +55,28 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
     on<RideSearchCancelled>(_onRideSearchCancelled);
     on<ResumeRideStatusPolling>(_onResumeRideStatusPolling);
     on<FetchStatusNotification>(_onFetchRideStatusOneTime);
+    on<AddDriverMarker>(_onAddDriverMarker);
+    on<TrackDriver>(_onTrackDriver);
+    on<SmoothDriverFrame>(_onDriverFrame);
+  }
+
+  LatLng _interpolatePosition(LatLng from, LatLng to, double t) {
+    final lat = from.latitude + (to.latitude - from.latitude) * t;
+    final lng = from.longitude + (to.longitude - from.longitude) * t;
+    return LatLng(lat, lng);
+  }
+
+  double _calculateBearing(LatLng from, LatLng to) {
+    final lat1 = from.latitude * (3.14159 / 180);
+    final lat2 = to.latitude * (3.14159 / 180);
+    final dLng = (to.longitude - from.longitude) * (3.14159 / 180);
+
+    final y = sin(dLng) * cos(lat2);
+    final x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLng);
+
+    final brng = atan2(y, x);
+
+    return (brng * 180 / 3.14159 + 360) % 360;
   }
 
   Future<void> _onLoadInitialBookingData(
@@ -499,8 +529,8 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
           },
           body: requestBody);
 
-      print("Response code of attempt booking ::: ${response.statusCode}");
-      print("Response body of attempt booking ::: ${response.body}");
+      print("Response code of attempt auto booking ::: ${response.statusCode}");
+      print("Response body of attempt auto booking ::: ${response.body}");
 
       if (response.statusCode == 202) {
         // Generate polyline route
@@ -517,7 +547,8 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
           await SharedPrefHelper.saveAutoPickupAddress(event.pickupAddress!);
           await SharedPrefHelper.saveAutoDropLatLng(event.dropoffLatLng!);
           await SharedPrefHelper.saveAutoDropAddress(event.dropoffAddress!);
-          await SharedPrefHelper.saveSelectedAutoVehicle(event.selectedVehicleDetails["vehicleType"]!.toString());
+          await SharedPrefHelper.saveSelectedAutoVehicle(
+              event.selectedVehicleDetails["vehicleType"]!.toString());
         }
         // final initialStatus = (decoded['status'] as String?) ?? '';
 
@@ -565,6 +596,12 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
           state.rideFlowStatus != RideFlowStatus.searchingDriver) {
         return;
       }
+
+      if (state.rideFlowStatus == RideFlowStatus.notificationOverride) {
+        print("⛔ Polling force-stopped by notification handler");
+        return;
+      }
+
       final token = await _databaseHelper.getAuthToken();
       final response = await http.get(
         Uri.parse(ApiEndpoints.getAutoRideStatus(rideId)),
@@ -575,9 +612,12 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
         },
       );
 
+      // print(
+      //     "getAutoRideStatus attempt #$attempt :: code ${response.statusCode}");
+      // print("getAutoRideStatus body :: ${response.body}");
+
       print(
-          "getAutoRideStatus attempt #$attempt :: code ${response.statusCode}");
-      print("getAutoRideStatus body :: ${response.body}");
+          "Status (${attempt + 1}/18): ${response.body}, code ${response.statusCode}");
 
       if (response.statusCode != 200) {
         emit(
@@ -592,23 +632,24 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
         return;
       }
 
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final statusField = decoded['status'];
+      final decoded = jsonDecode(response.body);
+      final assignment = AssignmentStatus.fromJson(decoded);
 
-      // Case 1: simple string (e.g. "SEARCHING")
-      if (statusField is String) {
-        final status = statusField.toUpperCase();
-        if (status == 'SEARCHING') {
-          emit(
-            state.copyWith(
-              rideFlowStatus: RideFlowStatus.searchingDriver,
-              rideStatusPollAttempts: attempt + 1,
-            ),
-          );
+      final live = assignment.driverLiveLocation;
+      final driverLatLng =
+          LatLng(live?.latitude ?? 0.0, live?.longitude ?? 0.0);
+
+      switch (assignment.status?.toUpperCase()) {
+        case "PENDING":
+          emit(state.copyWith(
+            rideFlowStatus: RideFlowStatus.searchingDriver,
+            rideStatusPollAttempts: attempt + 1,
+          ));
+
           await Future.delayed(interval);
           continue;
-        } else if (status == 'EXPIRED') {
-          print("Auto Ride status expired (string response)");
+
+        case "EXPIRED":
           emit(
             state.copyWith(
               rideFlowStatus: RideFlowStatus.idle,
@@ -616,233 +657,292 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
               errorMessage: 'Ride request expired. Please try again.',
             ),
           );
-          return; // stop polling
-        } else {
-          // Unknown string, treat as failure for now
-          emit(
-            state.copyWith(
-              rideFlowStatus: RideFlowStatus.failed,
-              isRideBooked: false,
-              errorMessage: 'Unexpected ride status: $statusField',
-            ),
-          );
+
+        case "NO_DRIVERS_FOUND":
+          emit(state.copyWith(
+            rideFlowStatus: RideFlowStatus.noDriversFound,
+            isRideBooked: false,
+          ));
           return;
+
+        case "ASSIGNED":
+          // Build polyline based on flow
+          final routeResult = await Helper.buildRoutePolyline(
+              driverLatLng, state.pickupLocation!);
+
+          // Zoom camera to fit polyline
+          final bounds = Helper.createBoundsFromLatLng(
+            driverLatLng,
+            state.pickupLocation!,
+          );
+
+          final controller = state.mapController;
+          if (controller != null) {
+            await Future.delayed(const Duration(milliseconds: 200));
+            controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 90));
+          }
+
+          emit(state.copyWith(
+            rideFlowStatus: RideFlowStatus.driverAssigned,
+            isRideBooked: true,
+            assignmentStatus: assignment,
+            polylines: routeResult.polylines,
+            markers: {
+              ..._removeCurrentLocation(state.markers),
+              ...routeResult.markers, // add start + end markers
+            },
+          ));
+          // Add driver marker if available
+          if (live != null) {
+            add(AddDriverMarker(live.latitude!, live.longitude!));
+          }
+          // NOW START CONTINUOUS DRIVER TRACKING LOOP
+          add(TrackDriver(rideId: rideId, trackDriver: true));
+          return;
+
+        default:
+          emit(state.copyWith(
+            rideFlowStatus: RideFlowStatus.failed,
+            isRideBooked: false,
+            errorMessage: 'Invalid or unknown ride status.',
+          ));
+          return;
+      }
+    }
+
+    emit(state.copyWith(
+      rideFlowStatus: RideFlowStatus.noDriversFound,
+      isRideBooked: false,
+      errorMessage: 'No drivers found within 3 minutes.',
+    ));
+  }
+
+  Future<void> _onTrackDriver(
+      TrackDriver event, Emitter<AutoBookingState> emit) async
+  {
+    print("TracDriver value In Track Function ::: ${event.trackDriver}");
+    const interval = Duration(milliseconds: 10000);
+
+    while (event.trackDriver == true) {
+      final token = await _databaseHelper.getAuthToken();
+      final response = await http.get(
+        Uri.parse(ApiEndpoints.getAutoRideStatus(event.rideId)),
+        headers: {
+          'Authorization': "Bearer $token",
+          'Accept': "application/json",
+          'X-Request-Id': "trace-12345",
+        },
+      );
+
+      print("Before break");
+      if (response.statusCode != 200) break;
+      print("After break");
+      final decoded = jsonDecode(response.body);
+      final assignment = AssignmentStatus.fromJson(decoded);
+      print("TRACKED RESPONSE: ${jsonEncode(assignment.toJson())}");
+      final live = assignment.driverLiveLocation;
+      final driverLatLng = LatLng(
+          assignment.driverLiveLocation?.latitude ?? 0.0,
+          assignment.driverLiveLocation?.longitude ?? 0.0);
+
+      if (live != null && live.latitude != null && live.longitude != null) {
+        emit(state.copyWith(
+          assignmentStatus: assignment,
+        ));
+        add(AddDriverMarker(live.latitude!, live.longitude!));
+
+        final controller = state.mapController;
+
+        if (controller != null) {
+          await Future.delayed(const Duration(
+              milliseconds: 200)); // Wait for map to render polyline
+          controller.animateCamera(
+            CameraUpdate.newLatLng(driverLatLng), // padding around edges
+          );
         }
       }
+      await Future.delayed(interval);
+    }
+  }
 
-      // Case 2: object with nested status and maybe details
-      if (statusField is Map<String, dynamic>) {
-        final assignmentStatus = AssignmentStatus.fromJson(statusField);
+  void _onAddDriverMarker(
+      AddDriverMarker event, Emitter<AutoBookingState> emit)
+  {
+    final newPos = LatLng(event.latitude, event.longitude);
 
-        final nestedStatus = (assignmentStatus.status ?? '').toUpperCase();
+    // first fix
+    if (_lastDriverLatLng == null) {
+      _lastDriverLatLng = newPos;
+      _nextDriverLatLng = newPos;
+      add(SmoothDriverFrame(newPos, 0));
+      return;
+    }
 
-        print(
-          'Nested status: $nestedStatus, '
-          'assignedTo: ${assignmentStatus.assignedTo}, '
-          'otp: ${assignmentStatus.otp}',
-        );
+    // store positions for animation
+    _lastDriverLatLng = _nextDriverLatLng;
+    _nextDriverLatLng = newPos;
 
-        // final nestedStatus =
-        //     (statusField['status'] as String?)?.toUpperCase() ?? '';
+    final bearing = _calculateBearing(_lastDriverLatLng!, newPos);
+    _startDriverTween(_lastDriverLatLng!, newPos, bearing);
+  }
 
-        final lastChecked = statusField['lastChecked'];
-        final attemptsFromServer = statusField['attempts'];
+  void _onDriverFrame(
+      SmoothDriverFrame event,
+      Emitter<AutoBookingState> emit,
+      )
+  {
+    final updatedMarkers = Set<Marker>.from(state.markers);
 
-        print(
-            'Nested status: $nestedStatus, attempts: $attemptsFromServer, lastChecked: $lastChecked');
+    updatedMarkers.removeWhere((m) => m.markerId.value == 'driver_marker');
+    updatedMarkers.removeWhere((m) => m.markerId.value == 'route_start');
 
-        if (nestedStatus == 'PENDING') {
-          emit(
-            state.copyWith(
-              rideFlowStatus: RideFlowStatus.searchingDriver,
-              rideStatusPollAttempts: attempt + 1,
-            ),
-          );
-          await Future.delayed(interval);
-          continue;
-        }
+    updatedMarkers.add(
+      Marker(
+        markerId: const MarkerId('driver_marker'),
+        position: event.position,
+        rotation: event.bearing,
+        icon: _driverCustomMarker ?? BitmapDescriptor.defaultMarker,
+        anchor: const Offset(0.5, 0.5),
+      ),
+    );
 
-        if (nestedStatus == 'NO_DRIVERS_FOUND') {
-          emit(
-            state.copyWith(
-              rideFlowStatus: RideFlowStatus.noDriversFound,
-              isRideBooked: false,
-              assignmentStatus: assignmentStatus, // optional
-            ),
-          );
-          return; // stop polling
-        }
+    emit(state.copyWith(markers: updatedMarkers));
+  }
 
-        if (nestedStatus == 'ASSIGNED') {
-          // At this point `assignmentStatus.driver` is already parsed
-          emit(
-            state.copyWith(
-              rideFlowStatus: RideFlowStatus.driverAssigned,
-              isRideBooked: true,
-              assignmentStatus:
-                  assignmentStatus, // <-- store full model in state
-            ),
-          );
-          return;
-        }
+  void _startDriverTween(LatLng from, LatLng to, double bearing)
+  {
+    _driverAnimationTimer?.cancel();
 
-        // If backend adds more statuses later, you can extend here.
+    const fps = 60;
+    const duration = 800; // ms
+    const step = duration / fps;
+
+    double t = 0;
+
+    _driverAnimationTimer =
+        Timer.periodic(Duration(milliseconds: step.round()), (timer) {
+          t += 1 / fps;
+
+          if (t >= 1) {
+            timer.cancel();
+            add(SmoothDriverFrame(to, bearing));
+            return;
+          }
+
+          final pos = _interpolatePosition(from, to, t);
+          add(SmoothDriverFrame(pos, bearing));
+        });
+  }
+
+  Future<void> _onFetchRideStatusOneTime(
+    FetchStatusNotification event,
+    Emitter<AutoBookingState> emit,
+  ) async {
+
+    // Pause polling because notification came immediately
+    emit(state.copyWith(
+        rideFlowStatus: RideFlowStatus.notificationOverride
+    ));
+
+    final payloadData = event.data;
+
+    final rideId = payloadData["rideId"] ?? '';
+    final notificationTitle = payloadData["notificationTitle"];
+    final notificationBody = payloadData["notificationBody"];
+    final trackDriver = notificationBody != "Your Trip has ended!!!";
+    print("TracDriver value ::: $trackDriver");
+    if(trackDriver){
+      final token = await _databaseHelper.getAuthToken();
+      final response = await http.get(
+        Uri.parse(ApiEndpoints.getAutoRideStatus(rideId)),
+        headers: {
+          'Authorization': "Bearer $token",
+          'Accept': "application/json",
+          'X-Request-Id': "trace-12345",
+        },
+      );
+      print("getAutoRideStatus code: ${response.statusCode}");
+      print("getAutoRideStatus body: ${response.body}");
+      if (response.statusCode != 200) {
         emit(
           state.copyWith(
             rideFlowStatus: RideFlowStatus.failed,
             isRideBooked: false,
-            errorMessage: 'Unhandled nested status: $nestedStatus',
-            assignmentStatus: assignmentStatus,
+            status: AutoBookingStatus.error,
+            errorMessage:
+            'Failed to get ride status. Code: ${response.statusCode}',
           ),
         );
         return;
       }
-    }
-    // Timeout after 3 minutes
-    emit(
-      state.copyWith(
-        rideFlowStatus: RideFlowStatus.noDriversFound,
-        isRideBooked: false,
-        errorMessage: 'No drivers found within 3 minutes.',
-      ),
-    );
-  }
 
-  Future<void> _onFetchRideStatusOneTime(
-      FetchStatusNotification event,
-      Emitter<AutoBookingState> emit,
-      ) async
-  {
-    final payloadData = event.data;
-    final rideId = payloadData["rideId"] ?? '';
+      final decoded = jsonDecode(response.body);
+      final assignment = AssignmentStatus.fromJson(decoded);
+      // Decide flow based on notification
+      LatLng from;
+      LatLng to;
 
-    if (state.rideId != rideId ||
-        state.rideFlowStatus != RideFlowStatus.searchingDriver) {
-      return;
-    }
+      final live = assignment.driverLiveLocation;
+      final driverLatLng = LatLng(live?.latitude ?? 0.0, live?.longitude ?? 0.0);
 
-    final token = await _databaseHelper.getAuthToken();
+      if (notificationTitle == "Driver Assigned") {
+        print(
+            "🚗 Notification: DRIVER ASSIGNED → Build driver → pickup polyline");
 
-    final response = await http.get(
-      Uri.parse(ApiEndpoints.getAutoRideStatus(rideId)),
-      headers: {
-        'Authorization': "Bearer $token",
-        'Accept': "application/json",
-        'X-Request-Id': "trace-12345",
-      },
-    );
+        from = driverLatLng;
+        to = state.pickupLocation!;
+      } else if (notificationBody == "Trip Verified!!! Ride Started") {
+        print("🟢 Notification: RIDE STARTED → Build pickup → drop polyline");
 
-    print("getAutoRideStatus code: ${response.statusCode}");
-    print("getAutoRideStatus body: ${response.body}");
+        from = state.pickupLocation!;
+        to = state.dropLocation!;
+      } else {
+        print("ℹ️ Default route: pickup → drop");
 
-    if (response.statusCode != 200) {
-      emit(
-        state.copyWith(
-          rideFlowStatus: RideFlowStatus.failed,
-          isRideBooked: false,
-          status: AutoBookingStatus.error,
-          errorMessage: 'Failed to get ride status. Code: ${response.statusCode}',
-        ),
+        from = state.pickupLocation!;
+        to = state.dropLocation!;
+      }
+
+      // Build polyline based on flow
+      final routeResult = await Helper.buildRoutePolyline(from, to);
+
+      // Zoom camera to fit polyline
+      final bounds = Helper.createBoundsFromLatLng(
+        from,
+        to,
       );
-      return;
+
+      final controller = state.mapController;
+      if (controller != null) {
+        await Future.delayed(const Duration(milliseconds: 200));
+        controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 90));
+      }
+
+      emit(state.copyWith(
+        rideFlowStatus: notificationBody ==  "Trip Verified!!! Ride Started" ? RideFlowStatus.customerPicked : RideFlowStatus.driverAssigned,
+        isRideBooked: true,
+        assignmentStatus: assignment,
+        polylines: routeResult.polylines,
+        markers: {
+          ..._removeCurrentLocation(state.markers),
+          ...routeResult.markers, // add start + end markers
+        },
+      ));
+
+      // Add driver marker if available
+      if (live != null) {
+        add(AddDriverMarker(live.latitude!, live.longitude!));
+      }
+      add(TrackDriver(rideId: rideId, trackDriver: trackDriver));
+    } else {
+      // Start continuous tracking after assigned
+      add(TrackDriver(rideId: rideId, trackDriver: trackDriver));
+      await SharedPrefHelper.clearAutoBookingTime();
+      await SharedPrefHelper.clearAutoRideId();
+      emit(AutoBookingState.initial());
+      add(LoadInitialBookingData());
     }
 
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-    final statusField = decoded['status'];
-
-    // ----------- CASE 1: status is a STRING -----------
-    if (statusField is String) {
-      final status = statusField.toUpperCase();
-
-      if (status == 'SEARCHING') {
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.searchingDriver,
-          ),
-        );
-        return;
-      }
-
-      if (status == 'EXPIRED') {
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.idle,
-            isRideBooked: false,
-            errorMessage: 'Ride request expired. Please try again.',
-          ),
-        );
-        return;
-      }
-
-      // Unknown string status
-      emit(
-        state.copyWith(
-          rideFlowStatus: RideFlowStatus.failed,
-          isRideBooked: false,
-          errorMessage: 'Unexpected ride status: $statusField',
-        ),
-      );
-      return;
-    }
-
-    // ----------- CASE 2: status is an OBJECT -----------
-    if (statusField is Map<String, dynamic>) {
-      final assignmentStatus = AssignmentStatus.fromJson(statusField);
-      final nestedStatus = (assignmentStatus.status ?? '').toUpperCase();
-
-      print("Nested status: $nestedStatus | assignedTo: ${assignmentStatus.assignedTo}");
-
-      if (nestedStatus == 'PENDING') {
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.searchingDriver,
-          ),
-        );
-        return;
-      }
-
-      if (nestedStatus == 'NO_DRIVERS_FOUND') {
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.noDriversFound,
-            isRideBooked: false,
-            assignmentStatus: assignmentStatus,
-          ),
-        );
-        return;
-      }
-
-      if (nestedStatus == 'ASSIGNED') {
-        emit(
-          state.copyWith(
-            rideFlowStatus: RideFlowStatus.driverAssigned,
-            isRideBooked: true,
-            assignmentStatus: assignmentStatus,
-          ),
-        );
-        return;
-      }
-
-      // fallback for unhandled statuses
-      emit(
-        state.copyWith(
-          rideFlowStatus: RideFlowStatus.failed,
-          isRideBooked: false,
-          errorMessage: 'Unhandled nested status: $nestedStatus',
-          assignmentStatus: assignmentStatus,
-        ),
-      );
-      return;
-    }
-
-    // ----------- Catch-all fallback -----------
-    emit(
-      state.copyWith(
-        rideFlowStatus: RideFlowStatus.failed,
-        isRideBooked: false,
-        errorMessage: 'Invalid status format from server.',
-      ),
-    );
   }
 
   void _onRideSearchCancelled(
@@ -963,5 +1063,23 @@ class AutoBookingBloc extends Bloc<AutoBookingEvent, AutoBookingState> {
     );
 
     await pollRideStatus(event.rideId, emit);
+  }
+
+  Future<void> _loadDriverMarker() async {
+    if (_markerLoaded) return;
+
+    final ByteData data = await rootBundle.load(AppImages.cabMarker);
+    final ui.Codec codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(),
+      targetWidth: 110,
+    );
+    final ui.FrameInfo fi = await codec.getNextFrame();
+    final Uint8List markerBytes =
+    (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+        .buffer
+        .asUint8List();
+
+    _driverCustomMarker = BitmapDescriptor.fromBytes(markerBytes);
+    _markerLoaded = true;
   }
 }

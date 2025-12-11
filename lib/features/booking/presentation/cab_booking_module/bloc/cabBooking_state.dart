@@ -18,6 +18,7 @@ enum RideFlowStatus {
   noDriversFound,
   driverAssigned,
   notificationOverride,
+  customerPicked,
   failed,
 }
 
@@ -196,15 +197,11 @@ class CabBookingState extends Equatable {
       isBookingForSomeone: isBookingForSomeone ?? this.isBookingForSomeone,
       selectedRideType: selectedRideType ?? this.selectedRideType,
       selectedTimeOption: selectedTimeOption ?? this.selectedTimeOption,
-      selectedRentalPackage:
-          selectedRentalPackage ?? this.selectedRentalPackage,
-      selectedRentalDateTime:
-          selectedRentalDateTime ?? this.selectedRentalDateTime,
-      selectedDepartureDateTime:
-          selectedDepartureDateTime ?? this.selectedDepartureDateTime,
+      selectedRentalPackage: selectedRentalPackage ?? this.selectedRentalPackage,
+      selectedRentalDateTime: selectedRentalDateTime ?? this.selectedRentalDateTime,
+      selectedDepartureDateTime: selectedDepartureDateTime ?? this.selectedDepartureDateTime,
       selectedTripType: selectedTripType ?? this.selectedTripType,
-      selectVehicleTypeLoader:
-          selectVehicleTypeLoader ?? this.selectVehicleTypeLoader,
+      selectVehicleTypeLoader: selectVehicleTypeLoader ?? this.selectVehicleTypeLoader,
       fetchedVehicles: fetchedVehicles ?? this.fetchedVehicles,
       selectedVehicle: selectedVehicle ?? this.selectedVehicle,
       showAllVehicles: showAllVehicles ?? this.showAllVehicles,
@@ -212,8 +209,7 @@ class CabBookingState extends Equatable {
       rideId: rideId ?? this.rideId,
       getBookedRideStatus: getBookedRideStatus ?? this.getBookedRideStatus,
       rideFlowStatus: rideFlowStatus ?? this.rideFlowStatus,
-      rideStatusPollAttempts:
-          rideStatusPollAttempts ?? this.rideStatusPollAttempts,
+      rideStatusPollAttempts: rideStatusPollAttempts ?? this.rideStatusPollAttempts,
       assignmentStatus: assignmentStatus ?? this.assignmentStatus,
       isSwapped: isSwapped ?? this.isSwapped,
       errorMessage: errorMessage,

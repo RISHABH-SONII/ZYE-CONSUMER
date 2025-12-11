@@ -532,8 +532,8 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
           },
           body: requestBody);
 
-      print("Response code of attempt booking ::: ${response.statusCode}");
-      print("Response body of attempt booking ::: ${response.body}");
+      print("Response code of attempt cab booking ::: ${response.statusCode}");
+      print("Response body of attempt cab booking ::: ${response.body}");
 
       if (response.statusCode == 202) {
         // Generate polyline route
@@ -645,6 +645,15 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
 
           await Future.delayed(interval);
           continue;
+
+        case "EXPIRED":
+          emit(
+            state.copyWith(
+              rideFlowStatus: RideFlowStatus.idle,
+              isRideBooked: false,
+              errorMessage: 'Ride request expired. Please try again.',
+            ),
+          );
 
         case "NO_DRIVERS_FOUND":
           emit(state.copyWith(
@@ -908,7 +917,7 @@ class CabBookingBloc extends Bloc<CabBookingEvent, CabBookingState> {
       }
 
       emit(state.copyWith(
-        rideFlowStatus: RideFlowStatus.driverAssigned,
+        rideFlowStatus: notificationBody ==  "Trip Verified!!! Ride Started" ? RideFlowStatus.customerPicked : RideFlowStatus.driverAssigned,
         isRideBooked: true,
         assignmentStatus: assignment,
         polylines: routeResult.polylines,

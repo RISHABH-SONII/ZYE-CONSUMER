@@ -100,7 +100,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     _initializeBookingState();
 
     _rideSub = RideRequestProvider.rideStream.listen((data) {
-      context.read<CabBookingBloc>().add(FetchStatusNotification(data: data));
+      bloc.add(FetchStatusNotification(data: data));
     });
   }
 
@@ -487,13 +487,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     );
   }
 
-  static void showDateTimePicker({
+  void showDateTimePicker({
     required BuildContext context,
     required bool isRental,
     required CabBookingState state,
   }) async {
-    final bloc = context.read<CabBookingBloc>();
-
     final DateTime? selectedDateTime = await showScrollableDateTimePicker(
       context: context,
       initialDateTime: isRental
@@ -569,7 +567,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                     RideFlowStatus.driverAssigned
                                 ? _buildDriverAssignedBottomSheet(
                                     context, state)
-                                : _buildBookRideBottomSheet(context, state),
+                                : state.rideFlowStatus ==
+                                        RideFlowStatus.customerPicked
+                                    ? _buildDriverAssignedBottomSheet(
+                                        context, state)
+                                    : _buildBookRideBottomSheet(context, state),
 
                 // //⬇️ Here we use hasActiveRide
                 hasActiveRide
@@ -853,9 +855,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                         });
                                       }
                                       loadRecentRides();
-                                      context.read<CabBookingBloc>().add(
-                                          RideSearchCancelled(
-                                              rideId: state.rideId.toString()));
+                                      bloc.add(RideSearchCancelled(
+                                          rideId: state.rideId.toString()));
                                     },
                                     child: Container(
                                       alignment: Alignment.center,
@@ -896,25 +897,23 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                           _showTripDetails = !_showTripDetails;
                                         });
                                       }
-                                      context.read<CabBookingBloc>().add(
-                                            AttemptBooking(
-                                              isRideBooked: false,
-                                              selectedVehicleDetails: {
-                                                "vehicleType":
-                                                    state.selectedVehicle,
-                                                "ac": true,
-                                                // or read from fetchedVehicles
-                                              },
-                                              pickupLatLng:
-                                                  state.pickupLocation,
-                                              pickupAddress: state.pickupText,
-                                              stopLatLng: state.stopLocation,
-                                              stopAddress: state.stopText,
-                                              dropoffLatLng: state.dropLocation,
-                                              dropoffAddress:
-                                                  state.destinationText,
-                                            ),
-                                          );
+                                      bloc.add(
+                                        AttemptBooking(
+                                          isRideBooked: false,
+                                          selectedVehicleDetails: {
+                                            "vehicleType":
+                                                state.selectedVehicle,
+                                            "ac": true,
+                                            // or read from fetchedVehicles
+                                          },
+                                          pickupLatLng: state.pickupLocation,
+                                          pickupAddress: state.pickupText,
+                                          stopLatLng: state.stopLocation,
+                                          stopAddress: state.stopText,
+                                          dropoffLatLng: state.dropLocation,
+                                          dropoffAddress: state.destinationText,
+                                        ),
+                                      );
                                     },
                                     child: Container(
                                       alignment: Alignment.center,
@@ -934,7 +933,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                         ],
                                       ),
                                       child: Text(
-                                        "Retry",
+                                        AppStrings.retry,
                                         style: ResponsiveFonts.headlineSmall(
                                                 context)
                                             .copyWith(
@@ -967,7 +966,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
     CabBookingState state,
   ) {
     // Only show when driver is assigned
-    if (state.rideFlowStatus != RideFlowStatus.driverAssigned) {
+    if (state.rideFlowStatus != RideFlowStatus.driverAssigned &&
+        state.rideFlowStatus != RideFlowStatus.customerPicked) {
       return const SizedBox.shrink();
     }
 
@@ -1013,49 +1013,49 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                       ),
                       state.assignmentStatus == null
                           ? const Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                height: 200,
-                              ),
-                              Center(
-                                child: SizedBox(
-                                    height: 24,
-                                    width: 24,
-                                    child: CircularProgressIndicator()),
-                              ),
-                            ],
-                          )
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  height: 200,
+                                ),
+                                Center(
+                                  child: SizedBox(
+                                      height: 24,
+                                      width: 24,
+                                      child: CircularProgressIndicator()),
+                                ),
+                              ],
+                            )
                           : DriverAssignedBottomSheet(
                               onTapCancel: () {
                                 loadRecentRides();
-                                context.read<CabBookingBloc>().add(
-                                    RideSearchCancelled(
-                                        rideId: state.rideId.toString()));
+                                bloc.add(RideSearchCancelled(
+                                    rideId: state.rideId.toString()));
                               },
                               onTapRetry: () {
-                                context.read<CabBookingBloc>().add(
-                                      AttemptBooking(
-                                        isRideBooked: false,
-                                        selectedVehicleDetails: {
-                                          "vehicleType": state.selectedVehicle,
-                                          "ac":
-                                              true, // or read from fetchedVehicles
-                                        },
-                                        pickupLatLng: state.pickupLocation,
-                                        pickupAddress: state.pickupText,
-                                        stopLatLng: state.stopLocation,
-                                        stopAddress: state.stopText,
-                                        dropoffLatLng: state.dropLocation,
-                                        dropoffAddress: state.destinationText,
-                                      ),
-                                    );
+                                bloc.add(
+                                  AttemptBooking(
+                                    isRideBooked: false,
+                                    selectedVehicleDetails: {
+                                      "vehicleType": state.selectedVehicle,
+                                      "ac":
+                                          true, // or read from fetchedVehicles
+                                    },
+                                    pickupLatLng: state.pickupLocation,
+                                    pickupAddress: state.pickupText,
+                                    stopLatLng: state.stopLocation,
+                                    stopAddress: state.stopText,
+                                    dropoffLatLng: state.dropLocation,
+                                    dropoffAddress: state.destinationText,
+                                  ),
+                                );
                               },
                               otp: otp,
                               driver: driver,
                               assignment: assignment,
                               pickupText: state.pickupText,
                               destinationText: state.destinationText,
+                              rideFlowStatus: state.rideFlowStatus,
                             ),
                     ],
                   ),
@@ -1099,9 +1099,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                     ? const SizedBox.shrink()
                     : GoogleMap(
                         onMapCreated: (GoogleMapController controller) {
-                          context.read<CabBookingBloc>().add(
-                                UpdateMapController(controller: controller),
-                              );
+                          bloc.add(UpdateMapController(controller: controller));
                           Future.delayed(const Duration(milliseconds: 500), () {
                             _updateMapPadding(controller, state);
                           });
@@ -1361,7 +1359,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                         minHeight: 25,
                         maxHeight: 25),
                     onPressed: () {
-                      context.read<CabBookingBloc>().add(ClearLocationInputs(
+                      bloc.add(ClearLocationInputs(
                           fieldType: 'pickup',
                           clearText: '',
                           clearLatLng: null));
@@ -1397,7 +1395,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                           minHeight: 25,
                           maxHeight: 25),
                       onPressed: () {
-                        context.read<CabBookingBloc>().add(ClearLocationInputs(
+                        bloc.add(ClearLocationInputs(
                             fieldType: 'stop',
                             clearText: '',
                             clearLatLng: null));
@@ -1430,7 +1428,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                         minHeight: 25,
                         maxHeight: 25),
                     onPressed: () {
-                      context.read<CabBookingBloc>().add(ClearLocationInputs(
+                      bloc.add(ClearLocationInputs(
                           fieldType: 'destination',
                           clearText: '',
                           clearLatLng: null));
@@ -1459,15 +1457,15 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                           _showValidationMessage(
                               "Please fill both locations", Colors.red);
                         } else {
-                          context.read<CabBookingBloc>().add(
-                                ExchangeLocations(
-                                  pickupLatLng: state.pickupLocation!,
-                                  pickupText: state.pickupText,
-                                  dropoffLatLng: state.dropLocation!,
-                                  dropoffText: state.destinationText,
-                                  isSwapped: !state.isSwapped,
-                                ),
-                              );
+                          bloc.add(
+                            ExchangeLocations(
+                              pickupLatLng: state.pickupLocation!,
+                              pickupText: state.pickupText,
+                              dropoffLatLng: state.dropLocation!,
+                              dropoffText: state.destinationText,
+                              isSwapped: !state.isSwapped,
+                            ),
+                          );
                         }
                       },
                       child: Container(
@@ -1510,7 +1508,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
             children: [
               GestureDetector(
                 onTap: () {
-                  context.read<CabBookingBloc>().add(ToggleStop());
+                  bloc.add(ToggleStop());
                 },
                 child: Container(
                   width: 32,
@@ -1584,7 +1582,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
               debounceDuration: const Duration(milliseconds: 300),
               suggestionsCallback: (query) async {
                 if (query.isEmpty) {
-                  context.read<CabBookingBloc>().add(ClearSuggestions());
+                  bloc.add(ClearSuggestions());
                   return [];
                 }
                 bloc.add(FetchLocationSuggestions(query: query));
@@ -1636,9 +1634,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                     setState(() {
                       _sheetExtent = 0.22;
                     });
-                    context.read<CabBookingBloc>().add(
-                        LocationSuggestionSelected(
-                            fieldType: fieldType, suggestion: suggestion));
+                    bloc.add(LocationSuggestionSelected(
+                        fieldType: fieldType, suggestion: suggestion));
                   },
                 );
               },
@@ -1652,17 +1649,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                   focusNode: focusNode,
                   onChanged: (value) {
                     if (fieldType == 'pickup') {
-                      context
-                          .read<CabBookingBloc>()
-                          .add(PickupTextChanged(value: value));
+                      bloc.add(PickupTextChanged(value: value));
                     } else if (fieldType == 'stop') {
-                      context
-                          .read<CabBookingBloc>()
-                          .add(StopTextChanged(value: value));
+                      bloc.add(StopTextChanged(value: value));
                     } else {
-                      context
-                          .read<CabBookingBloc>()
-                          .add(DestinationTextChanged(value: value));
+                      bloc.add(DestinationTextChanged(value: value));
                     }
                   },
                   onTap: () {
@@ -1735,7 +1726,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
               ),
               GestureDetector(
                 onTap: () {
-                  context.read<CabBookingBloc>().add(ToggleBookingType());
+                  bloc.add(ToggleBookingType());
                 },
                 child: Container(
                   padding:
@@ -1918,11 +1909,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
               return Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    context
-                        .read<CabBookingBloc>()
-                        .add(SelectedTime(selectedTimeOption: time));
+                    bloc.add(SelectedTime(selectedTimeOption: time));
                   },
-                  // onTap: () => setState(() => selectedTime = time),
                   child: Container(
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1985,13 +1973,9 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                       right: index < Helper.rentalPackages.length - 1 ? 8 : 0),
                   child: GestureDetector(
                     onTap: () {
-                      context.read<CabBookingBloc>().add(SelectedRentalPackage(
+                      bloc.add(SelectedRentalPackage(
                           packageDescription: package['description']));
                     },
-                    // onTap: () =>
-                    //     setState(
-                    //             () =>
-                    //         selectedRentalPackage = package['description']),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
@@ -2108,11 +2092,8 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
               bool isSelected = state.selectedTripType == tripType;
               return GestureDetector(
                 onTap: () {
-                  context
-                      .read<CabBookingBloc>()
-                      .add(SelectedTripType(selectedTripType: tripType));
+                  bloc.add(SelectedTripType(selectedTripType: tripType));
                 },
-                // onTap: () => setState(() => selectedTripType = tripType),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -2225,13 +2206,11 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
 
                     return GestureDetector(
                       onTap: () {
-                        context
-                            .read<CabBookingBloc>()
-                            .add(SelectedVehicle(vehicle['vehicleType']));
+                        bloc.add(SelectedVehicle(vehicle['vehicleType']));
                       },
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.only(top: 8,left: 8,bottom: 8),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? const Color(0xfff7f7fb)
@@ -2255,197 +2234,62 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                 : const Color(0xffebebf6),
                           ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Column(
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // your title, baseFare, miniCaption
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          vehicle['vehicleType'],
-                                          style: ResponsiveFonts.displaySmall(
-                                                  context)
-                                              .copyWith(
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 18,
-                                            color: isSelected
-                                                ? const Color(0xFF167489)
-                                                : Colors.black87,
-                                            letterSpacing: 1,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          vehicle['baseFareCalculationMessage'],
-                                          style: ResponsiveFonts.displaySmall(
-                                                  context)
-                                              .copyWith(
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 10,
-                                            color: isSelected
-                                                ? const Color(0xFF167489)
-                                                : Colors.black87,
-                                            letterSpacing: 1,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          vehicle['miniCaption'],
-                                          style: ResponsiveFonts.displaySmall(
-                                                  context)
-                                              .copyWith(
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 10,
-                                            color: isSelected
-                                                ? const Color(0xFF167489)
-                                                : Colors.black87,
-                                            letterSpacing: 1,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 16),
-
-                                  Container(
-                                    padding: const EdgeInsets.only(
-                                        left: 8, right: 8, bottom: 8),
-                                    width: 210,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "AC:",
-                                              style:
-                                                  ResponsiveFonts.displaySmall(
-                                                          context)
-                                                      .copyWith(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: 8,
-                                                color: Colors.black87,
-                                                // isSelected
-                                                //     ? const Color(0xFF167489)
-                                                //     : Colors.black87,
-                                                letterSpacing: 1,
-                                                height: 1.0,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                Icon(Icons.ac_unit,
-                                                    size: 10,
-                                                    color: isSelected
-                                                        ? const Color(
-                                                            0xFF167489)
-                                                        : Colors.black54),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  vehicle['ac'] == true
-                                                      ? "AC Available"
-                                                      : "Non-AC",
-                                                  style: ResponsiveFonts
-                                                          .displaySmall(context)
-                                                      .copyWith(
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 10,
-                                                    color: isSelected
-                                                        ? const Color(
-                                                            0xFF167489)
-                                                        : Colors.black87,
-                                                    letterSpacing: 1,
-                                                    height: 1.0,
-                                                  ),
-                                                )
-                                              ],
-                                            )
-                                          ],
-                                        ),
-                                        const SizedBox(
-                                          height: 20, // <-- REQUIRED
-                                          child: VerticalDivider(
-                                            width: 2,
-                                            thickness: 2,
-                                            color: Color(0xff0993AC),
-                                          ),
-                                        ),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Arrival In:",
-                                              style:
-                                                  ResponsiveFonts.displaySmall(
-                                                          context)
-                                                      .copyWith(
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: 8,
-                                                color: Colors.black87,
-                                                // isSelected
-                                                //   ? const Color(0xFF167489)
-                                                //   : Colors.black87,
-                                                letterSpacing: 1,
-                                                height: 1.0,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                Icon(Icons.timer_outlined,
-                                                    size: 10,
-                                                    color: isSelected
-                                                        ? const Color(
-                                                            0xFF167489)
-                                                        : Colors.black54),
-                                                const SizedBox(width: 2),
-                                                Text(
-                                                  "${(vehicle['estimatedArrivalTime'] / 60).toStringAsFixed(0)}-min",
-                                                  style: ResponsiveFonts
-                                                          .displaySmall(context)
-                                                      .copyWith(
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 10,
-                                                    color: isSelected
-                                                        ? const Color(
-                                                            0xFF167489)
-                                                        : Colors.black87,
-                                                    letterSpacing: 1,
-                                                    height: 1.0,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
+                            Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // your title, baseFare, miniCaption
+                                    Text(
+                                      vehicle['vehicleType'],
+                                      style:
+                                          ResponsiveFonts.displaySmall(context)
+                                              .copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 18,
+                                        color: isSelected
+                                            ? const Color(0xFF167489)
+                                            : Colors.black87,
+                                        letterSpacing: 1,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      vehicle['baseFareCalculationMessage'],
+                                      style:
+                                          ResponsiveFonts.displaySmall(context)
+                                              .copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 10,
+                                        color: isSelected
+                                            ? const Color(0xFF167489)
+                                            : Colors.black87,
+                                        letterSpacing: 1,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      vehicle['miniCaption'],
+                                      style:
+                                          ResponsiveFonts.displaySmall(context)
+                                              .copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 10,
+                                        color: isSelected
+                                            ? const Color(0xFF167489)
+                                            : Colors.black87,
+                                        letterSpacing: 1,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                                 Image.asset(
                                   vehicle['vehicleType'] == "Sedan"
                                       ? AppImages.sedan
@@ -2456,46 +2300,142 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                                   height: 60,
                                   fit: BoxFit.fill,
                                 ),
-                                const SizedBox(
-                                  height: 12,
-                                ),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const SizedBox(
-                                      height: 20, // <-- REQUIRED
-                                      child: VerticalDivider(
-                                        width: 2,
-                                        thickness: 2,
-                                        color: Color(0xff0993AC),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      width: 42,
-                                    ),
-                                    Column(
-                                      children: [
-                                        Text(
-                                          "₹${vehicle['estimatedFare'].round()}",
-                                          style: ResponsiveFonts.displaySmall(
-                                                  context)
-                                              .copyWith(
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 18,
-                                            color: isSelected
-                                                ? const Color(0xFF167489)
-                                                : Colors.black87,
-                                            letterSpacing: 1,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  ],
-                                )
                               ],
-                            )
+                            ),
+                            const SizedBox(
+                              height: 12,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 38.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "AC:",
+                                        style: ResponsiveFonts.displaySmall(
+                                                context)
+                                            .copyWith(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 8,
+                                          color: Colors.black87,
+                                          letterSpacing: 1,
+                                          height: 1.0,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Icon(Icons.ac_unit,
+                                              size: 10,
+                                              color: isSelected
+                                                  ? const Color(0xFF167489)
+                                                  : Colors.black54),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            vehicle['ac'] == true
+                                                ? "AC Available"
+                                                : "Non-AC      ",
+                                            style: ResponsiveFonts.displaySmall(
+                                                    context)
+                                                .copyWith(
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 10,
+                                              color: isSelected
+                                                  ? const Color(0xFF167489)
+                                                  : Colors.black87,
+                                              letterSpacing: 1,
+                                              height: 1.0,
+                                            ),
+                                          )
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 20, // <-- REQUIRED
+                                    child: VerticalDivider(
+                                      width: 2,
+                                      thickness: 2,
+                                      color: Color(0xff0993AC),
+                                    ),
+                                  ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Arrival In:",
+                                        style: ResponsiveFonts.displaySmall(
+                                                context)
+                                            .copyWith(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 8,
+                                          color: Colors.black87,
+                                          letterSpacing: 1,
+                                          height: 1.0,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Icon(Icons.timer_outlined,
+                                              size: 10,
+                                              color: isSelected
+                                                  ? const Color(0xFF167489)
+                                                  : Colors.black54),
+                                          const SizedBox(width: 2),
+                                          Text(
+                                            "${(vehicle['estimatedArrivalTime'] / 60).toStringAsFixed(0)}-min",
+                                            style: ResponsiveFonts.displaySmall(
+                                                    context)
+                                                .copyWith(
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 10,
+                                              color: isSelected
+                                                  ? const Color(0xFF167489)
+                                                  : Colors.black87,
+                                              letterSpacing: 1,
+                                              height: 1.0,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 20, // <-- REQUIRED
+                                    child: VerticalDivider(
+                                      width: 2,
+                                      thickness: 2,
+                                      color: Color(0xff0993AC),
+                                    ),
+                                  ),
+                                  Column(
+                                    children: [
+                                      Text(
+                                        "₹${vehicle['estimatedFare'].round()}",
+                                        style: ResponsiveFonts.displaySmall(
+                                                context)
+                                            .copyWith(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 18,
+                                          color: isSelected
+                                              ? const Color(0xFF167489)
+                                              : Colors.black87,
+                                          letterSpacing: 1,
+                                          height: 1.0,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -2507,9 +2447,7 @@ class _CabBookingScreenState extends State<CabBookingScreen> {
                 if (state.fetchedVehicles.length > 3)
                   GestureDetector(
                     onTap: () {
-                      context
-                          .read<CabBookingBloc>()
-                          .add(SetShowAllVehicleFlag());
+                      bloc.add(SetShowAllVehicleFlag());
                     },
                     child: Container(
                       width: double.infinity,

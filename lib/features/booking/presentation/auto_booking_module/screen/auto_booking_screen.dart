@@ -106,7 +106,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     _initializeBookingState();
 
     _rideSub = RideRequestProvider.rideStream.listen((data) {
-      context.read<AutoBookingBloc>().add(FetchStatusNotification(data: data));
+      bloc.add(FetchStatusNotification(data: data));
     });
   }
 
@@ -224,24 +224,6 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     debugPrint("🧭 Fresh booking screen — loading current location...");
     bloc.add(LoadInitialBookingData());
   }
-
-  // Future<void> _resumeRideStatusIfNeeded() async {
-  //   final rideId = await SharedPrefHelper.getAutoRideId();
-  //   final pickupLocation = await SharedPrefHelper.getAutoPickupLatLng();
-  //   final pickupAddress = await SharedPrefHelper.getAutoPickupAddress();
-  //   final dropLocation = await SharedPrefHelper.getAutoDropLatLng();
-  //   final dropAddress = await SharedPrefHelper.getAutoDropAddress();
-  //   print("Ride Id : $rideId");
-  //   if (rideId != null &&
-  //       rideId.isNotEmpty &&
-  //       pickupLocation != null &&
-  //       dropLocation != null &&
-  //       pickupAddress!.isNotEmpty &&
-  //       dropAddress!.isNotEmpty) {
-  //     bloc.add(ResumeRideStatusPolling(
-  //         rideId, pickupLocation, pickupAddress, dropLocation, dropAddress));
-  //   }
-  // }
 
   Future<void> _loadElapsedBookingTime() async {
     final bookingStart = await SharedPrefHelper.getAutoBookingTimeEpoch();
@@ -518,13 +500,11 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     );
   }
 
-  static void showDateTimePicker({
+  void showDateTimePicker({
     required BuildContext context,
     required bool isRental,
     required AutoBookingState state,
   }) async {
-    final bloc = context.read<AutoBookingBloc>();
-
     final DateTime? selectedDateTime = await showScrollableDateTimePicker(
       context: context,
       initialDateTime: isRental
@@ -625,11 +605,11 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         ? _buildProgressBarBottomSheet(context, state)
                         : state.rideFlowStatus == RideFlowStatus.noDriversFound
                             ? _buildNoDriversFoundBottomSheet(context, state)
-                            : state.rideFlowStatus ==
-                                    RideFlowStatus.driverAssigned
-                                ? _buildDriverAssignedBottomSheet(
-                                    context, state)
-                                : _buildBookRideBottomSheet(context, state),
+                            : state.rideFlowStatus == RideFlowStatus.driverAssigned
+                                ? _buildDriverAssignedBottomSheet(context, state)
+                                : state.rideFlowStatus == RideFlowStatus.customerPicked
+                                  ? _buildDriverAssignedBottomSheet(context, state)
+                                  : _buildBookRideBottomSheet(context, state),
 
                 // //⬇️ Here we use hasActiveRide
                 hasActiveRide
@@ -913,9 +893,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         });
                                       }
                                       loadRecentRides();
-                                      context.read<AutoBookingBloc>().add(
-                                          RideSearchCancelled(
-                                              rideId: state.rideId.toString()));
+                                      bloc.add(RideSearchCancelled(rideId: state.rideId.toString()));
                                     },
                                     child: Container(
                                       alignment: Alignment.center,
@@ -935,7 +913,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         ],
                                       ),
                                       child: Text(
-                                        "Cancel",
+                                        AppStrings.cancelRide,
                                         style: ResponsiveFonts.headlineSmall(
                                                 context)
                                             .copyWith(
@@ -956,7 +934,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                           _showTripDetails = !_showTripDetails;
                                         });
                                       }
-                                      context.read<AutoBookingBloc>().add(
+                                      bloc.add(
                                             AttemptBooking(
                                               isRideBooked: false,
                                               selectedVehicleDetails: {
@@ -992,7 +970,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                         ],
                                       ),
                                       child: Text(
-                                        "Retry",
+                                        AppStrings.retry,
                                         style: ResponsiveFonts.headlineSmall(
                                                 context)
                                             .copyWith(
@@ -1025,7 +1003,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     AutoBookingState state,
   ) {
     // Only show when driver is assigned
-    if (state.rideFlowStatus != RideFlowStatus.driverAssigned) {
+    if (state.rideFlowStatus != RideFlowStatus.driverAssigned && state.rideFlowStatus != RideFlowStatus.customerPicked) {
       return const SizedBox.shrink();
     }
 
@@ -1087,12 +1065,10 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                           : DriverAssignedBottomSheet(
                               onTapCancel: () {
                                 loadRecentRides();
-                                context.read<AutoBookingBloc>().add(
-                                    RideSearchCancelled(
-                                        rideId: state.rideId.toString()));
+                                bloc.add(RideSearchCancelled(rideId: state.rideId.toString()));
                               },
                               onTapRetry: () {
-                                context.read<AutoBookingBloc>().add(
+                                bloc.add(
                                       AttemptBooking(
                                         isRideBooked: false,
                                         selectedVehicleDetails: {
@@ -1112,6 +1088,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                               assignment: assignment,
                               pickupText: state.pickupText,
                               destinationText: state.destinationText,
+                              rideFlowStatus: state.rideFlowStatus,
                             ),
                     ],
                   ),
@@ -1155,9 +1132,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                     ? const SizedBox.shrink()
                     : GoogleMap(
                         onMapCreated: (GoogleMapController controller) {
-                          context.read<AutoBookingBloc>().add(
-                                UpdateMapController(controller: controller),
-                              );
+                          bloc.add(UpdateMapController(controller: controller));
                           Future.delayed(const Duration(milliseconds: 500), () {
                             _updateMapPadding(controller, state);
                           });
@@ -1417,7 +1392,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         minHeight: 25,
                         maxHeight: 25),
                     onPressed: () {
-                      context.read<AutoBookingBloc>().add(ClearLocationInputs(
+                      bloc.add(ClearLocationInputs(
                           fieldType: 'pickup',
                           clearText: '',
                           clearLatLng: null));
@@ -1453,7 +1428,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                           minHeight: 25,
                           maxHeight: 25),
                       onPressed: () {
-                        context.read<AutoBookingBloc>().add(ClearLocationInputs(
+                        bloc.add(ClearLocationInputs(
                             fieldType: 'stop',
                             clearText: '',
                             clearLatLng: null));
@@ -1486,7 +1461,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                         minHeight: 25,
                         maxHeight: 25),
                     onPressed: () {
-                      context.read<AutoBookingBloc>().add(ClearLocationInputs(
+                      bloc.add(ClearLocationInputs(
                           fieldType: 'destination',
                           clearText: '',
                           clearLatLng: null));
@@ -1515,7 +1490,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                           _showValidationMessage(
                               "Please fill both locations", Colors.red);
                         } else {
-                          context.read<AutoBookingBloc>().add(
+                          bloc.add(
                                 ExchangeLocations(
                                   pickupLatLng: state.pickupLocation!,
                                   pickupText: state.pickupText,
@@ -1566,7 +1541,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
             children: [
               GestureDetector(
                 onTap: () {
-                  context.read<AutoBookingBloc>().add(ToggleStop());
+                  bloc.add(ToggleStop());
                 },
                 child: Container(
                   width: 32,
@@ -1640,7 +1615,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               debounceDuration: const Duration(milliseconds: 300),
               suggestionsCallback: (query) async {
                 if (query.isEmpty) {
-                  context.read<AutoBookingBloc>().add(ClearSuggestions());
+                  bloc.add(ClearSuggestions());
                   return [];
                 }
                 bloc.add(FetchLocationSuggestions(query: query));
@@ -1692,9 +1667,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                     setState(() {
                       _sheetExtent = 0.22;
                     });
-                    context.read<AutoBookingBloc>().add(
-                        LocationSuggestionSelected(
-                            fieldType: fieldType, suggestion: suggestion));
+                    bloc.add(LocationSuggestionSelected(fieldType: fieldType, suggestion: suggestion));
                   },
                 );
               },
@@ -1708,17 +1681,11 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                   focusNode: focusNode,
                   onChanged: (value) {
                     if (fieldType == 'pickup') {
-                      context
-                          .read<AutoBookingBloc>()
-                          .add(PickupTextChanged(value: value));
+                      bloc.add(PickupTextChanged(value: value));
                     } else if (fieldType == 'stop') {
-                      context
-                          .read<AutoBookingBloc>()
-                          .add(StopTextChanged(value: value));
+                      bloc.add(StopTextChanged(value: value));
                     } else {
-                      context
-                          .read<AutoBookingBloc>()
-                          .add(DestinationTextChanged(value: value));
+                      bloc.add(DestinationTextChanged(value: value));
                     }
                   },
                   onTap: () {
@@ -1773,8 +1740,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
   }
 
   // Book Your cab Section Starts
-  Widget _buildBookYourCabSection(
-      BuildContext context, AutoBookingState state) {
+  Widget _buildBookYourCabSection(BuildContext context, AutoBookingState state) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
       child: Column(
@@ -1792,7 +1758,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               ),
               GestureDetector(
                 onTap: () {
-                  context.read<AutoBookingBloc>().add(ToggleBookingType());
+                  bloc.add(ToggleBookingType());
                 },
                 child: Container(
                   padding:
@@ -1827,8 +1793,6 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
             const SizedBox(height: 16),
             _buildSomeoneElseFields(context),
           ],
-          // const SizedBox(height: 16),
-          // _buildRideTypeSelector(context, state),
         ],
       ),
     );
@@ -1872,90 +1836,13 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
       ),
     );
   }
-
-  // Widget _buildRideTypeSelector(BuildContext context, AutoBookingState state) {
-  //   return Row(
-  //     children: Helper.rideTypes.asMap().entries.expand((entry) {
-  //       int index = entry.key;
-  //       Map<String, dynamic> type = entry.value;
-  //       bool isSelected = state.selectedRideType == type['name'];
-  //
-  //       List<Widget> widgets = [
-  //         Expanded(
-  //           child: GestureDetector(
-  //             onTap: () => context
-  //                 .read<AutoBookingBloc>()
-  //                 .add(SelectRideType(rideType: type['name'])),
-  //             child: Container(
-  //               padding: const EdgeInsets.symmetric(vertical: 16),
-  //               decoration: BoxDecoration(
-  //                 color: isSelected ? const Color(0xFF167489) : Colors.white,
-  //                 borderRadius: BorderRadius.circular(12),
-  //               ),
-  //               child: Column(
-  //                 children: [
-  //                   if (type['icon'] is IconData)
-  //                     Icon(
-  //                       type['icon'],
-  //                       color:
-  //                           isSelected ? Colors.white : const Color(0xFFC8C8C8),
-  //                       size: 24,
-  //                     )
-  //                   else if (type['icon'] is String)
-  //                     Image.asset(
-  //                       type['icon'],
-  //                       width: 24,
-  //                       height: 24,
-  //                       color:
-  //                           isSelected ? Colors.white : const Color(0xFFC8C8C8),
-  //                     ),
-  //                   const SizedBox(height: 8),
-  //                   Text(
-  //                     type['name'],
-  //                     style: ResponsiveFonts.bodySmall(context).copyWith(
-  //                       fontWeight: FontWeight.w500,
-  //                       color:
-  //                           isSelected ? Colors.white : const Color(0xFFC8C8C8),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //       ];
-  //
-  //       // if (index < Helper.rideTypes.length - 1) {
-  //       //   widgets.add(Container(
-  //       //     width: 1,
-  //       //     height: 46,
-  //       //     margin: const EdgeInsets.symmetric(horizontal: 16),
-  //       //     decoration: BoxDecoration(
-  //       //       border: Border.all(color: const Color(0xFF9696BE), width: 1),
-  //       //     ),
-  //       //   ));
-  //       // }
-  //
-  //       return widgets;
-  //     }).toList(),
-  //   );
-  // }
-
   // Book Your Cab Section Ends
 
-  Widget _buildTimeSelectionSection(
-      BuildContext context, AutoBookingState state) {
-    if (state.selectedRideType == 'Rental') {
-      return _buildRentalPackageSection(context, state);
-    } else if (state.selectedRideType == 'Out Station') {
-      return _buildOutstationTripSection(context, state);
-    } else {
+  Widget _buildTimeSelectionSection(BuildContext context, AutoBookingState state) {
       return _buildRegularTimeSection(context, state);
-    }
   }
 
-  Widget _buildRegularTimeSection(
-      BuildContext context, AutoBookingState state) {
+  Widget _buildRegularTimeSection(BuildContext context, AutoBookingState state) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Column(
@@ -1976,11 +1863,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               return Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    context
-                        .read<AutoBookingBloc>()
-                        .add(SelectedTime(selectedTimeOption: time));
+                    bloc.add(SelectedTime(selectedTimeOption: time));
                   },
-                  // onTap: () => setState(() => selectedTime = time),
                   child: Container(
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -2012,8 +1896,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
     );
   }
 
-  Widget _buildRentalPackageSection(
-      BuildContext context, AutoBookingState state) {
+  Widget _buildRentalPackageSection(BuildContext context, AutoBookingState state) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Column(
@@ -2043,8 +1926,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                       right: index < Helper.rentalPackages.length - 1 ? 8 : 0),
                   child: GestureDetector(
                     onTap: () {
-                      context.read<AutoBookingBloc>().add(SelectedRentalPackage(
-                          packageDescription: package['description']));
+                      bloc.add(SelectedRentalPackage(packageDescription: package['description']));
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -2162,11 +2044,8 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
               bool isSelected = state.selectedTripType == tripType;
               return GestureDetector(
                 onTap: () {
-                  context
-                      .read<AutoBookingBloc>()
-                      .add(SelectedTripType(selectedTripType: tripType));
+                  bloc.add(SelectedTripType(selectedTripType: tripType));
                 },
-                // onTap: () => setState(() => selectedTripType = tripType),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -2279,9 +2158,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
 
                     return GestureDetector(
                       onTap: () {
-                        context
-                            .read<AutoBookingBloc>()
-                            .add(SelectedVehicle(vehicle['vehicleType']));
+                        bloc.add(SelectedVehicle(vehicle['vehicleType']));
                       },
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),
@@ -2367,13 +2244,13 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                   vehicle['vehicleType'] == "Auto"
                                       ? AppImages.auto
                                       : AppImages.auto,
-                                  width: 100,
-                                  height: 60,
-                                  fit: BoxFit.fill,
+                                  width: 85,
+                                  height: 70,
+                                  fit: BoxFit.cover,
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             Padding(
                               padding: const EdgeInsets.only(
                                   left: 16.0, right: 32.0),
@@ -2462,9 +2339,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                 if (state.fetchedVehicles.length > 3)
                   GestureDetector(
                     onTap: () {
-                      context
-                          .read<AutoBookingBloc>()
-                          .add(SetShowAllVehicleFlag());
+                      bloc.add(SetShowAllVehicleFlag());
                     },
                     child: Container(
                       width: double.infinity,
@@ -2743,147 +2618,119 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
         child: Column(
           children: [
             const SizedBox(height: 8),
-            if (state.isRideBooked)
-              GestureDetector(
-                onTap: () {
-                  loadRecentRides();
-                  context.read<AutoBookingBloc>().add(
-                      CancelRide(isRideBooked: false, selectedVehicle: ''));
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  child: Center(
-                    child: Text(
-                      AppStrings.cancelRide,
-                      style: ResponsiveFonts.titleLarge(context).copyWith(
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      context.pop();
+                    },
+                    child: Container(
+                      height: 50,
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        border: Border.all(color: const Color(0xFFC8C8C8)),
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: Center(
+                        child: Text(
+                          AppStrings.cancel,
+                          style: ResponsiveFonts.titleLarge(context).copyWith(
+                            color: const Color(0xFFC8C8C8),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              )
-            else
-              // Two buttons when ride is not booked
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        context.pop();
-                      },
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: const Color(0xFFC8C8C8)),
-                          borderRadius: BorderRadius.circular(25),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: state.selectedVehicle == ''
+                        ? null
+                        : () async {
+                      if (_pickupController.text.trim().isEmpty) {
+                        _showValidationMessage(
+                            AppStrings.plsEnterPickupLocation,
+                            Colors.orange);
+                        return;
+                      }
+
+                      if (_destinationController.text.trim().isEmpty) {
+                        _showValidationMessage(
+                            AppStrings.plsEnterDestination, Colors.red);
+                        return;
+                      }
+
+                      if (state.pickupLocation == null ||
+                          state.dropLocation == null) {
+                        _showValidationMessage(
+                            "Please select locations from suggestions.",
+                            Colors.red);
+                        return;
+                      }
+
+                      final Map<String, dynamic> selectedVehicleDetails =
+                      state.fetchedVehicles.firstWhere(
+                            (vehicle) =>
+                        vehicle['vehicleType'] ==
+                            state.selectedVehicle,
+                        orElse: () => {},
+                      );
+                      final ride = RecentRide(
+                        pickupText: state.pickupText,
+                        pickupLat: state.pickupLocation!.latitude,
+                        pickupLng: state.pickupLocation!.longitude,
+                        dropText: state.destinationText,
+                        dropLat: state.dropLocation!.latitude,
+                        dropLng: state.dropLocation!.longitude,
+                      );
+
+                      await SharedPrefHelper.saveRide(ride);
+                      _loadElapsedBookingTime();
+                      bloc.add(
+                        AttemptBooking(
+                          isRideBooked: true,
+                          selectedVehicleDetails:
+                          selectedVehicleDetails,
+                          pickupLatLng: state.pickupLocation,
+                          pickupAddress: state.pickupText,
+                          stopLatLng: state.stopLocation,
+                          stopAddress: state.stopText,
+                          dropoffLatLng: state.dropLocation,
+                          dropoffAddress: state.destinationText,
                         ),
-                        child: Center(
-                          child: Text(
-                            AppStrings.cancel,
-                            style: ResponsiveFonts.titleLarge(context).copyWith(
-                              color: const Color(0xFFC8C8C8),
-                              fontWeight: FontWeight.bold,
-                            ),
+                      );
+                    },
+                    child: Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: state.selectedVehicle == ''
+                            ? Colors.white
+                            : const Color(0xFF167489), // Always enabled
+                        border: Border.all(
+                            color: state.selectedVehicle == ''
+                                ? const Color(0xFFC8C8C8)
+                                : const Color(0xFF167489)),
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: Center(
+                        child: Text(
+                          AppStrings.bookRide,
+                          style: ResponsiveFonts.titleLarge(context).copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: state.selectedVehicle == ''
+                                ? const Color(0xFFC8C8C8)
+                                : Colors.white,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: state.selectedVehicle == ''
-                          ? null
-                          : () async {
-                              if (_pickupController.text.trim().isEmpty) {
-                                _showValidationMessage(
-                                    AppStrings.plsEnterPickupLocation,
-                                    Colors.orange);
-                                return;
-                              }
-
-                              if (_destinationController.text.trim().isEmpty) {
-                                _showValidationMessage(
-                                    AppStrings.plsEnterDestination, Colors.red);
-                                return;
-                              }
-
-                              if (state.pickupLocation == null ||
-                                  state.dropLocation == null) {
-                                _showValidationMessage(
-                                    "Please select locations from suggestions.",
-                                    Colors.red);
-                                return;
-                              }
-
-                              final Map<String, dynamic>
-                                  selectedVehicleDetails =
-                                  state.fetchedVehicles.firstWhere(
-                                (vehicle) =>
-                                    vehicle['vehicleType'] ==
-                                    state.selectedVehicle,
-                                orElse: () => {},
-                              );
-                              final ride = RecentRide(
-                                pickupText: state.pickupText,
-                                pickupLat: state.pickupLocation!.latitude,
-                                pickupLng: state.pickupLocation!.longitude,
-                                dropText: state.destinationText,
-                                dropLat: state.dropLocation!.latitude,
-                                dropLng: state.dropLocation!.longitude,
-                              );
-
-                              await SharedPrefHelper.saveRide(ride);
-                              _loadElapsedBookingTime();
-                              bloc.add(
-                                AttemptBooking(
-                                  isRideBooked: true,
-                                  selectedVehicleDetails:
-                                      selectedVehicleDetails,
-                                  pickupLatLng: state.pickupLocation,
-                                  pickupAddress: state.pickupText,
-                                  stopLatLng: state.stopLocation,
-                                  stopAddress: state.stopText,
-                                  dropoffLatLng: state.dropLocation,
-                                  dropoffAddress: state.destinationText,
-                                ),
-                              );
-                            },
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: state.selectedVehicle == ''
-                              ? Colors.white
-                              : const Color(0xFF167489), // Always enabled
-                          border: Border.all(
-                              color: state.selectedVehicle == ''
-                                  ? const Color(0xFFC8C8C8)
-                                  : const Color(0xFF167489)),
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        child: Center(
-                          child: Text(
-                            AppStrings.bookRide,
-                            style: ResponsiveFonts.titleLarge(context).copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: state.selectedVehicle == ''
-                                  ? const Color(0xFFC8C8C8)
-                                  : Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -3202,9 +3049,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                                     !_showTripDetails;
                                               });
                                               loadRecentRides();
-                                              context
-                                                  .read<AutoBookingBloc>()
-                                                  .add(RideSearchCancelled(
+                                              bloc.add(RideSearchCancelled(
                                                       rideId: state.rideId
                                                           .toString()));
                                             },
@@ -3228,7 +3073,7 @@ class _AutoBookingScreenState extends State<AutoBookingScreen> {
                                                 ],
                                               ),
                                               child: Text(
-                                                "Cancel Ride",
+                                                AppStrings.cancelRide,
                                                 style: ResponsiveFonts
                                                         .headlineSmall(context)
                                                     .copyWith(

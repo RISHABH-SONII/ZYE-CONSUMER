@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zye/core/constants/app_images.dart';
 import 'package:zye/core/helpers/responsive_fonts.dart';
+import 'package:zye/features/booking/presentation/auto_booking_module/bloc/autoBooking_state.dart';
 import 'package:zye/features/booking/presentation/auto_booking_module/model/assignment_model_auto.dart';
 
 class DriverAssignedBottomSheet extends StatefulWidget {
@@ -13,6 +14,7 @@ class DriverAssignedBottomSheet extends StatefulWidget {
     required this.destinationText,
     required this.onTapCancel,
     required this.onTapRetry,
+    required this.rideFlowStatus,
   });
 
   final AssignmentStatus? assignment;
@@ -22,6 +24,7 @@ class DriverAssignedBottomSheet extends StatefulWidget {
   final String destinationText;
   final VoidCallback onTapCancel;
   final VoidCallback onTapRetry;
+  final RideFlowStatus rideFlowStatus;
 
   @override
   State<DriverAssignedBottomSheet> createState() =>
@@ -36,8 +39,8 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
     final driverName = (widget.driver?.name ?? 'Your driver').toUpperCase();
     return widget.assignment == null || widget.driver == null
         ? Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+            padding: const EdgeInsets.all(16),
+            child: Column(
         children: [
           Text(
             'Driver details not available',
@@ -258,30 +261,38 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
         children: [
           // Top texts: "Pick-up in 1 min" / "Leave now to meet ..."
           Text(
-            'Pick-up in 1 min',
+            widget.rideFlowStatus == RideFlowStatus.driverAssigned
+                ? 'Pick-up in 1 min'
+                : "Ride Started",
             style: ResponsiveFonts.headlineMedium(context)
                 .copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 2),
           Text(
-            'Leave now to meet $driverName',
+            widget.rideFlowStatus == RideFlowStatus.driverAssigned
+                ? 'Leave now to meet $driverName'
+                : "Trip in progress",
             style: ResponsiveFonts.titleMedium(context).copyWith(
               color: Colors.grey,
               fontWeight: FontWeight.w600,
             ),
           ),
 
-          const SizedBox(height: 16),
+          widget.rideFlowStatus == RideFlowStatus.driverAssigned
+              ? const SizedBox(height: 16)
+              : const SizedBox.shrink(),
 
           // Share PIN row
-          _buildShareOtp(
-              context: context, otpDigits: widget.otp.split('')),
+          widget.rideFlowStatus == RideFlowStatus.driverAssigned
+              ? _buildShareOtp(
+              context: context, otpDigits: widget.otp.split(''))
+              : const SizedBox.shrink(),
 
           const SizedBox(height: 16),
 
           // Trip details card
           _tripDetailsCard(
-              context, widget.pickupText, widget.destinationText),
+              context, widget.pickupText, widget.destinationText, widget.rideFlowStatus),
 
           const SizedBox(height: 12),
 
@@ -350,7 +361,7 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
   }
 
   Widget _tripDetailsCard(
-      BuildContext context, String pickupText, String destinationText) {
+      BuildContext context, String pickupText, String destinationText, RideFlowStatus rideFlowStatus) {
     // Colors.grey.shade200
     return Column(
       children: [
@@ -383,13 +394,12 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                       ),
                     ),
                     Text(
-                      'Meet at the pickup point',
-                      style: ResponsiveFonts.headlineSmall(
-                          context)
-                          .copyWith(
+                      rideFlowStatus == RideFlowStatus.driverAssigned
+                          ? 'Meet at the pickup point'
+                          : "See Trip Details Below",
+                      style: ResponsiveFonts.headlineSmall(context).copyWith(
                           fontWeight: FontWeight.w600,
-                          color:
-                          const Color(0xFF2D2F32),
+                          color: const Color(0xFF2D2F32),
                           fontSize: 16,
                           letterSpacing: 0.25),
                     ),
@@ -614,6 +624,9 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
 
   Widget _driverCard({required BuildContext context, DriverDetails? driver}) {
     final name = driver?.name ?? 'Your driver';
+    final vehicle = driver?.vehicles != null && driver!.vehicles!.isNotEmpty
+        ? driver.vehicles!.first
+        : null;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -684,14 +697,18 @@ class _DriverAssignedBottomSheetState extends State<DriverAssignedBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'KA04AC6368', // TODO: bind from API when available
+                      vehicle != null
+                          ? vehicle.registrationNumber ?? 'N/A'
+                          : 'N/A',
                       style: ResponsiveFonts.titleLarge(context).copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'White Maruti Suzuki Swift Dzire',
+                      vehicle != null
+                          ? vehicle.model ?? 'Unknown Vehicle'
+                          : 'Unknown Vehicle',
                       style: ResponsiveFonts.bodySmall(context).copyWith(
                         color: Colors.grey,
                       ),

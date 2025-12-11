@@ -118,6 +118,7 @@ class AppStrings {
   static const noSavedLocation = 'No Saved Locations';
   static const frequentlyVisitedPlace = 'Add your frequently visited places to save time';
   static const cancelRide = 'CANCEL RIDE';
+  static const retry = 'Retry';
   static const bookRide = 'BOOK RIDE';
 
   // Bookings Page

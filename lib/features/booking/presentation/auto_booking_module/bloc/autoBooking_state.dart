@@ -17,6 +17,8 @@ enum RideFlowStatus {
   searchingDriver,
   noDriversFound,
   driverAssigned,
+  notificationOverride,
+  customerPicked,
   failed,
 }
 
@@ -36,7 +38,6 @@ class AutoBookingState extends Equatable {
   final bool isLoadingSuggestions;
   final String bookingType; // "Book for self" or "Someone else"
   final bool isBookingForSomeone;
-  final String selectedRideType;
   final String selectedTimeOption;
   final String selectedRentalPackage;
   final DateTime? selectedRentalDateTime;
@@ -80,7 +81,6 @@ class AutoBookingState extends Equatable {
     this.isLoadingSuggestions = false,
     this.bookingType = '',
     this.isBookingForSomeone = false,
-    this.selectedRideType = '',
     this.selectedTimeOption = '',
     this.selectedRentalPackage = '',
     this.selectedRentalDateTime,
@@ -118,7 +118,6 @@ class AutoBookingState extends Equatable {
     isLoadingSuggestions: false,
     bookingType: 'Book for self',
     isBookingForSomeone: false,
-    selectedRideType: 'Regular',
     selectedTimeOption: 'Now',
     selectedRentalPackage: '4hrs, 80km at ₹649',
     selectedRentalDateTime: DateTime.now(),
@@ -156,7 +155,6 @@ class AutoBookingState extends Equatable {
     bool? isLoadingSuggestions,
     String? bookingType,
     bool? isBookingForSomeone,
-    String? selectedRideType,
     String? selectedTimeOption,
     String? selectedRentalPackage,
     DateTime? selectedRentalDateTime,
@@ -193,17 +191,12 @@ class AutoBookingState extends Equatable {
       isLoadingSuggestions: isLoadingSuggestions ?? this.isLoadingSuggestions,
       bookingType: bookingType ?? this.bookingType,
       isBookingForSomeone: isBookingForSomeone ?? this.isBookingForSomeone,
-      selectedRideType: selectedRideType ?? this.selectedRideType,
       selectedTimeOption: selectedTimeOption ?? this.selectedTimeOption,
-      selectedRentalPackage:
-      selectedRentalPackage ?? this.selectedRentalPackage,
-      selectedRentalDateTime:
-      selectedRentalDateTime ?? this.selectedRentalDateTime,
-      selectedDepartureDateTime:
-      selectedDepartureDateTime ?? this.selectedDepartureDateTime,
+      selectedRentalPackage: selectedRentalPackage ?? this.selectedRentalPackage,
+      selectedRentalDateTime: selectedRentalDateTime ?? this.selectedRentalDateTime,
+      selectedDepartureDateTime: selectedDepartureDateTime ?? this.selectedDepartureDateTime,
       selectedTripType: selectedTripType ?? this.selectedTripType,
-      selectVehicleTypeLoader:
-      selectVehicleTypeLoader ?? this.selectVehicleTypeLoader,
+      selectVehicleTypeLoader: selectVehicleTypeLoader ?? this.selectVehicleTypeLoader,
       fetchedVehicles: fetchedVehicles ?? this.fetchedVehicles,
       selectedVehicle: selectedVehicle ?? this.selectedVehicle,
       showAllVehicles: showAllVehicles ?? this.showAllVehicles,
@@ -211,8 +204,7 @@ class AutoBookingState extends Equatable {
       rideId: rideId ?? this.rideId,
       getBookedRideStatus: getBookedRideStatus ?? this.getBookedRideStatus,
       rideFlowStatus: rideFlowStatus ?? this.rideFlowStatus,
-      rideStatusPollAttempts:
-      rideStatusPollAttempts ?? this.rideStatusPollAttempts,
+      rideStatusPollAttempts: rideStatusPollAttempts ?? this.rideStatusPollAttempts,
       assignmentStatus: assignmentStatus ?? this.assignmentStatus,
       isSwapped: isSwapped ?? this.isSwapped,
       errorMessage: errorMessage,
@@ -238,7 +230,6 @@ class AutoBookingState extends Equatable {
     isLoadingSuggestions,
     bookingType,
     isBookingForSomeone,
-    selectedRideType,
     selectedTimeOption,
     selectedRentalPackage,
     selectedRentalDateTime,
