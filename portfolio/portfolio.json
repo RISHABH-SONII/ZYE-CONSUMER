@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "published": true,
+  "featured": true,
+  "slug": "zye-consumer",
+  "title": "ZYE Consumer",
+  "category": "Mobile App",
+  "description": "A Flutter ride-hailing and urban mobility app featuring on-demand cab and auto-rickshaw booking, live Google Maps tracking, fare estimation, and OTP-secured trips.",
+  "detailedDescription": "ZYE Consumer is a cross-platform Flutter application built with a feature-first BLoC architecture and GoRouter navigation. It guides passengers from multi-language onboarding and OTP phone verification through interactive Google Maps pickup/drop selection, Google Places autocomplete, route polyline rendering, dynamic fare estimation, and real-time driver assignment. The app also includes payment method selection, saved addresses backed by SQLite, Firebase Cloud Messaging push notifications, and a unified dashboard with upcoming Food and Entertainment verticals.",
+  "platforms": [
+    "Android",
+    "iOS"
+  ],
+  "technologies": [
+    "Flutter",
+    "Dart",
+    "BLoC",
+    "GoRouter",
+    "Google Maps SDK",
+    "Google Places API",
+    "Firebase Cloud Messaging",
+    "SQLite",
+    "SharedPreferences",
+    "REST API"
+  ],
+  "features": [
+    "On-demand cab and auto-rickshaw booking with Google Maps, Places autocomplete, route polylines, and fare estimation",
+    "Phone number and 6-digit OTP authentication with auto-fill, emergency contact registration, and local SQLite persistence",
+    "Real-time driver assignment, OTP ride verification, trip status tracking, driver rating, and Firebase push notifications"
+  ],
+  "coverImage": "images/ZYE_Home_Preview.webp",
+  "heroImages": [
+    "images/ZYE_Home_Preview.webp",
+    "images/ZYE_Book_Cab_Preview.webp",
+    "images/ZYE_Driver_Arriving_Preview.webp"
+  ],
+  "galleryImages": [
+    "images/ZYE_Splash_Screen_Preview.webp",
+    "images/ZYE_Onboarding_Ride_Preview.webp",
+    "images/ZYE_Onboarding_Delivery_Preview.webp",
+    "images/ZYE_Onboarding_Services_Preview.webp",
+    "images/ZYE_Select_Language_Preview.webp",
+    "images/ZYE_Mobile_Number_Preview.webp",
+    "images/ZYE_OTP_Verification_Preview.webp",
+    "images/ZYE_Create_Account_Preview.webp",
+    "images/ZYE_Home_Preview.webp",
+    "images/ZYE_Travel_Preview.webp",
+    "images/ZYE_Book_Cab_Preview.webp",
+    "images/ZYE_Vehicle_Selection_Preview.webp",
+    "images/ZYE_Book_Auto_Preview.webp",
+    "images/ZYE_Payment_Method_Preview.webp",
+    "images/ZYE_Driver_Arriving_Preview.webp",
+    "images/ZYE_Destination_Arrived_02_Preview.webp",
+    "images/ZYE_Rate_Driver_Preview.webp",
+    "images/ZYE_My_Bookings_Preview.webp",
+    "images/ZYE_Notification_Preview.webp"
+  ],
+  "imageDescriptions": {
+    "images/ZYE_Splash_Screen_Preview.webp": "Minimal splash screen displaying the centered ZYE geometric logo over a subtle diagonal-lined light background. Initializes Firebase, local notifications, and routes users to onboarding or the home dashboard.",
+    "images/ZYE_Onboarding_Ride_Preview.webp": "First onboarding slide introducing ZYE's affordable ride-hailing service with cab and auto-rickshaw illustrations and the 'Just in ₹10 — Your next ride is ready' headline. Built with custom clippers and localized navigation controls.",
+    "images/ZYE_Onboarding_Delivery_Preview.webp": "Second onboarding slide highlighting upcoming delivery capabilities with a courier scooter and delivery van illustration. Uses the signature teal-and-sky visual theme with a quick skip action.",
+    "images/ZYE_Onboarding_Services_Preview.webp": "Third onboarding slide showcasing doorstep professional services under the ZYE ecosystem. Transitions users smoothly into language selection and phone authentication.",
+    "images/ZYE_Select_Language_Preview.webp": "Searchable language selection screen supporting English, Hindi, Kannada, Marathi, Bengali, and Tamil. Persists the chosen language preference via OnboardingBloc before account sign-in.",
+    "images/ZYE_Mobile_Number_Preview.webp": "Mobile number entry screen with country code selector (+91) and validation handled by AuthBloc. Triggers OTP dispatch to verify new or returning ZYE consumers.",
+    "images/ZYE_OTP_Verification_Preview.webp": "Six-digit OTP verification screen supporting automatic SMS code fill via otp_autofill. Validates the user's phone number and routes existing users to Home or new users to account creation.",
+    "images/ZYE_Create_Account_Preview.webp": "New user registration form capturing name, email, home address, city, state, PIN code, country, gender, and registration/referral code. Saves profile details locally in SQLite and syncs with the backend API.",
+    "images/ZYE_Home_Preview.webp": "Main home dashboard inside the GoRouter bottom-navigation shell featuring a personalized greeting, promotional 'Zye RYDES' carousel, and service cards. Provides direct entry to Travel while previewing Food and Entertainment as Coming Soon.",
+    "images/ZYE_Travel_Preview.webp": "Travel hub screen allowing passengers to search destinations, browse deals/offers, and choose between Cab and Auto-rickshaw booking modes. Uses animated scale transitions into each booking module.",
+    "images/ZYE_Book_Cab_Preview.webp": "Interactive cab booking screen powered by Google Maps, live GPS location, Google Places autocomplete, and route polyline rendering. Supports Regular, Rental, and Outstation modes, booking for self or others, and Now/Schedule ride timing.",
+    "images/ZYE_Vehicle_Selection_Preview.webp": "Cab vehicle tier selector displaying Compact, Sedan, and SUV cards with per-kilometer rates, AC availability, estimated arrival times, and calculated trip fares. Updates the map route and enables immediate booking.",
+    "images/ZYE_Book_Auto_Preview.webp": "Dedicated auto-rickshaw booking screen showing the live route polyline, trip distance, 5-minute arrival estimate, and per-kilometer fare calculation. Mirrors the cab booking workflow with an Auto-specific BLoC and endpoints.",
+    "images/ZYE_Payment_Method_Preview.webp": "Payment method selection screen supporting My Wallet balance, Google Pay, saved Visa/Mastercard cards, and Cash. Includes Cancel Ride and Pay Now actions before transitioning to driver arrival tracking.",
+    "images/ZYE_Driver_Arriving_Preview.webp": "Live driver tracking screen displaying the map route, driver ETA, driver profile photo, vehicle registration number, call/chat actions, and an emergency SOS button. Summarizes rides completed, driver rating, and total fare.",
+    "images/ZYE_Destination_Arrived_02_Preview.webp": "Destination arrival confirmation modal overlaid on the live trip map notifying the passenger that they have reached their drop-off point. Leads directly into the post-trip driver rating flow.",
+    "images/ZYE_Rate_Driver_Preview.webp": "Post-ride driver rating bottom sheet showing the driver's name, vehicle details, current rating, and a 5-star interactive selector. Lets passengers submit feedback or dismiss after completing a trip.",
+    "images/ZYE_My_Bookings_Preview.webp": "My Bookings history tab listing Active and Completed rides with driver info, vehicle plate, trip distance, duration, fare, timestamp, and expandable pickup/drop addresses.",
+    "images/ZYE_Notification_Preview.webp": "In-app notifications screen grouping Today and Yesterday alerts for ride confirmations, payment receipts, and promotional offers. Backed by Firebase Cloud Messaging and local notifications."
+  },
+  "displayOrder": 1,
+  "links": {
+    "live": null,
+    "demo": null,
+    "playStore": "https://play.google.com/store/apps/details?id=com.consumer.zye&pcampaignid=web_share",
+    "appStore": "https://apps.apple.com/in/app/zye/id6759360129",
+    "github": "https://github.com/RISHABH-SONII/ZYE-CONSUMER"
+  }
+}
