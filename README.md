@@ -129,5 +129,6 @@ The codebase follows a **feature-first layered architecture** powered by **BLoC 
 
 ## Download the App
 
+- **Download APK (Preview & Review)**: [ZYE Consumer Release APK (Google Drive)](https://drive.google.com/file/d/10zLjjJ8L5_Ce1cySeBjI6o4zTGwS4Uy3/view?usp=sharing)
 - **Google Play Store**: [ZYE on Google Play](https://play.google.com/store/apps/details?id=com.consumer.zye&pcampaignid=web_share)
 - **Apple App Store**: [ZYE on the App Store](https://apps.apple.com/in/app/zye/id6759360129)

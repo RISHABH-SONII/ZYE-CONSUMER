@@ -28,13 +28,14 @@
     "Phone number and 6-digit OTP authentication with auto-fill, emergency contact registration, and local SQLite persistence",
     "Real-time driver assignment, OTP ride verification, trip status tracking, driver rating, and Firebase push notifications"
   ],
-  "coverImage": "images/ZYE_Home_Preview.webp",
+  "coverImage": "images/cover.webp",
   "heroImages": [
     "images/ZYE_Home_Preview.webp",
     "images/ZYE_Book_Cab_Preview.webp",
     "images/ZYE_Driver_Arriving_Preview.webp"
   ],
   "galleryImages": [
+    "images/cover.webp",
     "images/ZYE_Splash_Screen_Preview.webp",
     "images/ZYE_Onboarding_Ride_Preview.webp",
     "images/ZYE_Onboarding_Delivery_Preview.webp",
@@ -56,6 +57,7 @@
     "images/ZYE_Notification_Preview.webp"
   ],
   "imageDescriptions": {
+    "images/cover.webp": "Promotional showcase banner for 'ZYE — Ride, Deliver & Services' presenting multiple mobile screens including Home, Auto Booking, My Bookings, Payment Method, Language Selection, and OTP Verification. Highlights cab and auto booking, multi-payment support, real-time notifications, and cross-platform Android and iOS availability.",
     "images/ZYE_Splash_Screen_Preview.webp": "Minimal splash screen displaying the centered ZYE geometric logo over a subtle diagonal-lined light background. Initializes Firebase, local notifications, and routes users to onboarding or the home dashboard.",
     "images/ZYE_Onboarding_Ride_Preview.webp": "First onboarding slide introducing ZYE's affordable ride-hailing service with cab and auto-rickshaw illustrations and the 'Just in ₹10 — Your next ride is ready' headline. Built with custom clippers and localized navigation controls.",
     "images/ZYE_Onboarding_Delivery_Preview.webp": "Second onboarding slide highlighting upcoming delivery capabilities with a courier scooter and delivery van illustration. Uses the signature teal-and-sky visual theme with a quick skip action.",
@@ -79,7 +81,7 @@
   "displayOrder": 1,
   "links": {
     "live": null,
-    "demo": null,
+    "demo": "https://drive.google.com/file/d/10zLjjJ8L5_Ce1cySeBjI6o4zTGwS4Uy3/view?usp=sharing",
     "playStore": "https://play.google.com/store/apps/details?id=com.consumer.zye&pcampaignid=web_share",
     "appStore": "https://apps.apple.com/in/app/zye/id6759360129",
     "github": "https://github.com/RISHABH-SONII/ZYE-CONSUMER"
